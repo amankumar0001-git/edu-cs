@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="IITB CSE Roadmap icon">
+  <rect width="512" height="512" rx="96" fill="#1A1A1A"/>
+  <path d="M128 152h256v44H128z" fill="#60A5FA"/>
+  <path d="M128 234h180v44H128z" fill="#34D399"/>
+  <path d="M128 316h256v44H128z" fill="#FBBF24"/>
+  <circle cx="388" cy="256" r="50" fill="none" stroke="#FFFFFF" stroke-width="28"/>
+  <path d="M382 249l-88 88" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/>
+</svg>
