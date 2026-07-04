@@ -1,14 +1,17 @@
-from sqlalchemy import Column, ForeignKey, Integer, JSON, String
+from sqlalchemy import Column, ForeignKey, Integer, JSON, String, UniqueConstraint
 from sqlalchemy.orm import relationship
 
-from app.db.base_class import Base
+from app.db.base_class import Base, TimestampMixin
 
 
-class UserProgress(Base):
+class UserProgress(Base, TimestampMixin):
     __tablename__ = "user_progress"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_user_progress_user_id"),)
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("user.id"), nullable=False)
+    user_id = Column(
+        Integer, ForeignKey("user.id", ondelete="CASCADE"), nullable=False
+    )
     profile = Column(JSON, nullable=False)
     completed_item_ids = Column(JSON, nullable=False, default=list)
     weak_topic_ids = Column(JSON, nullable=False, default=list)

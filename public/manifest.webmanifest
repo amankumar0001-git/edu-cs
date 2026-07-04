@@ -1,12 +1,12 @@
 {
-  "name": "IITB CSE Roadmap",
-  "short_name": "CSE Roadmap",
-  "description": "A personal IIT Bombay CSE learning roadmap with progress, notes, daily plans, and revision.",
+  "name": "Lattice — CS Mastery Path",
+  "short_name": "Lattice",
+  "description": "A prerequisite-ordered path through Computer Science, AI/ML, and Robotics, with progress tracking, study notes, curated resources, and an AI tutor.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F8F9FA",
-  "theme_color": "#1A1A1A",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
   "icons": [
     {
       "src": "/icon-192.png",

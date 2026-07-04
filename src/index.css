@@ -1,14 +1,112 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* Enable class-based dark mode (Tailwind v4 CSS-first). Toggled via `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic design tokens. Light values equal the app's original colors, so a
+ * half-migrated file stays pixel-identical in light mode. `.dark` overrides the
+ * same names; `@theme inline` bridges them into Tailwind's color namespace so
+ * `bg-surface`, `text-ink`, `border-subtle`, … generate and pick up the override.
+ */
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --surface: #f8f9fa;   /* app background */
+  --card: #ffffff;      /* cards, drawers, menus */
+  --elevated: #ffffff;  /* header/nav (used with /90 blur) */
+  --muted: #f1f3f5;     /* subtle fills, progress tracks, hover rows */
+
+  /* ink / text */
+  --ink: #1a1a1a;       /* primary text */
+  --ink-muted: #6b7280; /* secondary (gray-500/600) */
+  --ink-subtle: #9ca3af;/* tertiary / icons (gray-400) */
+
+  /* borders */
+  --subtle: #e5e7eb;    /* default hairline (gray-200) */
+  --strong: #d1d5db;    /* hover/emphasis (gray-300) */
+
+  /* accent (brand blue) */
+  --accent: #2563eb;        /* blue-600 */
+  --accent-hover: #1d4ed8;  /* blue-700 */
+  --accent-fg: #ffffff;
+  --accent-soft: #eff6ff;   /* blue-50 chip bg */
+  --accent-soft-fg: #1d4ed8;/* blue-700 chip text */
+
+  /* inverse interactive (primary buttons, active pills — old #1A1A1A) */
+  --contrast: #1a1a1a;
+  --contrast-fg: #ffffff;
+
+  /* decorative dark showcase panel — stays dark in both themes */
+  --panel: #1a1a1a;
+
+  /* focus ring */
+  --ring: rgba(37, 99, 235, 0.35);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --surface: #0b0d10;
+  --card: #14171c;
+  --elevated: #14171c;
+  --muted: #1b1f26;
+
+  --ink: #e7e9ea;
+  --ink-muted: #9ba3ae;
+  --ink-subtle: #6b7480;
+
+  --subtle: #262b33;
+  --strong: #363c45;
+
+  --accent: #3b82f6;        /* blue-500 reads better on dark */
+  --accent-hover: #60a5fa;
+  --accent-fg: #0b0d10;
+  --accent-soft: rgba(59, 130, 246, 0.12);
+  --accent-soft-fg: #93c5fd;
+
+  --contrast: #f3f4f6;      /* inverts to near-white */
+  --contrast-fg: #0b0d10;
+
+  --panel: #14171c;         /* lifts off the darker page bg */
+
+  --ring: rgba(96, 165, 250, 0.45);
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-elevated: var(--elevated);
+  --color-muted: var(--muted);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-subtle: var(--subtle);
+  --color-strong: var(--strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-contrast: var(--contrast);
+  --color-contrast-fg: var(--contrast-fg);
+  --color-panel: var(--panel);
+}
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
+  html {
+    background-color: var(--surface);
+    color: var(--ink);
+  }
   :focus-visible {
-    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline: 3px solid var(--ring);
     outline-offset: 2px;
   }
 }
