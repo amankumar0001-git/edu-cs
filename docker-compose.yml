@@ -1,0 +1,23 @@
+# Local development infrastructure for edu-cs.
+# Isolated from any other Postgres on this machine: host port 5434 -> container 5432.
+# Start with:  docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: edu-cs-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: roadmap
+    ports:
+      - "5434:5432"
+    volumes:
+      - edu_cs_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d roadmap"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  edu_cs_pgdata:

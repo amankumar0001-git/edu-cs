@@ -1,0 +1,149 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Loader2, Compass, Layers, Brain, Bot, ArrowRight, Trophy } from 'lucide-react';
+import { fetchTracks } from './api';
+import type { SubjectSummary, Track } from './types';
+import { subjectKey } from './SubjectDrawer';
+
+const TRACK_ICON: Record<string, React.ReactNode> = {
+  foundation: <Compass className="w-4 h-4" />,
+  core: <Layers className="w-4 h-4" />,
+  ai_ml: <Brain className="w-4 h-4" />,
+  robotics: <Bot className="w-4 h-4" />,
+};
+
+const TRACK_TONE: Record<string, string> = {
+  foundation: 'bg-emerald-50 border-emerald-100',
+  core: 'bg-blue-50 border-blue-100',
+  ai_ml: 'bg-violet-50 border-violet-100',
+  robotics: 'bg-amber-50 border-amber-100',
+};
+
+export const Dashboard: React.FC<{
+  completed: Set<string>;
+  onGoToCurriculum: () => void;
+}> = ({ completed, onGoToCurriculum }) => {
+  const [tracks, setTracks] = useState<Track[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetchTracks()
+      .then((t) => active && setTracks(t))
+      .catch(() => undefined)
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const allSubjects = useMemo(() => tracks.flatMap((t) => t.subjects), [tracks]);
+  const isComplete = (slug: string) => completed.has(subjectKey(slug));
+  const doneCount = allSubjects.filter((s) => isComplete(s.slug)).length;
+  const overall = allSubjects.length
+    ? Math.round((doneCount / allSubjects.length) * 100)
+    : 0;
+
+  // First unlocked, incomplete subject in path order = recommended next.
+  const nextUp: SubjectSummary | undefined = useMemo(() => {
+    for (const t of tracks) {
+      for (const s of t.subjects) {
+        if (isComplete(s.slug)) continue;
+        const unlocked = s.prerequisites.every((p) => isComplete(p));
+        if (unlocked) return s;
+      }
+    }
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tracks, completed]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Hero: overall progress + next up */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="relative overflow-hidden rounded-3xl bg-[#1A1A1A] p-6 text-white lg:col-span-2">
+          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-600/25 blur-3xl" />
+          <p className="relative text-[10px] font-black uppercase tracking-widest text-blue-300/80">
+            Your learning path
+          </p>
+          <h2 className="relative mt-2 text-3xl font-black tracking-tight">
+            {overall}% complete
+          </h2>
+          <p className="relative mt-1 text-sm text-white/60">
+            {doneCount} of {allSubjects.length} subjects mastered across foundations, core CS, AI/ML and robotics.
+          </p>
+          <div className="relative mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-blue-500" style={{ width: `${overall}%` }} />
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-gray-200 bg-white p-6">
+          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
+            Recommended next
+          </p>
+          {nextUp ? (
+            <>
+              <p className="mt-2 text-lg font-black tracking-tight">{nextUp.title}</p>
+              <p className="mt-1 text-xs text-gray-500">
+                {nextUp.code} · Difficulty {nextUp.difficulty}/5
+                {nextUp.estHours ? ` · ~${nextUp.estHours}h` : ''}
+              </p>
+              <button
+                type="button"
+                onClick={onGoToCurriculum}
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#1A1A1A] px-4 py-2 text-sm font-bold text-white hover:bg-blue-600"
+              >
+                Start studying <ArrowRight className="w-4 h-4" />
+              </button>
+            </>
+          ) : (
+            <div className="mt-2 flex items-center gap-2 text-emerald-600">
+              <Trophy className="w-5 h-5" />
+              <p className="text-sm font-bold">Everything unlocked so far is complete!</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Per-track progress */}
+      <div>
+        <h3 className="mb-3 text-[11px] font-black uppercase tracking-widest text-gray-400">
+          Progress by track
+        </h3>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {tracks.map((t) => {
+            const total = t.subjects.length;
+            const done = t.subjects.filter((s) => isComplete(s.slug)).length;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            return (
+              <button
+                key={t.slug}
+                type="button"
+                onClick={onGoToCurriculum}
+                className={`rounded-2xl border p-4 text-left transition-shadow hover:shadow-sm ${TRACK_TONE[t.kind]}`}
+              >
+                <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-500">
+                  {TRACK_ICON[t.kind]} {t.title}
+                </div>
+                <p className="mt-3 text-2xl font-black tracking-tight">{pct}%</p>
+                <p className="text-xs text-gray-500">
+                  {done}/{total} subjects
+                </p>
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/70">
+                  <div className="h-full rounded-full bg-[#1A1A1A]" style={{ width: `${pct}%` }} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};

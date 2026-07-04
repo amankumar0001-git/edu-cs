@@ -1,27 +1,39 @@
 from typing import Dict, List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
+from pydantic.alias_generators import to_camel
 
 
-class QuizScore(BaseModel):
+class CamelModel(BaseModel):
+    """Base for schemas that speak camelCase to the frontend but map to
+    snake_case ORM columns. Accepts either casing on input; serializes camelCase."""
+
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+        from_attributes=True,
+    )
+
+
+class QuizScore(CamelModel):
     correct: int
     total: int
-    updatedAt: str
+    updated_at: str
 
 
-class LearnerProfile(BaseModel):
+class LearnerProfile(CamelModel):
     goal: str  # 'placements' | 'ai-ml' | 'systems' | 'research' | 'startup'
-    weeklyHours: int
+    weekly_hours: int
     level: str  # 'beginner' | 'steady' | 'advanced'
 
 
-class UserProgressBase(BaseModel):
+class UserProgressBase(CamelModel):
     profile: LearnerProfile
-    completedItemIds: List[str]
-    weakTopicIds: List[str]
+    completed_item_ids: List[str]
+    weak_topic_ids: List[str]
     notes: Dict[str, str]
-    quizScores: Dict[str, QuizScore]
-    lastSubjectId: Optional[str] = None
+    quiz_scores: Dict[str, QuizScore]
+    last_subject_id: Optional[str] = None
 
 
 class UserProgressCreate(UserProgressBase):
@@ -35,6 +47,3 @@ class UserProgressUpdate(UserProgressBase):
 class UserProgress(UserProgressBase):
     id: int
     user_id: int
-
-    class Config:
-        from_attributes = True
