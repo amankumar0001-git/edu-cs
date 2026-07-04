@@ -3,25 +3,30 @@ from typing import Dict, List, Optional
 from pydantic import BaseModel
 
 
+from pydantic import BaseModel, Field
+
 class QuizScore(BaseModel):
-    correct: int
-    total: int
-    updatedAt: str
+    correct: int = Field(...)
+    total: int = Field(...)
+    updatedAt: str = Field(..., alias="updatedAt")
+
 
 
 class LearnerProfile(BaseModel):
-    goal: str  # 'placements' | 'ai-ml' | 'systems' | 'research' | 'startup'
-    weeklyHours: int
-    level: str  # 'beginner' | 'steady' | 'advanced'
+    goal: str = Field(..., alias="goal")
+    weeklyHours: int = Field(..., alias="weeklyHours")
+    level: str = Field(..., alias="level")
+
 
 
 class UserProgressBase(BaseModel):
     profile: LearnerProfile
-    completedItemIds: List[str]
-    weakTopicIds: List[str]
-    notes: Dict[str, str]
-    quizScores: Dict[str, QuizScore]
-    lastSubjectId: Optional[str] = None
+    completedItemIds: List[str] = Field(..., alias="completedItemIds")
+    weakTopicIds: List[str] = Field(..., alias="weakTopicIds")
+    notes: Dict[str, str] = Field(..., alias="notes")
+    quizScores: Dict[str, QuizScore] = Field(..., alias="quizScores")
+    lastSubjectId: Optional[str] = Field(None, alias="lastSubjectId")
+
 
 
 class UserProgressCreate(UserProgressBase):
@@ -38,3 +43,5 @@ class UserProgress(UserProgressBase):
 
     class Config:
         from_attributes = True
+        populate_by_name = True
+        allow_population_by_field_name = True

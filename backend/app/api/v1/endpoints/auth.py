@@ -1,5 +1,7 @@
 from datetime import timedelta
 from typing import Any
+from typing import Optional
+import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
