@@ -57,7 +57,7 @@ export const AccountMenu: React.FC<{ onResetProgress?: () => void }> = ({ onRese
         <button
           type="button"
           onClick={() => setUpgradeOpen(true)}
-          className="hidden sm:inline-flex items-center gap-2 rounded-full bg-blue-600 px-3.5 py-2 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-blue-700"
+          className="hidden sm:inline-flex items-center gap-2 rounded-full bg-accent px-3.5 py-2 text-xs font-bold uppercase tracking-wide text-accent-fg transition-colors hover:bg-accent-hover"
         >
           <Sparkles className="w-3.5 h-3.5" />
           Save progress
@@ -72,32 +72,32 @@ export const AccountMenu: React.FC<{ onResetProgress?: () => void }> = ({ onRese
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={`Account menu: ${label}`}
-          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1.5 pl-1.5 pr-3 transition-colors hover:border-gray-300"
+          className="inline-flex items-center gap-2 rounded-full border border-subtle bg-card py-1.5 pl-1.5 pr-3 transition-colors hover:border-strong"
         >
           {user.avatar_url ? (
             <img src={user.avatar_url} alt="" className="w-7 h-7 rounded-full object-cover" />
           ) : (
             <span
-              className={`grid h-7 w-7 place-items-center rounded-full text-[11px] font-black text-white ${
-                isGuest ? 'bg-gray-400' : 'bg-[#1A1A1A]'
+              className={`grid h-7 w-7 place-items-center rounded-full text-[11px] font-black text-contrast-fg ${
+                isGuest ? 'bg-ink-subtle' : 'bg-contrast'
               }`}
             >
               {isGuest ? <UserIcon className="w-3.5 h-3.5" /> : initialsOf(user)}
             </span>
           )}
-          <span className="hidden md:block max-w-[10rem] truncate text-xs font-bold text-gray-700">
+          <span className="hidden md:block max-w-[10rem] truncate text-xs font-bold text-ink">
             {label}
           </span>
-          <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+          <ChevronDown className="w-3.5 h-3.5 text-ink-subtle" />
         </button>
 
         {open && (
-          <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl">
+          <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-subtle bg-card p-2 shadow-xl">
             <div className="px-3 py-2">
-              <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
+              <p className="text-[10px] font-black uppercase tracking-widest text-ink-subtle">
                 {isGuest ? 'Guest session' : 'Signed in as'}
               </p>
-              <p className="mt-0.5 truncate text-sm font-bold text-gray-800">
+              <p className="mt-0.5 truncate text-sm font-bold text-ink">
                 {isGuest ? 'Progress saved on this device' : user.email}
               </p>
             </div>
@@ -109,7 +109,7 @@ export const AccountMenu: React.FC<{ onResetProgress?: () => void }> = ({ onRese
                   setOpen(false);
                   setUpgradeOpen(true);
                 }}
-                className="mt-1 flex w-full items-center gap-2 rounded-xl bg-blue-50 px-3 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-100"
+                className="mt-1 flex w-full items-center gap-2 rounded-xl bg-accent-soft px-3 py-2.5 text-sm font-bold text-accent-soft-fg hover:bg-accent-soft"
               >
                 <Sparkles className="w-4 h-4" />
                 Create an account
@@ -125,7 +125,7 @@ export const AccountMenu: React.FC<{ onResetProgress?: () => void }> = ({ onRese
                     setOpen(false);
                   }
                 }}
-                className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:text-amber-700"
+                className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-muted hover:bg-muted hover:text-amber-700 dark:hover:text-amber-400"
               >
                 <RotateCcw className="w-4 h-4" />
                 Reset progress
@@ -135,7 +135,7 @@ export const AccountMenu: React.FC<{ onResetProgress?: () => void }> = ({ onRese
             <button
               type="button"
               onClick={handleLogout}
-              className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:text-red-600"
+              className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-muted hover:bg-muted hover:text-red-600 dark:hover:text-red-400"
             >
               <LogOut className="w-4 h-4" />
               {isGuest ? 'Exit guest session' : 'Log out'}

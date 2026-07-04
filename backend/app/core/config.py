@@ -37,12 +37,12 @@ class Settings(BaseSettings):
         return self.ENVIRONMENT.lower() not in ("development", "dev", "local", "test")
 
     # Server (8010: 8000 is used by another project on this dev machine)
-    SERVER_NAME: str = "IITB CSE Roadmap API"
+    SERVER_NAME: str = "Lattice API"
     SERVER_HOST: str = "http://localhost"
     SERVER_PORT: int = 8010
 
     # Project
-    PROJECT_NAME: str = "IITB CSE Roadmap"
+    PROJECT_NAME: str = "Lattice"
 
     # CORS — accepts a comma-separated string in the env, or a real list.
     # NoDecode stops pydantic-settings from JSON-parsing the env value so the

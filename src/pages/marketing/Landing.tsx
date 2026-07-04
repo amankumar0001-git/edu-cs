@@ -1,0 +1,234 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Bot,
+  Brain,
+  Check,
+  Compass,
+  GraduationCap,
+  Layers,
+  Lock,
+  RefreshCw,
+  Sparkles,
+  TrendingUp,
+} from 'lucide-react';
+import { LogoMark } from '../../components/Logo';
+import { usePageTitle } from '../../hooks/usePageTitle';
+
+const TRACKS = [
+  {
+    icon: <Compass className="h-5 w-5" />,
+    name: 'Foundations',
+    tone: 'text-emerald-600 dark:text-emerald-400',
+    desc: 'Programming, calculus, discrete math, linear algebra, and probability — the bedrock.',
+  },
+  {
+    icon: <Layers className="h-5 w-5" />,
+    name: 'Core CS',
+    tone: 'text-blue-600 dark:text-blue-400',
+    desc: 'Data structures, systems, OS, networks, databases, theory, compilers, and distributed systems.',
+  },
+  {
+    icon: <Brain className="h-5 w-5" />,
+    name: 'AI / ML',
+    tone: 'text-violet-600 dark:text-violet-400',
+    desc: 'Classical AI, machine learning, deep learning, NLP, computer vision, and reinforcement learning.',
+  },
+  {
+    icon: <Bot className="h-5 w-5" />,
+    name: 'Robotics',
+    tone: 'text-amber-600 dark:text-amber-400',
+    desc: 'Kinematics, dynamics, control, motion planning, perception, SLAM, and learning-based robotics.',
+  },
+];
+
+const STEPS = [
+  {
+    n: '01',
+    title: 'Follow the graph',
+    desc: 'Subjects are arranged in a prerequisite lattice, so the right next step is always obvious.',
+  },
+  {
+    n: '02',
+    title: 'Unlock as you master',
+    desc: 'Advanced subjects stay locked until their prerequisites are complete — no shaky foundations.',
+  },
+  {
+    n: '03',
+    title: 'Track every topic',
+    desc: 'Mark topics complete, keep notes, and watch your progress sync across all your devices.',
+  },
+];
+
+const FEATURES = [
+  { icon: <TrendingUp className="h-5 w-5" />, title: 'Topic-level progress', desc: 'Granular tracking that rolls up into subject and track completion.' },
+  { icon: <Sparkles className="h-5 w-5" />, title: 'AI tutor in context', desc: 'Explain, quiz, summarize, and compare — on every subject.' },
+  { icon: <RefreshCw className="h-5 w-5" />, title: 'Cloud sync', desc: 'Start on your laptop, continue on your phone. Nothing lost.' },
+  { icon: <GraduationCap className="h-5 w-5" />, title: 'University-grade path', desc: 'Modeled on MIT, Stanford, CMU, Berkeley, and OSSU.' },
+];
+
+export const Landing: React.FC = () => {
+  usePageTitle();
+  return (
+  <div className="bg-surface">
+    {/* Hero */}
+    <section className="mx-auto max-w-7xl px-4 pb-8 pt-12 md:px-12 md:pt-20">
+      <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-subtle bg-card px-3 py-1 text-[11px] font-black uppercase tracking-widest text-ink-muted">
+            <LogoMark size={14} className="text-ink" /> Structure your mastery
+          </span>
+          <h1 className="mt-5 text-4xl font-black leading-[1.05] tracking-tight text-ink md:text-6xl">
+            Every topic that matters,
+            <br />
+            <span className="text-accent">in the right order.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-muted">
+            Lattice is a prerequisite-ordered path through Computer Science, AI/ML, and Robotics. Learn deeply,
+            in sequence, with progress tracking and an AI tutor on every subject.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              to="/signup"
+              className="inline-flex items-center gap-2 rounded-full bg-contrast px-6 py-3 text-sm font-bold text-contrast-fg transition-colors hover:bg-accent hover:text-accent-fg"
+            >
+              Get started free <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 rounded-full border border-subtle bg-card px-6 py-3 text-sm font-bold text-ink-muted transition-colors hover:border-strong hover:text-ink"
+            >
+              <Compass className="h-4 w-4" /> Explore the roadmap
+            </Link>
+          </div>
+          <p className="mt-4 text-xs font-semibold text-ink-subtle">
+            No account required to start · 29 subjects · 4 tracks
+          </p>
+        </div>
+
+        {/* Visual: a miniature lattice with unlock states */}
+        <div className="relative overflow-hidden rounded-3xl bg-panel p-8 text-white shadow-xl">
+          <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-accent/25 blur-3xl" />
+          <div className="relative flex items-center gap-3">
+            <LogoMark size={34} className="text-white" />
+            <div>
+              <p className="text-sm font-black tracking-tight">Your learning path</p>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-white/40">Prerequisite lattice</p>
+            </div>
+          </div>
+          <div className="relative mt-6 space-y-2.5">
+            {[
+              { label: 'Intro to Programming', done: true },
+              { label: 'Discrete Mathematics', done: true },
+              { label: 'Data Structures & Algorithms', done: false, next: true },
+              { label: 'Machine Learning', locked: true },
+            ].map((row) => (
+              <div
+                key={row.label}
+                className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm ${
+                  row.next
+                    ? 'border-accent/40 bg-accent/10 font-bold text-white'
+                    : row.locked
+                      ? 'border-white/10 bg-white/[0.03] text-white/40'
+                      : 'border-white/10 bg-white/[0.04] text-white/80'
+                }`}
+              >
+                <span
+                  className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${
+                    row.done ? 'bg-emerald-500 text-white' : row.next ? 'bg-accent text-white' : 'bg-white/10 text-white/50'
+                  }`}
+                >
+                  {row.done ? <Check className="h-3.5 w-3.5" /> : row.locked ? <Lock className="h-3 w-3" /> : <ArrowRight className="h-3.5 w-3.5" />}
+                </span>
+                {row.label}
+                {row.next && <span className="ml-auto text-[10px] font-black uppercase tracking-widest text-accent">Next</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Tracks */}
+    <section className="mx-auto max-w-7xl px-4 py-16 md:px-12">
+      <div className="max-w-2xl">
+        <h2 className="text-3xl font-black tracking-tight text-ink">Four tracks, one sequence</h2>
+        <p className="mt-3 text-ink-muted">
+          From the mathematics and programming foundations through to machine learning, AI, and robotics — with
+          no critical prerequisite skipped.
+        </p>
+      </div>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {TRACKS.map((t) => (
+          <div key={t.name} className="rounded-3xl border border-subtle bg-card p-6">
+            <span className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-muted ${t.tone}`}>
+              {t.icon}
+            </span>
+            <h3 className="mt-4 text-lg font-black tracking-tight text-ink">{t.name}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{t.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {/* How it works */}
+    <section className="border-y border-subtle bg-muted/40">
+      <div className="mx-auto max-w-7xl px-4 py-16 md:px-12">
+        <h2 className="text-3xl font-black tracking-tight text-ink">How prerequisite learning works</h2>
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
+          {STEPS.map((s) => (
+            <div key={s.n} className="rounded-3xl border border-subtle bg-card p-6">
+              <span className="font-mono text-2xl font-black text-accent">{s.n}</span>
+              <h3 className="mt-3 text-lg font-black tracking-tight text-ink">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">{s.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* Features */}
+    <section className="mx-auto max-w-7xl px-4 py-16 md:px-12">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {FEATURES.map((f) => (
+          <div key={f.title} className="rounded-3xl border border-subtle bg-card p-6">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent-soft-fg">
+              {f.icon}
+            </span>
+            <h3 className="mt-4 text-base font-black tracking-tight text-ink">{f.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{f.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {/* Closing CTA */}
+    <section className="mx-auto max-w-7xl px-4 pb-20 md:px-12">
+      <div className="relative overflow-hidden rounded-3xl bg-panel px-8 py-14 text-center text-white md:py-20">
+        <div className="absolute -left-16 bottom-0 h-56 w-56 rounded-full bg-accent/20 blur-3xl" />
+        <div className="relative mx-auto max-w-2xl">
+          <h2 className="text-3xl font-black tracking-tight md:text-4xl">Start where you actually are.</h2>
+          <p className="mt-3 text-white/60">
+            Pick up the exact next subject you're ready for — and let Lattice keep the order for you.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/signup"
+              className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-fg transition-colors hover:bg-accent-hover"
+            >
+              Create your free account <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/about"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-bold text-white/80 transition-colors hover:bg-white/5"
+            >
+              Learn more
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  );
+};

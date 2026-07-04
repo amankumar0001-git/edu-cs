@@ -1,6 +1,9 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Layers, GraduationCap, Compass, Sparkles } from 'lucide-react';
+import { GraduationCap, Compass, Sparkles } from 'lucide-react';
+import { LogoMark } from '../../components/Logo';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 const highlights = [
   { icon: <Compass className="w-4 h-4" />, label: 'Prerequisite-ordered path' },
@@ -16,23 +19,23 @@ export const AuthLayout: React.FC<{
   footer?: React.ReactNode;
 }> = ({ eyebrow, title, subtitle, children, footer }) => {
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#1A1A1A] font-sans grid lg:grid-cols-2">
-      {/* Brand / hero panel */}
-      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-[#1A1A1A] text-white p-12">
+    <div className="min-h-screen bg-surface text-ink font-sans grid lg:grid-cols-2">
+      {/* Brand / hero panel — stays dark in both themes. */}
+      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-panel text-white p-12">
         <div className="absolute -right-16 -top-16 w-72 h-72 bg-blue-600/30 blur-3xl rounded-full" />
         <div className="absolute -left-10 bottom-10 w-52 h-52 bg-emerald-500/20 blur-3xl rounded-full" />
 
-        <div className="relative flex items-center gap-3">
-          <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-            <Layers className="w-6 h-6" />
-          </div>
+        <Link to="/" className="relative flex items-center gap-3" aria-label="Lattice — home">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-white/10">
+            <LogoMark size={24} className="text-white" />
+          </span>
           <div>
-            <p className="text-sm font-bold tracking-tight">CS Mastery Roadmap</p>
+            <p className="text-sm font-black tracking-tight">Lattice</p>
             <p className="text-[10px] font-mono uppercase tracking-widest text-white/40">
-              Learn deeply · build · ship
+              Structure your mastery
             </p>
           </div>
-        </div>
+        </Link>
 
         <div className="relative">
           <p className="text-[10px] font-black uppercase tracking-widest text-blue-300/80">
@@ -66,29 +69,30 @@ export const AuthLayout: React.FC<{
       </div>
 
       {/* Form panel */}
-      <div className="flex items-center justify-center p-6 md:p-12">
+      <div className="relative flex items-center justify-center p-6 md:p-12">
+        <div className="absolute right-4 top-4 md:right-6 md:top-6">
+          <ThemeToggle />
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
           className="w-full max-w-md"
         >
-          <div className="lg:hidden mb-8 flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white">
-              <Layers className="w-6 h-6" />
-            </div>
-            <p className="text-lg font-bold tracking-tight">CS Mastery Roadmap</p>
-          </div>
+          <Link to="/" className="lg:hidden mb-8 flex items-center gap-2.5 text-ink" aria-label="Lattice — home">
+            <LogoMark size={28} className="text-ink" />
+            <p className="text-lg font-black tracking-tight">Lattice</p>
+          </Link>
 
-          <p className="text-[10px] font-black uppercase tracking-widest text-blue-600">
+          <p className="text-[10px] font-black uppercase tracking-widest text-accent">
             {eyebrow}
           </p>
           <h1 className="mt-2 text-3xl font-black tracking-tight">{title}</h1>
-          <p className="mt-2 text-sm text-gray-500">{subtitle}</p>
+          <p className="mt-2 text-sm text-ink-muted">{subtitle}</p>
 
           <div className="mt-8">{children}</div>
 
-          {footer && <div className="mt-6 text-sm text-gray-500">{footer}</div>}
+          {footer && <div className="mt-6 text-sm text-ink-muted">{footer}</div>}
         </motion.div>
       </div>
     </div>
