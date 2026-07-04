@@ -10,7 +10,7 @@ function renderInline(text: string, keyBase: string): React.ReactNode[] {
     if (idx > last) nodes.push(text.slice(last, idx));
     if (m[2] !== undefined) {
       nodes.push(
-        <strong key={`${keyBase}-b${i}`} className="font-semibold text-gray-800">
+        <strong key={`${keyBase}-b${i}`} className="font-semibold text-ink">
           {m[2]}
         </strong>,
       );
@@ -24,7 +24,7 @@ function renderInline(text: string, keyBase: string): React.ReactNode[] {
       nodes.push(
         <code
           key={`${keyBase}-c${i}`}
-          className="rounded bg-gray-100 px-1 py-0.5 font-mono text-[0.85em] text-gray-800"
+          className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-ink"
         >
           {m[4]}
         </code>,

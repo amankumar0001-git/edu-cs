@@ -40,15 +40,15 @@ export const AuthCallback: React.FC = () => {
       .then(() => refreshUser())
       .then(() => {
         window.history.replaceState(null, '', window.location.pathname);
-        navigate('/', { replace: true });
+        navigate('/app/dashboard', { replace: true });
       })
       .catch(fail);
   }, [navigate, refreshUser]);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#1A1A1A] flex flex-col items-center justify-center gap-4">
-      <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      <p className="text-sm font-semibold text-gray-500">
+    <div className="min-h-screen bg-surface text-ink flex flex-col items-center justify-center gap-4">
+      <Loader2 className="w-8 h-8 animate-spin text-accent" />
+      <p className="text-sm font-semibold text-ink-muted">
         {failed ? 'Sign-in failed. Redirecting…' : 'Finishing sign-in…'}
       </p>
     </div>

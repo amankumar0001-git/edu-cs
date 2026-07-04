@@ -1,6 +1,6 @@
 {
-  "name": "IIT Bombay CSE Roadmap 2025",
-  "description": "A comprehensive, interactive study roadmap for IIT Bombay CSE students admitted in 2025, covering all semesters, subjects, chapters, and resources.",
+  "name": "Lattice",
+  "description": "A prerequisite-ordered path through Computer Science, AI/ML, and Robotics — with topic-level progress tracking, study notes, curated resources, and an AI tutor.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }
