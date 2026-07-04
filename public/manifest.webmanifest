@@ -1,7 +1,7 @@
 {
-  "name": "IITB CSE Roadmap",
-  "short_name": "CSE Roadmap",
-  "description": "A personal IIT Bombay CSE learning roadmap with progress, notes, daily plans, and revision.",
+  "name": "CS Mastery Roadmap",
+  "short_name": "CS Roadmap",
+  "description": "A prerequisite-ordered CS, AI/ML, and Robotics learning roadmap with progress, study notes, curated resources, and an AI tutor.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

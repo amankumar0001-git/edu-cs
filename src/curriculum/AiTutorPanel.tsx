@@ -1,0 +1,85 @@
+import React, { useState } from 'react';
+import { Sparkles, Loader2, Send } from 'lucide-react';
+import { generateAIResponse } from '../api';
+
+const QUICK_PROMPTS = [
+  { label: 'Explain simply', build: (t: string) => `Explain "${t}" in simple terms with an intuitive analogy.` },
+  { label: 'Quiz me', build: (t: string) => `Ask me 3 progressively harder questions about "${t}" to test my understanding.` },
+  { label: 'Common mistakes', build: (t: string) => `What are the most common mistakes or misconceptions students have about "${t}"?` },
+  { label: 'Worked example', build: (t: string) => `Walk through one concrete worked example that illustrates "${t}".` },
+];
+
+export const AiTutorPanel: React.FC<{ context: string }> = ({ context }) => {
+  const [prompt, setPrompt] = useState('');
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const ask = async (text: string) => {
+    if (!text.trim()) return;
+    setBusy(true);
+    setError(null);
+    setAnswer(null);
+    try {
+      const res = await generateAIResponse(
+        `You are a concise CS/AI/robotics tutor. Context: ${context}. ${text}`,
+      );
+      setAnswer(res);
+    } catch {
+      setError('The AI tutor is unavailable. Add a GROQ_API_KEY to enable it.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4">
+      <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-blue-700">
+        <Sparkles className="w-3.5 h-3.5" /> AI Tutor
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        {QUICK_PROMPTS.map((q) => (
+          <button
+            key={q.label}
+            type="button"
+            disabled={busy}
+            onClick={() => ask(q.build(context))}
+            className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+          >
+            {q.label}
+          </button>
+        ))}
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          ask(prompt);
+        }}
+        className="mt-3 flex items-center gap-2"
+      >
+        <input
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          placeholder="Ask anything about this topic…"
+          className="flex-1 rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/25"
+        />
+        <button
+          type="submit"
+          disabled={busy || !prompt.trim()}
+          className="grid h-9 w-9 place-items-center rounded-xl bg-[#1A1A1A] text-white hover:bg-blue-600 disabled:opacity-50"
+        >
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+        </button>
+      </form>
+
+      {error && <p className="mt-3 text-sm text-amber-700">{error}</p>}
+      {answer && (
+        <div className="mt-3 whitespace-pre-wrap rounded-xl border border-blue-100 bg-white p-3 text-sm leading-relaxed text-gray-700">
+          {answer}
+        </div>
+      )}
+    </div>
+  );
+};

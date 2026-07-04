@@ -1,0 +1,155 @@
+- generic [ref=f3e63]:
+  - banner [ref=f3e64]:
+    - generic [ref=f3e65]:
+      - img [ref=f3e67]
+      - generic [ref=f3e71]:
+        - heading "IITB CSE Roadmap" [level=1] [ref=f3e72]
+        - paragraph [ref=f3e73]: ADMITTED 2025 • ENHANCED MASTER TRACK
+    - generic [ref=f3e74]:
+      - generic [ref=f3e75]:
+        - img [ref=f3e76]
+        - textbox "Search subjects, concepts, goals, or subtopics..." [ref=f3e79]
+      - generic [ref=f3e80]: All changes synced
+      - button "Save progress" [active] [ref=f3e81]:
+        - img [ref=f3e82]
+        - text: Save progress
+      - button "Guest" [ref=f3e86]:
+        - img [ref=f3e88]
+        - generic [ref=f3e91]: Guest
+        - img [ref=f3e92]
+      - generic [ref=f3e242]:
+        - generic [ref=f3e243]:
+          - generic [ref=f3e244]:
+            - img [ref=f3e245]
+            - text: Keep your progress
+          - button [ref=f3e248]:
+            - img [ref=f3e249]
+        - heading "Save your account" [level=2] [ref=f3e252]
+        - paragraph [ref=f3e253]: You're studying as a guest. Create an account to sync your progress across devices — everything you've done so far carries over.
+        - generic [ref=f3e254]:
+          - textbox "Name (optional)" [ref=f3e255]
+          - textbox "you@example.com" [ref=f3e256]
+          - generic [ref=f3e257]:
+            - textbox "Password (8+ characters)" [ref=f3e258]
+            - paragraph [ref=f3e259]:
+              - img [ref=f3e260]
+              - text: 8+ characters
+          - button "Save my account" [ref=f3e262]
+        - generic [ref=f3e263]: or
+        - link "Continue with Google" [ref=f3e266] [cursor=pointer]:
+          - /url: /api/v1/auth/google/login
+          - img [ref=f3e267]
+          - text: Continue with Google
+  - navigation [ref=f3e94]:
+    - generic [ref=f3e96]:
+      - button "Dashboard Today and progress" [ref=f3e97]:
+        - generic [ref=f3e98]:
+          - img [ref=f3e99]
+          - generic [ref=f3e101]: Dashboard
+        - paragraph [ref=f3e102]: Today and progress
+      - button "Roadmap Semester browser" [ref=f3e103]:
+        - generic [ref=f3e104]:
+          - img [ref=f3e105]
+          - generic [ref=f3e109]: Roadmap
+        - paragraph [ref=f3e110]: Semester browser
+      - button "Revision Weak topics and recall" [ref=f3e111]:
+        - generic [ref=f3e112]:
+          - img [ref=f3e113]
+          - generic [ref=f3e116]: Revision
+        - paragraph [ref=f3e117]: Weak topics and recall
+      - button "Projects Portfolio lab" [ref=f3e118]:
+        - generic [ref=f3e119]:
+          - img [ref=f3e120]
+          - generic [ref=f3e125]: Projects
+        - paragraph [ref=f3e126]: Portfolio lab
+      - button "Career Track strategy" [ref=f3e127]:
+        - generic [ref=f3e128]:
+          - img [ref=f3e129]
+          - generic [ref=f3e135]: Career
+        - paragraph [ref=f3e136]: Track strategy
+  - main [ref=f3e137]:
+    - button "Sem 1" [ref=f3e139]
+    - generic [ref=f3e140]:
+      - generic [ref=f3e141]:
+        - generic [ref=f3e142]:
+          - paragraph [ref=f3e143]: Overall Progress
+          - paragraph [ref=f3e144]: 0%
+        - generic [ref=f3e145]:
+          - paragraph [ref=f3e146]: Semester Focus
+          - paragraph [ref=f3e147]: Sem 1
+        - generic [ref=f3e148]:
+          - paragraph [ref=f3e149]: Review Queue
+          - paragraph [ref=f3e150]: "0"
+        - generic [ref=f3e151]:
+          - paragraph [ref=f3e152]: Portfolio Projects
+          - paragraph [ref=f3e153]: 0/1
+      - generic [ref=f3e154]:
+        - generic [ref=f3e155]:
+          - generic [ref=f3e156]:
+            - generic [ref=f3e157]:
+              - paragraph [ref=f3e158]: Command Center
+              - heading "Today's Study Plan" [level=2] [ref=f3e159]
+              - paragraph [ref=f3e160]: Sat, 4 Jul / Placements track / 12h/week
+            - img [ref=f3e161]
+          - generic [ref=f3e163]:
+            - generic [ref=f3e165]:
+              - generic [ref=f3e166]:
+                - paragraph [ref=f3e167]: CS 101
+                - heading "Master Variables and Types" [level=3] [ref=f3e168]
+                - paragraph [ref=f3e169]: "CS 101: Primitive types"
+                - paragraph [ref=f3e170]:
+                  - img [ref=f3e171]
+                  - text: 45 minutes
+              - generic [ref=f3e174]:
+                - button "Open" [ref=f3e175]
+                - button "Mark Done" [ref=f3e176]
+            - generic [ref=f3e178]:
+              - generic [ref=f3e179]:
+                - paragraph [ref=f3e180]: CS 101
+                - heading "Practice block" [level=3] [ref=f3e181]
+                - paragraph [ref=f3e182]: "CS 101: Solve 25-40 beginner programming problems"
+                - paragraph [ref=f3e183]:
+                  - img [ref=f3e184]
+                  - text: 45 minutes
+              - generic [ref=f3e187]:
+                - button "Open" [ref=f3e188]
+                - button "Mark Done" [ref=f3e189]
+            - generic [ref=f3e191]:
+              - generic [ref=f3e192]:
+                - paragraph [ref=f3e193]: CS 101
+                - heading "Builder move" [level=3] [ref=f3e194]
+                - paragraph [ref=f3e195]: "CS 101: sketch CLI-based student planner in C++"
+                - paragraph [ref=f3e196]:
+                  - img [ref=f3e197]
+                  - text: 35 minutes
+              - generic [ref=f3e200]:
+                - button "Open" [ref=f3e201]
+                - button "Mark Done" [ref=f3e202]
+        - generic [ref=f3e203]:
+          - generic [ref=f3e204]:
+            - generic [ref=f3e205]:
+              - generic [ref=f3e206]:
+                - paragraph [ref=f3e207]: Personalization
+                - heading "Learning Profile" [level=3] [ref=f3e208]
+              - img [ref=f3e209]
+            - generic [ref=f3e213]:
+              - button "Placements" [ref=f3e214]
+              - button "AI/ML" [ref=f3e215]
+              - button "Systems" [ref=f3e216]
+              - button "Research" [ref=f3e217]
+              - button "Startup" [ref=f3e218]
+            - generic [ref=f3e219]:
+              - button "6h" [ref=f3e220]
+              - button "12h" [ref=f3e221]
+              - button "18h" [ref=f3e222]
+          - generic [ref=f3e224]:
+            - paragraph [ref=f3e225]: Semester Health
+            - paragraph [ref=f3e226]: 0%
+            - paragraph [ref=f3e227]: "Semester 1: Foundations and Academic Habits is your current execution lane."
+      - button "CS 101 Computer Programming & Utilization 0% complete / matched to Placements" [ref=f3e231]:
+        - generic [ref=f3e232]:
+          - generic [ref=f3e233]:
+            - paragraph [ref=f3e234]: CS 101
+            - heading "Computer Programming & Utilization" [level=3] [ref=f3e235]
+          - img [ref=f3e236]
+        - paragraph [ref=f3e240]: 0% complete / matched to Placements

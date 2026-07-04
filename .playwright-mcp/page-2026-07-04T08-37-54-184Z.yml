@@ -1,0 +1,48 @@
+- generic [ref=f5e3]:
+  - generic [ref=f5e4]:
+    - generic [ref=f5e7]:
+      - img [ref=f5e9]
+      - generic [ref=f5e13]:
+        - paragraph [ref=f5e14]: CS Mastery Roadmap
+        - paragraph [ref=f5e15]: Learn deeply · build · ship
+    - generic [ref=f5e16]:
+      - paragraph [ref=f5e17]: A complete CS education, sequenced
+      - heading "Every topic that matters, in the right order." [level=2] [ref=f5e18]:
+        - text: Every topic that matters,
+        - text: in the right order.
+      - paragraph [ref=f5e19]: From the mathematics and programming foundations through algorithms, systems, and into machine learning, AI, and robotics — with no critical prerequisite skipped.
+      - generic [ref=f5e20]:
+        - generic [ref=f5e21]:
+          - img [ref=f5e23]
+          - text: Prerequisite-ordered path
+        - generic [ref=f5e26]:
+          - img [ref=f5e28]
+          - text: Foundations → Core CS → AI/ML & Robotics
+        - generic [ref=f5e31]:
+          - img [ref=f5e33]
+          - text: AI tutor on every topic
+    - paragraph [ref=f5e36]: Grounded in MIT · Stanford · CMU · Berkeley curricula
+  - generic [ref=f5e38]:
+    - paragraph [ref=f5e39]: Welcome back
+    - heading "Sign in to your roadmap" [level=1] [ref=f5e40]
+    - paragraph [ref=f5e41]: Pick up exactly where you left off across all your devices.
+    - generic [ref=f5e42]:
+      - generic [ref=f5e43]:
+        - generic [ref=f5e44]:
+          - text: Email
+          - textbox "you@example.com" [ref=f5e45]
+        - generic [ref=f5e46]:
+          - text: Password
+          - textbox "••••••••" [ref=f5e47]
+        - button "Sign in" [ref=f5e48]
+      - generic [ref=f5e49]: or
+      - generic [ref=f5e52]:
+        - link "Continue with Google" [ref=f5e53] [cursor=pointer]:
+          - /url: /api/v1/auth/google/login
+          - img [ref=f5e54]
+          - text: Continue with Google
+        - button "Continue as guest" [ref=f5e59]
+    - paragraph [ref=f5e61]:
+      - text: New here?
+      - link "Create an account" [ref=f5e62] [cursor=pointer]:
+        - /url: /signup
