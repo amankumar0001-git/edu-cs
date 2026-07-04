@@ -77,10 +77,11 @@ export const Login: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
-          <label className="text-[11px] font-black uppercase tracking-widest text-gray-500">
+          <label htmlFor="login-email" className="text-[11px] font-black uppercase tracking-widest text-gray-500">
             Email
           </label>
           <input
+            id="login-email"
             type="email"
             required
             autoComplete="email"
@@ -91,10 +92,11 @@ export const Login: React.FC = () => {
           />
         </div>
         <div>
-          <label className="text-[11px] font-black uppercase tracking-widest text-gray-500">
+          <label htmlFor="login-password" className="text-[11px] font-black uppercase tracking-widest text-gray-500">
             Password
           </label>
           <input
+            id="login-password"
             type="password"
             required
             autoComplete="current-password"

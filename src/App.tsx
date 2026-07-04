@@ -1,19 +1,27 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Layers, BarChart3, Compass, Download } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import { Layers, BarChart3, Compass, Download, Loader2, WifiOff, RefreshCw, Check } from 'lucide-react';
 import {
   fetchProgress,
   saveProgress,
+  resetProgress,
+  type QuizScorePayload,
   type UserProgressPayload,
 } from './api';
+import { useAuth } from './context/AuthContext';
 import { AccountMenu } from './components/AccountMenu';
 import { CurriculumExplorer } from './curriculum/CurriculumExplorer';
 import { Dashboard } from './curriculum/Dashboard';
+import { SubjectDrawer } from './curriculum/SubjectDrawer';
+import { fetchTracks } from './curriculum/api';
+import type { SubjectSummary, Track } from './curriculum/types';
+import { missingPrereqs, prereqsMet, topicKey } from './curriculum/progress';
 
-// --- persistent state (localStorage mirror for offline use) ---
 const STORAGE_PREFIX = 'cs-roadmap-v3';
 
-function usePersistentState<T>(key: string, initial: T) {
-  const storageKey = `${STORAGE_PREFIX}:${key}`;
+/** localStorage-backed state, namespaced per user so accounts never leak into each other. */
+function usePersistentState<T>(scope: string, key: string, initial: T) {
+  const storageKey = `${STORAGE_PREFIX}:${scope}:${key}`;
   const [value, setValue] = useState<T>(() => {
     if (typeof window === 'undefined') return initial;
     try {
@@ -42,6 +50,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 type View = 'dashboard' | 'curriculum';
+type SyncState = 'connected' | 'saving' | 'offline';
 
 const NAV: { id: View; label: string; detail: string; icon: React.ReactNode }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: <BarChart3 className="w-4 h-4" />, detail: 'Progress & next steps' },
@@ -49,74 +58,149 @@ const NAV: { id: View; label: string; detail: string; icon: React.ReactNode }[] 
 ];
 
 export default function App() {
+  const { user } = useAuth();
+  const scope = `u${user?.id ?? 'anon'}`;
+
   const [view, setView] = useState<View>('dashboard');
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [backendStatus, setBackendStatus] = useState<'connected' | 'offline'>('offline');
-  const [syncMessage, setSyncMessage] = useState('Offline mode');
+  const [sync, setSync] = useState<SyncState>('offline');
 
-  const [profile, setProfile] = usePersistentState<LearnerProfile>('profile', DEFAULT_PROFILE);
-  const [completedItemIds, setCompletedItemIds] = usePersistentState<string[]>('completed', []);
-  const [weakTopicIds, setWeakTopicIds] = usePersistentState<string[]>('weak', []);
-  const [notes, setNotes] = usePersistentState<Record<string, string>>('notes', {});
-  const [lastSubjectId, setLastSubjectId] = usePersistentState<string | null>('last-subject', null);
+  // curriculum (loaded once)
+  const [tracks, setTracks] = useState<Track[]>([]);
+  const [tracksLoading, setTracksLoading] = useState(true);
+  const [tracksError, setTracksError] = useState(false);
+  const [openSlug, setOpenSlug] = useState<string | null>(null);
+
+  // progress (per-user localStorage mirror + cloud)
+  const [profile] = usePersistentState<LearnerProfile>(scope, 'profile', DEFAULT_PROFILE);
+  const [completedItemIds, setCompletedItemIds] = usePersistentState<string[]>(scope, 'completed', []);
+  const [weakTopicIds, setWeakTopicIds] = usePersistentState<string[]>(scope, 'weak', []);
+  const [notes, setNotes] = usePersistentState<Record<string, string>>(scope, 'notes', {});
+  const [quizScores, setQuizScores] = usePersistentState<Record<string, QuizScorePayload>>(scope, 'quiz', {});
+  const [lastSubjectId, setLastSubjectId] = usePersistentState<string | null>(scope, 'last-subject', null);
+
+  const hydratedRef = useRef(false);
 
   const completed = useMemo(() => new Set(completedItemIds), [completedItemIds]);
+  const bySlug = useMemo(() => {
+    const m = new Map<string, SubjectSummary>();
+    tracks.forEach((t) => t.subjects.forEach((s) => m.set(s.slug, s)));
+    return m;
+  }, [tracks]);
 
-  const toggleItem = useCallback(
-    (key: string) => {
-      setCompletedItemIds((prev) =>
-        prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
-      );
-      if (key.startsWith('subject:')) setLastSubjectId(key.slice('subject:'.length));
+  const toggleTopic = useCallback(
+    (id: number) => {
+      const key = topicKey(id);
+      setCompletedItemIds((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
     },
-    [setCompletedItemIds, setLastSubjectId],
+    [setCompletedItemIds],
   );
 
-  // Load cloud progress on mount (ProtectedRoute guarantees a session).
+  const setTopicsDone = useCallback(
+    (ids: number[], done: boolean) => {
+      const keys = ids.map(topicKey);
+      setCompletedItemIds((prev) => {
+        const set = new Set(prev);
+        keys.forEach((k) => (done ? set.add(k) : set.delete(k)));
+        return [...set];
+      });
+    },
+    [setCompletedItemIds],
+  );
+
+  const openSubject = useCallback(
+    (slug: string) => {
+      setOpenSlug(slug);
+      setLastSubjectId(slug);
+    },
+    [setLastSubjectId],
+  );
+
+  const setNote = useCallback(
+    (slug: string, text: string) => {
+      setNotes((prev) => {
+        const next = { ...prev };
+        if (text.trim()) next[slug] = text;
+        else delete next[slug];
+        return next;
+      });
+    },
+    [setNotes],
+  );
+
+  // Load curriculum once.
   useEffect(() => {
     let active = true;
-    (async () => {
+    fetchTracks()
+      .then((t) => active && setTracks(t))
+      .catch(() => active && setTracksError(true))
+      .finally(() => active && setTracksLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Hydrate cloud progress on mount, with retries. Never permanently disables saving.
+  useEffect(() => {
+    let cancelled = false;
+    const hydrate = async () => {
       try {
         const p = await fetchProgress();
-        if (!active) return;
-        setProfile(p.profile ?? DEFAULT_PROFILE);
+        if (cancelled) return true;
         setCompletedItemIds(p.completedItemIds ?? []);
         setWeakTopicIds(p.weakTopicIds ?? []);
         setNotes(p.notes ?? {});
+        setQuizScores(p.quizScores ?? {});
         setLastSubjectId(p.lastSubjectId ?? null);
-        setBackendStatus('connected');
-        setSyncMessage('Cloud sync active');
+        setSync('connected');
+        return true;
       } catch {
-        setBackendStatus('offline');
-        setSyncMessage('Offline mode');
+        return false;
       }
+    };
+    (async () => {
+      for (let attempt = 0; attempt < 3 && !cancelled; attempt += 1) {
+        if (await hydrate()) break;
+        if (attempt === 2) setSync('offline');
+        await new Promise((r) => window.setTimeout(r, 700 * (attempt + 1)));
+      }
+      if (!cancelled) hydratedRef.current = true;
     })();
     return () => {
-      active = false;
+      cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Debounced save on change.
+  const saveNow = useCallback(async (): Promise<boolean> => {
+    try {
+      await saveProgress({ profile, completedItemIds, weakTopicIds, notes, quizScores, lastSubjectId });
+      setSync('connected');
+      return true;
+    } catch {
+      setSync('offline');
+      return false;
+    }
+  }, [profile, completedItemIds, weakTopicIds, notes, quizScores, lastSubjectId]);
+
+  // Debounced save on change (only after the first hydrate attempt).
   useEffect(() => {
-    if (backendStatus !== 'connected') return undefined;
-    const timer = window.setTimeout(async () => {
-      try {
-        await saveProgress({
-          profile,
-          completedItemIds,
-          weakTopicIds,
-          notes,
-          quizScores: {},
-          lastSubjectId,
-        });
-        setSyncMessage('All changes synced');
-      } catch {
-        setSyncMessage('Cloud sync failed');
-      }
+    if (!hydratedRef.current) return undefined;
+    setSync((s) => (s === 'connected' ? 'saving' : s));
+    const timer = window.setTimeout(() => {
+      saveNow();
     }, 1000);
     return () => window.clearTimeout(timer);
-  }, [backendStatus, profile, completedItemIds, weakTopicIds, notes, lastSubjectId]);
+  }, [saveNow]);
+
+  // Recover sync when the network returns.
+  useEffect(() => {
+    const onOnline = () => {
+      if (hydratedRef.current) saveNow();
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [saveNow]);
 
   // PWA install prompt.
   useEffect(() => {
@@ -134,52 +218,87 @@ export default function App() {
     setInstallPrompt(null);
   };
 
+  const handleReset = useCallback(async () => {
+    setCompletedItemIds([]);
+    setWeakTopicIds([]);
+    setNotes({});
+    setQuizScores({});
+    setLastSubjectId(null);
+    try {
+      await resetProgress();
+      setSync('connected');
+    } catch {
+      setSync('offline');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const openSubjectSummary = openSlug ? bySlug.get(openSlug) : undefined;
+  const drawerLocked = openSubjectSummary ? !prereqsMet(openSubjectSummary, bySlug, completed) : false;
+  const drawerMissing = openSubjectSummary ? missingPrereqs(openSubjectSummary, bySlug, completed) : [];
+
+  const syncLabel =
+    sync === 'connected' ? 'Synced' : sync === 'saving' ? 'Saving…' : 'Not syncing';
+
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#1A1A1A] font-sans selection:bg-blue-100 selection:text-blue-900">
-      <header className="sticky top-0 z-40 flex flex-col items-center justify-between gap-4 border-b border-gray-200 bg-white/80 px-6 py-4 backdrop-blur-md md:flex-row md:px-12">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-white">
-            <Layers className="h-6 w-6" />
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-gray-200 bg-white/90 px-4 py-3 backdrop-blur-md md:px-12 md:py-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white md:h-10 md:w-10">
+            <Layers className="h-5 w-5 md:h-6 md:w-6" />
           </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">CS Mastery Roadmap</h1>
-            <p className="font-mono text-xs text-gray-400">FOUNDATIONS → CORE CS → AI/ML → ROBOTICS</p>
+          <div className="min-w-0">
+            <h1 className="truncate text-base font-bold tracking-tight md:text-xl">CS Mastery Roadmap</h1>
+            <p className="hidden font-mono text-xs text-gray-500 sm:block">
+              FOUNDATIONS → CORE CS → AI/ML → ROBOTICS
+            </p>
           </div>
         </div>
 
-        <div className="flex w-full items-center gap-2 md:w-auto">
-          <div
-            className={`hidden rounded-full border px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] md:inline-flex ${
-              backendStatus === 'connected'
-                ? 'border-emerald-100 bg-emerald-50 text-emerald-800'
-                : 'border-gray-200 bg-gray-100 text-gray-600'
-            }`}
-          >
-            {syncMessage}
-          </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {sync === 'offline' ? (
+            <button
+              type="button"
+              onClick={() => saveNow()}
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800"
+              title="Progress isn't syncing to the cloud. Tap to retry."
+            >
+              <RefreshCw className="h-3 w-3" /> <span className="hidden sm:inline">Retry sync</span>
+            </button>
+          ) : (
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800"
+              aria-live="polite"
+            >
+              {sync === 'saving' ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
+              <span className="hidden sm:inline">{syncLabel}</span>
+            </span>
+          )}
           {installPrompt && (
             <button
               type="button"
               onClick={handleInstall}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#1A1A1A] px-4 py-2 text-xs font-bold uppercase text-white transition-colors hover:bg-blue-600"
+              aria-label="Install app"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#1A1A1A] px-3 py-2 text-xs font-bold uppercase text-white transition-colors hover:bg-blue-600"
             >
               <Download className="h-4 w-4" />
-              Install
+              <span className="hidden sm:inline">Install</span>
             </button>
           )}
-          <AccountMenu />
+          <AccountMenu onResetProgress={handleReset} />
         </div>
       </header>
 
-      <nav className="sticky top-[88px] z-30 border-b border-gray-200 bg-[#F8F9FA]/95 backdrop-blur md:top-[73px]">
-        <div className="mx-auto max-w-7xl px-6 py-3 md:px-12">
+      <nav className="border-b border-gray-200 bg-[#F8F9FA]/95 backdrop-blur">
+        <div className="mx-auto max-w-7xl px-4 py-3 md:px-12">
           <div className="no-scrollbar flex gap-2 overflow-x-auto">
             {NAV.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setView(item.id)}
-                className={`min-w-fit rounded-2xl border px-4 py-3 text-left transition-all ${
+                aria-current={view === item.id ? 'page' : undefined}
+                className={`min-w-fit rounded-2xl border px-4 py-2.5 text-left transition-all ${
                   view === item.id
                     ? 'border-[#1A1A1A] bg-[#1A1A1A] text-white shadow-lg'
                     : 'border-gray-200 bg-white text-gray-600 hover:border-blue-300 hover:text-blue-700'
@@ -190,8 +309,8 @@ export default function App() {
                   <span className="text-sm font-black">{item.label}</span>
                 </div>
                 <p
-                  className={`mt-1 text-[10px] font-bold uppercase ${
-                    view === item.id ? 'text-white/55' : 'text-gray-400'
+                  className={`mt-0.5 text-[10px] font-bold uppercase ${
+                    view === item.id ? 'text-white/60' : 'text-gray-500'
                   }`}
                 >
                   {item.detail}
@@ -202,13 +321,51 @@ export default function App() {
         </div>
       </nav>
 
-      <main className="mx-auto max-w-7xl px-6 py-8 md:px-12">
-        {view === 'dashboard' ? (
-          <Dashboard completed={completed} onGoToCurriculum={() => setView('curriculum')} />
+      <main className="mx-auto max-w-7xl px-4 py-6 md:px-12 md:py-8">
+        {tracksLoading ? (
+          <div className="flex items-center justify-center py-24" role="status">
+            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            <span className="sr-only">Loading curriculum…</span>
+          </div>
+        ) : tracksError || tracks.length === 0 ? (
+          <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
+            <p className="text-gray-600">Couldn't load your roadmap.</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#1A1A1A] px-4 py-2 text-sm font-bold text-white hover:bg-blue-600"
+            >
+              <RefreshCw className="h-4 w-4" /> Retry
+            </button>
+          </div>
+        ) : view === 'dashboard' ? (
+          <Dashboard
+            tracks={tracks}
+            completed={completed}
+            lastSubjectId={lastSubjectId}
+            onOpenSubject={openSubject}
+            onGoToCurriculum={() => setView('curriculum')}
+          />
         ) : (
-          <CurriculumExplorer completed={completed} onToggleItem={toggleItem} />
+          <CurriculumExplorer tracks={tracks} bySlug={bySlug} completed={completed} onOpenSubject={openSubject} />
         )}
       </main>
+
+      <AnimatePresence>
+        {openSlug && (
+          <SubjectDrawer
+            slug={openSlug}
+            completed={completed}
+            locked={drawerLocked}
+            missing={drawerMissing}
+            note={notes[openSlug] ?? ''}
+            onSetNote={(text) => setNote(openSlug, text)}
+            onToggleTopic={toggleTopic}
+            onSetAllTopics={setTopicsDone}
+            onClose={() => setOpenSlug(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

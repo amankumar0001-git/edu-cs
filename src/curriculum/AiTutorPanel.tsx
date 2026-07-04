@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, Loader2, Send } from 'lucide-react';
 import { generateAIResponse } from '../api';
+import { Markdown } from './Markdown';
 
 const QUICK_PROMPTS = [
   { label: 'Explain simply', build: (t: string) => `Explain "${t}" in simple terms with an intuitive analogy.` },
@@ -25,8 +26,13 @@ export const AiTutorPanel: React.FC<{ context: string }> = ({ context }) => {
         `You are a concise CS/AI/robotics tutor. Context: ${context}. ${text}`,
       );
       setAnswer(res);
-    } catch {
-      setError('The AI tutor is unavailable. Add a GROQ_API_KEY to enable it.');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '';
+      setError(
+        message.includes('503')
+          ? 'The AI tutor isn’t enabled yet — add a GROQ_API_KEY on the server to turn it on.'
+          : 'The AI tutor is temporarily unavailable. Please try again.',
+      );
     } finally {
       setBusy(false);
     }
@@ -45,7 +51,7 @@ export const AiTutorPanel: React.FC<{ context: string }> = ({ context }) => {
             type="button"
             disabled={busy}
             onClick={() => ask(q.build(context))}
-            className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+            className="rounded-full border border-blue-200 bg-white px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
           >
             {q.label}
           </button>
@@ -55,20 +61,24 @@ export const AiTutorPanel: React.FC<{ context: string }> = ({ context }) => {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          ask(prompt);
+          const text = prompt;
+          setPrompt('');
+          ask(text);
         }}
         className="mt-3 flex items-center gap-2"
       >
         <input
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
+          aria-label="Ask the AI tutor"
           placeholder="Ask anything about this topic…"
-          className="flex-1 rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/25"
+          className="h-11 flex-1 rounded-xl border border-blue-200 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500/25"
         />
         <button
           type="submit"
           disabled={busy || !prompt.trim()}
-          className="grid h-9 w-9 place-items-center rounded-xl bg-[#1A1A1A] text-white hover:bg-blue-600 disabled:opacity-50"
+          aria-label="Send question"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#1A1A1A] text-white hover:bg-blue-600 disabled:opacity-50"
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         </button>
@@ -76,9 +86,10 @@ export const AiTutorPanel: React.FC<{ context: string }> = ({ context }) => {
 
       {error && <p className="mt-3 text-sm text-amber-700">{error}</p>}
       {answer && (
-        <div className="mt-3 whitespace-pre-wrap rounded-xl border border-blue-100 bg-white p-3 text-sm leading-relaxed text-gray-700">
-          {answer}
-        </div>
+        <Markdown
+          text={answer}
+          className="mt-3 rounded-xl border border-blue-100 bg-white p-3 text-sm leading-relaxed text-gray-700"
+        />
       )}
     </div>
   );

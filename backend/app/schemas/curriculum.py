@@ -57,6 +57,10 @@ class SubjectSummary(CamelModel):
     outcomes: List[str] = []
     # Slugs of the subjects that must be completed first (for gating).
     prerequisites: List[str] = []
+    # Topic ids let the client compute per-subject progress and derive subject
+    # completion (all topics done) without fetching the full detail.
+    topic_count: int = 0
+    topic_ids: List[int] = []
 
 
 class SubjectDetail(SubjectSummary):

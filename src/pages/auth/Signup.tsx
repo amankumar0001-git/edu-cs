@@ -65,10 +65,11 @@ export const Signup: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
-          <label className="text-[11px] font-black uppercase tracking-widest text-gray-500">
-            Name <span className="text-gray-300">(optional)</span>
+          <label htmlFor="signup-name" className="text-[11px] font-black uppercase tracking-widest text-gray-500">
+            Name <span className="text-gray-400">(optional)</span>
           </label>
           <input
+            id="signup-name"
             type="text"
             autoComplete="name"
             value={fullName}
@@ -78,10 +79,11 @@ export const Signup: React.FC = () => {
           />
         </div>
         <div>
-          <label className="text-[11px] font-black uppercase tracking-widest text-gray-500">
+          <label htmlFor="signup-email" className="text-[11px] font-black uppercase tracking-widest text-gray-500">
             Email
           </label>
           <input
+            id="signup-email"
             type="email"
             required
             autoComplete="email"
@@ -92,10 +94,11 @@ export const Signup: React.FC = () => {
           />
         </div>
         <div>
-          <label className="text-[11px] font-black uppercase tracking-widest text-gray-500">
+          <label htmlFor="signup-password" className="text-[11px] font-black uppercase tracking-widest text-gray-500">
             Password
           </label>
           <input
+            id="signup-password"
             type="password"
             required
             autoComplete="new-password"

@@ -44,6 +44,8 @@ export type SubjectSummary = {
   concepts: string[];
   outcomes: string[];
   prerequisites: string[]; // slugs
+  topicCount: number;
+  topicIds: number[];
 };
 
 export type SubjectDetail = SubjectSummary & {

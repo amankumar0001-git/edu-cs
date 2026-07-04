@@ -1,0 +1,71 @@
+- generic [ref=f21e63]:
+  - banner [ref=f21e64]:
+    - generic [ref=f21e65]:
+      - img [ref=f21e67]
+      - generic [ref=f21e71]:
+        - heading "CS Mastery Roadmap" [level=1] [ref=f21e72]
+        - paragraph [ref=f21e73]: FOUNDATIONS → CORE CS → AI/ML → ROBOTICS
+    - generic [ref=f21e74]:
+      - generic [ref=f21e75]:
+        - img [ref=f21e76]
+        - generic [ref=f21e81]: Saving…
+      - button "Save progress" [ref=f21e82]:
+        - img [ref=f21e83]
+        - text: Save progress
+      - 'button "Account menu: Guest" [ref=f21e87]':
+        - img [ref=f21e89]
+        - generic [ref=f21e92]: Guest
+        - img [ref=f21e93]
+  - navigation [ref=f21e95]:
+    - generic [ref=f21e97]:
+      - button "Dashboard Progress & next steps" [ref=f21e98]:
+        - generic [ref=f21e99]:
+          - img [ref=f21e100]
+          - generic [ref=f21e102]: Dashboard
+        - paragraph [ref=f21e103]: Progress & next steps
+      - button "Curriculum Tracks, subjects & topics" [ref=f21e104]:
+        - generic [ref=f21e105]:
+          - img [ref=f21e106]
+          - generic [ref=f21e109]: Curriculum
+        - paragraph [ref=f21e110]: Tracks, subjects & topics
+  - main [ref=f21e111]:
+    - generic [ref=f21e112]:
+      - generic [ref=f21e113]:
+        - generic [ref=f21e114]:
+          - paragraph [ref=f21e116]: Your learning path
+          - heading "0% complete" [level=2] [ref=f21e117]
+          - paragraph [ref=f21e118]: 0 of 29 subjects mastered · 0/349 topics done.
+        - generic [ref=f21e120]:
+          - paragraph [ref=f21e121]: Recommended next
+          - paragraph [ref=f21e122]: Introduction to Programming
+          - paragraph [ref=f21e123]: F1 · Difficulty 2/5 · ~90h
+          - button "Start studying" [ref=f21e124]:
+            - text: Start studying
+            - img [ref=f21e125]
+      - generic [ref=f21e127]:
+        - heading "Progress by track" [level=3] [ref=f21e128]
+        - generic [ref=f21e129]:
+          - button "Foundations 0% 0/6 subjects" [ref=f21e130]:
+            - generic [ref=f21e131]:
+              - img [ref=f21e132]
+              - text: Foundations
+            - paragraph [ref=f21e135]: 0%
+            - paragraph [ref=f21e136]: 0/6 subjects
+          - button "Core Computer Science 0% 0/9 subjects" [ref=f21e138]:
+            - generic [ref=f21e139]:
+              - img [ref=f21e140]
+              - text: Core Computer Science
+            - paragraph [ref=f21e144]: 0%
+            - paragraph [ref=f21e145]: 0/9 subjects
+          - button "AI & Machine Learning 0% 0/6 subjects" [ref=f21e147]:
+            - generic [ref=f21e148]:
+              - img [ref=f21e149]
+              - text: AI & Machine Learning
+            - paragraph [ref=f21e157]: 0%
+            - paragraph [ref=f21e158]: 0/6 subjects
+          - button "Robotics 0% 0/8 subjects" [ref=f21e160]:
+            - generic [ref=f21e161]:
+              - img [ref=f21e162]
+              - text: Robotics
+            - paragraph [ref=f21e165]: 0%
+            - paragraph [ref=f21e166]: 0/8 subjects

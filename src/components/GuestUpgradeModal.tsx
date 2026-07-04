@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Loader2, AlertCircle, Check, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { GoogleButton } from '../pages/auth/GoogleButton';
+import { useModalA11y } from './useModalA11y';
 
 const inputClass =
   'w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition-shadow focus:ring-2 focus:ring-blue-500/25 focus:border-blue-400';
@@ -17,6 +18,8 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useModalA11y(panelRef, onClose, open);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -52,6 +55,10 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
           onClick={onClose}
         >
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="guest-upgrade-title"
             className="w-full max-w-md rounded-3xl bg-white p-6 md:p-8 shadow-2xl"
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -65,13 +72,16 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                aria-label="Close"
+                className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <h2 className="mt-4 text-2xl font-black tracking-tight">Save your account</h2>
+            <h2 id="guest-upgrade-title" className="mt-4 text-2xl font-black tracking-tight">
+              Save your account
+            </h2>
             <p className="mt-1 text-sm text-gray-500">
               You're studying as a guest. Create an account to sync your progress across
               devices — everything you've done so far carries over.
@@ -88,6 +98,7 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
               <input
                 type="text"
                 autoComplete="name"
+                aria-label="Name (optional)"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 className={inputClass}
@@ -97,6 +108,7 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
                 type="email"
                 required
                 autoComplete="email"
+                aria-label="Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className={inputClass}
@@ -107,6 +119,7 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
                   type="password"
                   required
                   autoComplete="new-password"
+                  aria-label="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className={inputClass}
@@ -114,7 +127,7 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
                 />
                 <p
                   className={`mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold ${
-                    password.length >= 8 ? 'text-emerald-600' : 'text-gray-400'
+                    password.length >= 8 ? 'text-emerald-600' : 'text-gray-500'
                   }`}
                 >
                   <Check className="w-3 h-3" /> 8+ characters
