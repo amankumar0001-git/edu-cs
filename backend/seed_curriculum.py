@@ -7,6 +7,7 @@ subjects missing content are seeded with metadata only.
 
 Usage:  python seed_curriculum.py
 """
+import html
 import json
 import os
 import sys
@@ -26,12 +27,24 @@ from curriculum.spine import SUBJECTS, TRACKS, validate_spine
 CONTENT_PATH = os.path.join(os.path.dirname(__file__), "curriculum", "content.json")
 
 
+def _unescape(obj):
+    """Recursively decode HTML entities (&amp; &lt; &gt; ...) the LLM emitted,
+    so the text renders correctly instead of showing raw entities."""
+    if isinstance(obj, str):
+        return html.unescape(obj)
+    if isinstance(obj, list):
+        return [_unescape(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _unescape(v) for k, v in obj.items()}
+    return obj
+
+
 def load_content() -> dict:
     if not os.path.exists(CONTENT_PATH):
         print(f"WARNING: {CONTENT_PATH} not found — seeding metadata only.")
         return {}
     with open(CONTENT_PATH, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+        return _unescape(json.load(fh))
 
 
 def wipe(db) -> None:

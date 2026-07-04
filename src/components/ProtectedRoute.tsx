@@ -8,8 +8,9 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center" role="status">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" aria-hidden="true" />
+        <span className="sr-only">Loading…</span>
       </div>
     );
   }

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, User as UserIcon, ChevronDown, Sparkles } from 'lucide-react';
+import { LogOut, User as UserIcon, ChevronDown, Sparkles, RotateCcw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { GuestUpgradeModal } from './GuestUpgradeModal';
 
@@ -16,20 +16,31 @@ const initialsOf = (user: { email: string | null; full_name: string | null }): s
   return (user.email ?? '?').slice(0, 2).toUpperCase();
 };
 
-export const AccountMenu: React.FC = () => {
+export const AccountMenu: React.FC<{ onResetProgress?: () => void }> = ({ onResetProgress }) => {
   const { user, isGuest, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && open) {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
     document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
-  }, []);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   if (!user) return null;
 
@@ -55,8 +66,12 @@ export const AccountMenu: React.FC = () => {
 
       <div className="relative" ref={ref}>
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => setOpen((v) => !v)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={`Account menu: ${label}`}
           className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1.5 pl-1.5 pr-3 transition-colors hover:border-gray-300"
         >
           {user.avatar_url ? (
@@ -98,6 +113,22 @@ export const AccountMenu: React.FC = () => {
               >
                 <Sparkles className="w-4 h-4" />
                 Create an account
+              </button>
+            )}
+
+            {onResetProgress && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('Reset all your progress and notes? This cannot be undone.')) {
+                    onResetProgress();
+                    setOpen(false);
+                  }
+                }}
+                className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:text-amber-700"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Reset progress
               </button>
             )}
 

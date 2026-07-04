@@ -2,7 +2,7 @@ from typing import List, Optional
 
 from sqlalchemy.orm import Session, selectinload
 
-from app.models.curriculum import Chapter, Prerequisite, Subject, Topic, Track
+from app.models.curriculum import Chapter, Prerequisite, Subject, Topic, Track  # noqa: F401
 from app.schemas.curriculum import (
     ChapterOut,
     GraphEdge,
@@ -22,7 +22,12 @@ def _prereq_slugs(subject: Subject) -> List[str]:
     return [p.prereq_subject.slug for p in subject.prerequisites if p.prereq_subject]
 
 
+def _topic_ids(subject: Subject) -> List[int]:
+    return [t.id for ch in subject.chapters for t in ch.topics]
+
+
 def subject_summary(subject: Subject) -> SubjectSummary:
+    ids = _topic_ids(subject)
     return SubjectSummary(
         id=subject.id,
         slug=subject.slug,
@@ -38,10 +43,13 @@ def subject_summary(subject: Subject) -> SubjectSummary:
         concepts=subject.concepts or [],
         outcomes=subject.outcomes or [],
         prerequisites=_prereq_slugs(subject),
+        topic_count=len(ids),
+        topic_ids=ids,
     )
 
 
 def subject_detail(subject: Subject) -> SubjectDetail:
+    ids = _topic_ids(subject)
     return SubjectDetail(
         id=subject.id,
         slug=subject.slug,
@@ -57,6 +65,8 @@ def subject_detail(subject: Subject) -> SubjectDetail:
         concepts=subject.concepts or [],
         outcomes=subject.outcomes or [],
         prerequisites=_prereq_slugs(subject),
+        topic_count=len(ids),
+        topic_ids=ids,
         prerequisites_note=subject.prerequisites_note or [],
         practice_focus=subject.practice_focus or [],
         pitfalls=subject.pitfalls or [],
@@ -79,6 +89,9 @@ class CRUDCurriculum:
                 selectinload(Track.subjects)
                 .selectinload(Subject.prerequisites)
                 .selectinload(Prerequisite.prereq_subject),
+                selectinload(Track.subjects)
+                .selectinload(Subject.chapters)
+                .selectinload(Chapter.topics),
             )
             .order_by(Track.position)
             .all()
@@ -102,6 +115,7 @@ class CRUDCurriculum:
         query = db.query(Subject).options(
             selectinload(Subject.track),
             selectinload(Subject.prerequisites).selectinload(Prerequisite.prereq_subject),
+            selectinload(Subject.chapters).selectinload(Chapter.topics),
         )
         if track_slug:
             query = query.join(Track).filter(Track.slug == track_slug)
