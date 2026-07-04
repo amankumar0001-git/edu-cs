@@ -21,7 +21,8 @@ export default defineConfig(({mode}) => {
       hmr: process.env.DISABLE_HMR !== 'true',
       proxy: {
         '/api': {
-          target: 'http://127.0.0.1:8000',
+          // Backend runs on 8010 (8000 is taken by another project on this machine).
+          target: 'http://127.0.0.1:8010',
           changeOrigin: true,
           secure: false,
         },

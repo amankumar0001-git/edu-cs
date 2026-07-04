@@ -1,0 +1,157 @@
+import React, { useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { X, Loader2, AlertCircle, Check, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { GoogleButton } from '../pages/auth/GoogleButton';
+import { useModalA11y } from './useModalA11y';
+
+const inputClass =
+  'w-full rounded-xl border border-subtle bg-muted px-4 py-3 text-sm outline-none transition-shadow focus:ring-2 focus:ring-accent/25 focus:border-accent/50';
+
+export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }> = ({
+  open,
+  onClose,
+}) => {
+  const { upgradeGuest } = useAuth();
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useModalA11y(panelRef, onClose, open);
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
+      return;
+    }
+    setError(null);
+    setBusy(true);
+    try {
+      await upgradeGuest(email, password, fullName || undefined);
+      onClose();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '';
+      setError(
+        message.includes('already exists')
+          ? 'An account with this email already exists.'
+          : 'Could not save your account. Please try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="guest-upgrade-title"
+            className="w-full max-w-md rounded-3xl bg-card p-6 md:p-8 shadow-2xl"
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between">
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                <ShieldCheck className="w-3.5 h-3.5" /> Keep your progress
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="rounded-full p-1.5 text-ink-muted hover:bg-muted hover:text-ink"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <h2 id="guest-upgrade-title" className="mt-4 text-2xl font-black tracking-tight">
+              Save your account
+            </h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              You're studying as a guest. Create an account to sync your progress across
+              devices — everything you've done so far carries over.
+            </p>
+
+            {error && (
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
+              <input
+                type="text"
+                autoComplete="name"
+                aria-label="Name (optional)"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className={inputClass}
+                placeholder="Name (optional)"
+              />
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                aria-label="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={inputClass}
+                placeholder="you@example.com"
+              />
+              <div>
+                <input
+                  type="password"
+                  required
+                  autoComplete="new-password"
+                  aria-label="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={inputClass}
+                  placeholder="Password (8+ characters)"
+                />
+                <p
+                  className={`mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold ${
+                    password.length >= 8 ? 'text-emerald-600 dark:text-emerald-400' : 'text-ink-muted'
+                  }`}
+                >
+                  <Check className="w-3 h-3" /> 8+ characters
+                </p>
+              </div>
+              <button
+                type="submit"
+                disabled={busy}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-contrast px-4 py-3 text-sm font-bold text-contrast-fg transition-colors hover:bg-accent hover:text-accent-fg disabled:opacity-60"
+              >
+                {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+                Save my account
+              </button>
+            </form>
+
+            <div className="my-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-ink-subtle">
+              <div className="h-px flex-1 bg-subtle" />
+              or
+              <div className="h-px flex-1 bg-subtle" />
+            </div>
+            <GoogleButton label="Continue with Google" />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};

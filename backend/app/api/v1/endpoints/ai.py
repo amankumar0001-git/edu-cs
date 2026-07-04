@@ -16,7 +16,9 @@ class AIResponse(BaseModel):
 @router.post("/generate", response_model=AIResponse)
 async def generate_ai_response(request: AIRequest):
     if not settings.GROQ_API_KEY:
-        raise HTTPException(status_code=500, detail="AI service not configured")
+        raise HTTPException(
+            status_code=503, detail="AI service not configured (set GROQ_API_KEY)"
+        )
 
     payload = {
         "prompt": request.prompt,

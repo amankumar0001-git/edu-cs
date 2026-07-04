@@ -1,35 +1,74 @@
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserBase(BaseModel):
-    email: Optional[str] = None
-    is_active: Optional[bool] = True
+    email: Optional[EmailStr] = None
     full_name: Optional[str] = None
 
 
-class UserCreate(UserBase):
-    email: str
-    password: str
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    full_name: Optional[str] = None
 
 
-class UserUpdate(UserBase):
-    password: Optional[str] = None
+class UserUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    full_name: Optional[str] = None
+    password: Optional[str] = Field(default=None, min_length=8, max_length=128)
 
 
-class User(UserBase):
+class UserPublic(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
+    # Plain str on output: synthetic guest emails (e.g. ...@roadmap.local) are
+    # not deliverable addresses and must not fail response validation.
+    email: Optional[str] = None
+    full_name: Optional[str] = None
+    is_active: bool = True
+    is_guest: bool = False
+    is_verified: bool = False
+    is_superuser: bool = False
+    avatar_url: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+
+# Back-compat alias for endpoints/response_models that reference schemas.User
+class User(UserPublic):
+    pass
 
 
 class Token(BaseModel):
     access_token: str
-    token_type: str
+    token_type: str = "bearer"
+
+
+class TokenPair(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
+class ExchangeRequest(BaseModel):
+    code: str
+
+
+class GuestUpgradeRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    full_name: Optional[str] = None
 
 
 class TokenData(BaseModel):
-    id: Optional[int] = None
-    email: Optional[str] = None
+    sub: Optional[str] = None

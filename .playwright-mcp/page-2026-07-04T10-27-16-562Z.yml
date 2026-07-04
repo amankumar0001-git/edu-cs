@@ -1,0 +1,30 @@
+- generic [ref=f14e3]:
+  - banner [ref=f14e4]:
+    - generic [ref=f14e5]:
+      - img [ref=f14e7]
+      - generic [ref=f14e11]:
+        - heading "CS Mastery Roadmap" [level=1] [ref=f14e12]
+        - paragraph [ref=f14e13]: FOUNDATIONS → CORE CS → AI/ML → ROBOTICS
+    - generic [ref=f14e14]:
+      - generic [ref=f14e15]: Offline mode
+      - button "Save progress" [ref=f14e16]:
+        - img [ref=f14e17]
+        - text: Save progress
+      - button "Guest" [ref=f14e21]:
+        - img [ref=f14e23]
+        - generic [ref=f14e26]: Guest
+        - img [ref=f14e27]
+  - navigation [ref=f14e29]:
+    - generic [ref=f14e31]:
+      - button "Dashboard Progress & next steps" [ref=f14e32]:
+        - generic [ref=f14e33]:
+          - img [ref=f14e34]
+          - generic [ref=f14e36]: Dashboard
+        - paragraph [ref=f14e37]: Progress & next steps
+      - button "Curriculum Tracks, subjects & topics" [ref=f14e38]:
+        - generic [ref=f14e39]:
+          - img [ref=f14e40]
+          - generic [ref=f14e43]: Curriculum
+        - paragraph [ref=f14e44]: Tracks, subjects & topics
+  - main [ref=f14e45]:
+    - img [ref=f14e47]

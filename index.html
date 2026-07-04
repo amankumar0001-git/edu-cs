@@ -3,15 +3,56 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Lattice — Structure your mastery</title>
     <meta
       name="description"
-      content="A browser-ready IIT Bombay CSE learning roadmap with progress tracking, notes, daily planning, and revision."
+      content="Lattice is a prerequisite-ordered path through Computer Science, AI/ML, and Robotics — with progress tracking, study notes, curated resources, and an AI tutor. Learn every topic that matters, in the right order."
     />
-    <meta name="theme-color" content="#1A1A1A" />
+    <meta name="theme-color" content="#f8f9fa" />
+
+    <!-- Icons / PWA -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
-    <title>IITB CSE Roadmap</title>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph / social. Replace the placeholder domain with your production URL. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lattice" />
+    <meta property="og:title" content="Lattice — Structure your mastery" />
+    <meta
+      property="og:description"
+      content="A prerequisite-ordered path through CS, AI/ML, and Robotics, with progress tracking, an AI tutor, and cloud sync."
+    />
+    <meta property="og:url" content="https://lattice.example.com/" />
+    <meta property="og:image" content="https://lattice.example.com/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lattice — Structure your mastery" />
+    <meta
+      name="twitter:description"
+      content="A prerequisite-ordered path through CS, AI/ML, and Robotics, with progress tracking, an AI tutor, and cloud sync."
+    />
+    <meta name="twitter:image" content="https://lattice.example.com/og-image.png" />
+    <link rel="canonical" href="https://lattice.example.com/" />
+
+    <!--
+      No-FOUC theme bootstrap: runs synchronously before first paint so the correct
+      theme class is on <html> before React mounts. Mirrors ThemeContext's storage key
+      and theme-color values.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('lattice-theme');
+          var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+          var root = document.documentElement;
+          root.classList.toggle('dark', dark);
+          root.style.colorScheme = dark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#0b0d10' : '#f8f9fa');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
