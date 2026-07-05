@@ -1,8 +1,20 @@
 import secrets
 from typing import Annotated, List, Optional
+import re
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+def _coerce_int(value: object) -> int:
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        cleaned = value.strip()
+        match = re.match(r"(\d+)", cleaned)
+        if match:
+            return int(match.group(1))
+    return 0
 
 
 class Settings(BaseSettings):
@@ -68,11 +80,30 @@ class Settings(BaseSettings):
     # Optional single-URL override; wins over the POSTGRES_* parts when set.
     DATABASE_URL: Optional[str] = None
 
+    @field_validator("POSTGRES_PORT", mode="before")
+    @classmethod
+    def validate_postgres_port(cls, value: object) -> int:
+        coerced = _coerce_int(value)
+        return coerced if coerced > 0 else 5432
+
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:
         """Build the SQLAlchemy database URL from env or the POSTGRES_* parts."""
         if self.DATABASE_URL:
-            return self.DATABASE_URL
+            candidate = self.DATABASE_URL.strip()
+            if candidate:
+                try:
+                    from urllib.parse import urlparse
+
+                    parsed = urlparse(candidate)
+                    if parsed.scheme and parsed.hostname and parsed.port:
+                        return candidate
+                except Exception:
+                    pass
+            return (
+                f"postgresql://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
+                f"@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+            )
         return (
             f"postgresql://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
             f"@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
