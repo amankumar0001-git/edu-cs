@@ -10,6 +10,24 @@ const QUICK_PROMPTS = [
   { label: 'Worked example', build: (t: string) => `Walk through one concrete worked example that illustrates "${t}".` },
 ];
 
+const parseAiErrorMessage = (message: string): string => {
+  const match = message.match(/API error \d+: (.+)$/);
+  if (!match) return message;
+
+  const payload = match[1];
+  try {
+    const parsed = JSON.parse(payload);
+    if (typeof parsed === 'object' && parsed !== null) {
+      if ('detail' in parsed) return String((parsed as any).detail);
+      if ('message' in parsed) return String((parsed as any).message);
+    }
+  } catch {
+    return payload;
+  }
+
+  return payload;
+};
+
 export const AiTutorPanel: React.FC<{ context: string }> = ({ context }) => {
   const [prompt, setPrompt] = useState('');
   const [answer, setAnswer] = useState<string | null>(null);
@@ -28,9 +46,10 @@ export const AiTutorPanel: React.FC<{ context: string }> = ({ context }) => {
       setAnswer(res);
     } catch (err) {
       const message = err instanceof Error ? err.message : '';
+      const detail = parseAiErrorMessage(message);
       setError(
-        message.includes('503')
-          ? 'The AI tutor isn’t enabled yet — add a GROQ_API_KEY on the server to turn it on.'
+        detail.includes('configured Groq API key') || detail.includes('AI service not configured')
+          ? detail
           : 'The AI tutor is temporarily unavailable. Please try again.',
       );
     } finally {

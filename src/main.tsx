@@ -7,7 +7,10 @@ import { AppRoutes } from './routes';
 import { CookieConsent } from './components/CookieConsent';
 import { ScrollToTop } from './components/ScrollToTop';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { initInstallPromptListener } from './pwa/installPrompt';
 import './index.css';
+
+initInstallPromptListener();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

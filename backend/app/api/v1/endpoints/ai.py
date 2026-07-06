@@ -4,6 +4,19 @@ import httpx
 
 from app.core.config import settings
 
+
+def _provider_error_message(response: httpx.Response) -> str:
+    try:
+        payload = response.json()
+    except Exception:
+        payload = {}
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if isinstance(error, dict):
+        msg = error.get("message")
+        if msg:
+            return str(msg)
+    return response.text or "AI service request failed"
+
 router = APIRouter()
 
 class AIRequest(BaseModel):
@@ -21,8 +34,8 @@ async def generate_ai_response(request: AIRequest):
         )
 
     payload = {
-        "prompt": request.prompt,
         "model": request.model,
+        "messages": [{"role": "user", "content": request.prompt}],
     }
 
     headers = {
@@ -35,9 +48,28 @@ async def generate_ai_response(request: AIRequest):
             response = await client.post(settings.GROQ_API_URL, json=payload, headers=headers)
             response.raise_for_status()
             data = response.json()
-            text = data.get("output") or data.get("response") or data.get("text") or str(data)
+            choices = data.get("choices") or []
+            if choices:
+                message = choices[0].get("message", {})
+                text = message.get("content") or message.get("text") or ""
+            else:
+                text = data.get("output") or data.get("response") or data.get("text") or str(data)
             return AIResponse(response=text)
         except httpx.HTTPStatusError as exc:
-            raise HTTPException(status_code=500, detail=f"AI service error: {exc.response.text}")
+            status_code = exc.response.status_code if exc.response is not None else 502
+            if status_code in {401, 403}:
+                raise HTTPException(
+                    status_code=503,
+                    detail=(
+                        "The AI tutor is unavailable right now because the configured Groq API key "
+                        "is invalid or missing. Please update GROQ_API_KEY and restart the backend."
+                    ),
+                )
+            if status_code in {429, 500, 502, 503}:
+                raise HTTPException(
+                    status_code=502,
+                    detail="The AI tutor is temporarily unavailable. Please try again in a moment.",
+                )
+            raise HTTPException(status_code=502, detail=f"AI service error: {_provider_error_message(exc.response)}")
         except Exception as exc:
-            raise HTTPException(status_code=500, detail=f"AI service error: {str(exc)}")
+            raise HTTPException(status_code=502, detail=f"AI service error: {str(exc)}")

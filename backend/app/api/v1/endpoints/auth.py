@@ -1,6 +1,6 @@
 from datetime import timedelta
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -18,6 +18,24 @@ from app.core.oauth import google_enabled, oauth
 from app.db.session import get_db
 
 router = APIRouter()
+
+
+def _frontend_origin(request: Request) -> str:
+    origin = request.headers.get("origin")
+    if origin:
+        return origin
+
+    referer = request.headers.get("referer")
+    if referer:
+        parsed = urlparse(referer)
+        if parsed.scheme and parsed.netloc:
+            return f"{parsed.scheme}://{parsed.netloc}"
+
+    return settings.FRONTEND_URL
+
+
+def _google_redirect_uri(request: Request) -> str:
+    return str(request.url_for("google_callback"))
 
 
 def _issue_token_pair(db: Session, user: models.User) -> dict:
@@ -205,9 +223,7 @@ async def google_login(request: Request):
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Google login is not configured",
         )
-    return await oauth.google.authorize_redirect(
-        request, settings.GOOGLE_REDIRECT_URI
-    )
+    return await oauth.google.authorize_redirect(request, _google_redirect_uri(request))
 
 
 @router.get("/google/callback")
@@ -220,15 +236,15 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
     try:
         token = await oauth.google.authorize_access_token(request)
     except Exception:
-        return _oauth_error_redirect("google_auth_failed")
+        return _oauth_error_redirect(request, "google_auth_failed")
 
     userinfo = token.get("userinfo")
     if not userinfo:
-        return _oauth_error_redirect("google_no_userinfo")
+        return _oauth_error_redirect(request, "google_no_userinfo")
 
     sub = userinfo.get("sub")
     if not sub:
-        return _oauth_error_redirect("google_no_subject")
+        return _oauth_error_redirect(request, "google_no_subject")
 
     # Only trust the email as an identity key if Google marked it verified.
     email_verified = bool(userinfo.get("email_verified"))
@@ -241,7 +257,7 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
             if existing.hashed_password is not None:
                 # A password account already owns this email. Never silently link
                 # (that would hand this Google login control of that account).
-                return _oauth_error_redirect("account_exists_use_password")
+                return _oauth_error_redirect(request, "account_exists_use_password")
             # Safe to link: the existing account is OAuth-only (no password).
             user = crud.user.link_oauth(
                 db,
@@ -263,12 +279,14 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
 
     # Hand the SPA a short-lived, single-use code instead of the real tokens.
     code = security.create_exchange_token(user.id)
+    frontend_origin = _frontend_origin(request)
     return RedirectResponse(
-        url=f"{settings.FRONTEND_URL}/auth/callback#{urlencode({'code': code})}"
+        url=f"{frontend_origin}/auth/callback#{urlencode({'code': code})}"
     )
 
 
-def _oauth_error_redirect(reason: str) -> RedirectResponse:
+def _oauth_error_redirect(request: Request, reason: str) -> RedirectResponse:
+    frontend_origin = _frontend_origin(request)
     return RedirectResponse(
-        url=f"{settings.FRONTEND_URL}/login?{urlencode({'error': reason})}"
+        url=f"{frontend_origin}/login?{urlencode({'error': reason})}"
     )
