@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+/* Fonts are self-hosted via @fontsource-variable/* (imported in main.tsx) — no
+ * external Google Fonts request (M5). Family names below reference the variable
+ * faces, falling back to any system copy then the stack. */
 @import "tailwindcss";
 
 /* Enable class-based dark mode (Tailwind v4 CSS-first). Toggled via `.dark` on <html>. */
@@ -96,8 +98,8 @@
 }
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {

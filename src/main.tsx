@@ -12,6 +12,9 @@ import { VerificationNotice } from './components/VerificationNotice';
 import { initInstallPromptListener } from './pwa/installPrompt';
 import { registerServiceWorker } from './pwa/registerSW';
 import { installGlobalErrorHandlers, initErrorMonitoring } from './lib/errorReporting';
+// Self-hosted variable fonts (M5) — no external Google Fonts request (perf + privacy).
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import './index.css';
 
 installGlobalErrorHandlers();
