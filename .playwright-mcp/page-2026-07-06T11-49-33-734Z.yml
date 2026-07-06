@@ -1,0 +1,197 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - link "Lattice — home" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e7]:
+            - img "Lattice" [ref=e8]
+            - generic [ref=e18]: Lattice
+        - navigation [ref=e19]:
+          - link "About" [ref=e20] [cursor=pointer]:
+            - /url: /about
+          - link "Help" [ref=e21] [cursor=pointer]:
+            - /url: /help
+          - link "Contact" [ref=e22] [cursor=pointer]:
+            - /url: /contact
+        - generic [ref=e23]:
+          - button "Switch to dark mode" [ref=e24]:
+            - img [ref=e25]
+          - link "Sign in" [ref=e27] [cursor=pointer]:
+            - /url: /login
+          - link "Get started" [ref=e28] [cursor=pointer]:
+            - /url: /signup
+    - main [ref=e29]:
+      - generic [ref=e30]:
+        - generic [ref=e32]:
+          - generic [ref=e33]:
+            - generic [ref=e34]:
+              - img "Lattice" [ref=e35]
+              - text: Structure your mastery
+            - heading "Every topic that matters, in the right order." [level=1] [ref=e45]:
+              - text: Every topic that matters,
+              - text: in the right order.
+            - paragraph [ref=e46]: Lattice is a prerequisite-ordered path through Computer Science, AI/ML, and Robotics. Learn deeply, in sequence, with progress tracking and an AI tutor on every subject.
+            - generic [ref=e47]:
+              - link "Get started free" [ref=e48] [cursor=pointer]:
+                - /url: /signup
+                - text: Get started free
+                - img [ref=e49]
+              - link "Explore the roadmap" [ref=e51] [cursor=pointer]:
+                - /url: /login
+                - img [ref=e52]
+                - text: Explore the roadmap
+            - paragraph [ref=e55]: No account required to start · 29 subjects · 4 tracks
+          - generic [ref=e56]:
+            - generic [ref=e58]:
+              - img "Lattice" [ref=e59]
+              - generic [ref=e69]:
+                - paragraph [ref=e70]: Your learning path
+                - paragraph [ref=e71]: Prerequisite lattice
+            - generic [ref=e72]:
+              - generic [ref=e73]:
+                - img [ref=e75]
+                - text: Intro to Programming
+              - generic [ref=e77]:
+                - img [ref=e79]
+                - text: Discrete Mathematics
+              - generic [ref=e81]:
+                - img [ref=e83]
+                - text: Data Structures & Algorithms
+                - generic [ref=e85]: Next
+              - generic [ref=e86]:
+                - img [ref=e88]
+                - text: Machine Learning
+        - generic [ref=e91]:
+          - generic [ref=e92]:
+            - heading "Four tracks, one sequence" [level=2] [ref=e93]
+            - paragraph [ref=e94]: From the mathematics and programming foundations through to machine learning, AI, and robotics — with no critical prerequisite skipped.
+          - generic [ref=e95]:
+            - generic [ref=e96]:
+              - img [ref=e98]
+              - heading "Foundations" [level=3] [ref=e101]
+              - paragraph [ref=e102]: Programming, calculus, discrete math, linear algebra, and probability — the bedrock.
+            - generic [ref=e103]:
+              - img [ref=e105]
+              - heading "Core CS" [level=3] [ref=e109]
+              - paragraph [ref=e110]: Data structures, systems, OS, networks, databases, theory, compilers, and distributed systems.
+            - generic [ref=e111]:
+              - img [ref=e113]
+              - heading "AI / ML" [level=3] [ref=e121]
+              - paragraph [ref=e122]: Classical AI, machine learning, deep learning, NLP, computer vision, and reinforcement learning.
+            - generic [ref=e123]:
+              - img [ref=e125]
+              - heading "Robotics" [level=3] [ref=e128]
+              - paragraph [ref=e129]: Kinematics, dynamics, control, motion planning, perception, SLAM, and learning-based robotics.
+        - generic [ref=e131]:
+          - heading "How prerequisite learning works" [level=2] [ref=e132]
+          - generic [ref=e133]:
+            - generic [ref=e134]:
+              - text: "01"
+              - heading "Follow the graph" [level=3] [ref=e135]
+              - paragraph [ref=e136]: Subjects are arranged in a prerequisite lattice, so the right next step is always obvious.
+            - generic [ref=e137]:
+              - text: "02"
+              - heading "Unlock as you master" [level=3] [ref=e138]
+              - paragraph [ref=e139]: Advanced subjects stay locked until their prerequisites are complete — no shaky foundations.
+            - generic [ref=e140]:
+              - text: "03"
+              - heading "Track every topic" [level=3] [ref=e141]
+              - paragraph [ref=e142]: Mark topics complete, keep notes, and watch your progress sync across all your devices.
+        - generic [ref=e144]:
+          - generic [ref=e145]:
+            - img [ref=e147]
+            - heading "Topic-level progress" [level=3] [ref=e150]
+            - paragraph [ref=e151]: Granular tracking that rolls up into subject and track completion.
+          - generic [ref=e152]:
+            - img [ref=e154]
+            - heading "AI tutor in context" [level=3] [ref=e157]
+            - paragraph [ref=e158]: Explain, quiz, summarize, and compare — on every subject.
+          - generic [ref=e159]:
+            - img [ref=e161]
+            - heading "Cloud sync" [level=3] [ref=e166]
+            - paragraph [ref=e167]: Start on your laptop, continue on your phone. Nothing lost.
+          - generic [ref=e168]:
+            - img [ref=e170]
+            - heading "University-grade path" [level=3] [ref=e173]
+            - paragraph [ref=e174]: Modeled on MIT, Stanford, CMU, Berkeley, and OSSU.
+        - generic [ref=e178]:
+          - heading "Start where you actually are." [level=2] [ref=e179]
+          - paragraph [ref=e180]: Pick up the exact next subject you're ready for — and let Lattice keep the order for you.
+          - generic [ref=e181]:
+            - link "Create your free account" [ref=e182] [cursor=pointer]:
+              - /url: /signup
+              - text: Create your free account
+              - img [ref=e183]
+            - link "Learn more" [ref=e185] [cursor=pointer]:
+              - /url: /about
+    - contentinfo [ref=e186]:
+      - generic [ref=e187]:
+        - generic [ref=e188]:
+          - link "Lattice — home" [ref=e189] [cursor=pointer]:
+            - /url: /
+            - generic [ref=e190]:
+              - img "Lattice" [ref=e191]
+              - generic [ref=e201]: Lattice
+          - paragraph [ref=e202]: A prerequisite-ordered path through Computer Science, AI/ML, and Robotics. Learn every topic that matters, in the right order.
+          - generic [ref=e203]:
+            - link "GitHub" [ref=e204] [cursor=pointer]:
+              - /url: "#"
+              - img [ref=e205]
+            - link "X (Twitter)" [ref=e208] [cursor=pointer]:
+              - /url: "#"
+              - img [ref=e209]
+            - link "LinkedIn" [ref=e211] [cursor=pointer]:
+              - /url: "#"
+              - img [ref=e212]
+        - generic [ref=e216]:
+          - heading "Product" [level=3] [ref=e217]
+          - list [ref=e218]:
+            - listitem [ref=e219]:
+              - link "Dashboard" [ref=e220] [cursor=pointer]:
+                - /url: /app/dashboard
+            - listitem [ref=e221]:
+              - link "Curriculum" [ref=e222] [cursor=pointer]:
+                - /url: /app/curriculum
+            - listitem [ref=e223]:
+              - link "Get started" [ref=e224] [cursor=pointer]:
+                - /url: /signup
+            - listitem [ref=e225]:
+              - link "Sign in" [ref=e226] [cursor=pointer]:
+                - /url: /login
+        - generic [ref=e227]:
+          - heading "Company" [level=3] [ref=e228]
+          - list [ref=e229]:
+            - listitem [ref=e230]:
+              - link "About" [ref=e231] [cursor=pointer]:
+                - /url: /about
+            - listitem [ref=e232]:
+              - link "Help & FAQ" [ref=e233] [cursor=pointer]:
+                - /url: /help
+            - listitem [ref=e234]:
+              - link "Contact" [ref=e235] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=e236]:
+          - heading "Legal" [level=3] [ref=e237]
+          - list [ref=e238]:
+            - listitem [ref=e239]:
+              - link "Privacy Policy" [ref=e240] [cursor=pointer]:
+                - /url: /privacy
+            - listitem [ref=e241]:
+              - link "Terms of Service" [ref=e242] [cursor=pointer]:
+                - /url: /terms
+      - generic [ref=e244]:
+        - paragraph [ref=e245]: © 2026 Lattice. All rights reserved.
+        - paragraph [ref=e246]: Structure your mastery.
+  - dialog "Cookie notice" [ref=e247]:
+    - generic [ref=e248]:
+      - img [ref=e250]
+      - paragraph [ref=e252]:
+        - text: Lattice uses essential local storage to keep you signed in and remember your preferences. See our
+        - link "Privacy Policy" [ref=e253] [cursor=pointer]:
+          - /url: /privacy
+        - text: .
+      - generic [ref=e254]:
+        - button "Got it" [ref=e255]
+        - button "Dismiss" [ref=e256]:
+          - img [ref=e257]

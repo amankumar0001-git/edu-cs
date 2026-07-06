@@ -1,0 +1,16 @@
+- generic [ref=f2e2]:
+  - status [ref=f2e3]:
+    - img [ref=f2e4]
+    - generic [ref=f2e6]: Loading…
+  - dialog "Cookie notice" [ref=f2e7]:
+    - generic [ref=f2e8]:
+      - img [ref=f2e10]
+      - paragraph [ref=f2e12]:
+        - text: Lattice uses essential local storage to keep you signed in and remember your preferences. See our
+        - link "Privacy Policy" [ref=f2e13] [cursor=pointer]:
+          - /url: /privacy
+        - text: .
+      - generic [ref=f2e14]:
+        - button "Got it" [ref=f2e15]
+        - button "Dismiss" [ref=f2e16]:
+          - img [ref=f2e17]

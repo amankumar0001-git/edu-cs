@@ -1,0 +1,154 @@
+- generic [ref=f12e77]:
+  - banner [ref=f12e78]:
+    - link "Lattice — dashboard" [ref=f12e80] [cursor=pointer]:
+      - /url: /app/dashboard
+      - img "Lattice" [ref=f12e81]
+      - generic [ref=f12e91]:
+        - generic [ref=f12e92]: Lattice
+        - generic [ref=f12e93]: Foundations → Core CS → AI/ML → Robotics
+    - generic [ref=f12e94]:
+      - generic [ref=f12e95]:
+        - img [ref=f12e96]
+        - generic [ref=f12e101]: Saving…
+      - button "Install app" [ref=f12e102]:
+        - img [ref=f12e103]
+        - generic [ref=f12e106]: Install
+      - button "Switch to light mode" [ref=f12e107]:
+        - img [ref=f12e108]
+      - button "Save progress" [ref=f12e114]:
+        - img [ref=f12e115]
+        - text: Save progress
+      - 'button "Account menu: Guest" [ref=f12e119]':
+        - img [ref=f12e121]
+        - generic [ref=f12e124]: Guest
+        - img [ref=f12e125]
+  - navigation [ref=f12e127]:
+    - generic [ref=f12e129]:
+      - link "Dashboard Progress & next steps" [ref=f12e130] [cursor=pointer]:
+        - /url: /app/dashboard
+        - generic [ref=f12e131]:
+          - img [ref=f12e132]
+          - generic [ref=f12e134]: Dashboard
+        - paragraph [ref=f12e135]: Progress & next steps
+      - link "Plan Your weekly study plan" [ref=f12e136] [cursor=pointer]:
+        - /url: /app/plan
+        - generic [ref=f12e137]:
+          - img [ref=f12e138]
+          - generic [ref=f12e140]: Plan
+        - paragraph [ref=f12e141]: Your weekly study plan
+      - link "Curriculum Tracks, subjects & topics" [ref=f12e142] [cursor=pointer]:
+        - /url: /app/curriculum
+        - generic [ref=f12e143]:
+          - img [ref=f12e144]
+          - generic [ref=f12e147]: Curriculum
+        - paragraph [ref=f12e148]: Tracks, subjects & topics
+  - main [ref=f12e149]:
+    - generic [ref=f12e150]:
+      - generic [ref=f12e151]:
+        - generic [ref=f12e152]:
+          - paragraph [ref=f12e154]: Your learning path
+          - heading "0% complete" [level=2] [ref=f12e155]
+          - paragraph [ref=f12e156]: 0 of 29 subjects mastered · 0/817 topics done.
+        - generic [ref=f12e158]:
+          - paragraph [ref=f12e159]: Recommended next
+          - paragraph [ref=f12e160]: Introduction to Programming
+          - paragraph [ref=f12e161]: F1 · Difficulty 2/5 · ~90h
+          - button "Start studying" [ref=f12e162]:
+            - text: Start studying
+            - img [ref=f12e163]
+      - generic [ref=f12e165]:
+        - heading "What to do next" [level=3] [ref=f12e166]:
+          - img [ref=f12e167]
+          - text: What to do next
+        - list [ref=f12e170]:
+          - listitem [ref=f12e171]:
+            - button "Start Introduction to Programming Difficulty 2/5 · ~90h — it's unlocked and next in order." [ref=f12e172]:
+              - img [ref=f12e174]
+              - generic [ref=f12e176]:
+                - generic [ref=f12e177]: Start Introduction to Programming
+                - generic [ref=f12e178]: Difficulty 2/5 · ~90h — it's unlocked and next in order.
+      - generic [ref=f12e179]:
+        - heading "Progress by track" [level=3] [ref=f12e180]
+        - generic [ref=f12e181]:
+          - button "Foundations 0% 0/6 subjects" [ref=f12e182]:
+            - generic [ref=f12e183]:
+              - img [ref=f12e184]
+              - text: Foundations
+            - paragraph [ref=f12e187]: 0%
+            - paragraph [ref=f12e188]: 0/6 subjects
+          - button "Core Computer Science 0% 0/9 subjects" [ref=f12e190]:
+            - generic [ref=f12e191]:
+              - img [ref=f12e192]
+              - text: Core Computer Science
+            - paragraph [ref=f12e196]: 0%
+            - paragraph [ref=f12e197]: 0/9 subjects
+          - button "AI & Machine Learning 0% 0/6 subjects" [ref=f12e199]:
+            - generic [ref=f12e200]:
+              - img [ref=f12e201]
+              - text: AI & Machine Learning
+            - paragraph [ref=f12e209]: 0%
+            - paragraph [ref=f12e210]: 0/6 subjects
+          - button "Robotics 0% 0/8 subjects" [ref=f12e212]:
+            - generic [ref=f12e213]:
+              - img [ref=f12e214]
+              - text: Robotics
+            - paragraph [ref=f12e217]: 0%
+            - paragraph [ref=f12e218]: 0/8 subjects
+  - contentinfo [ref=f12e220]:
+    - generic [ref=f12e221]:
+      - generic [ref=f12e222]:
+        - link "Lattice — home" [ref=f12e223] [cursor=pointer]:
+          - /url: /
+          - generic [ref=f12e224]:
+            - img "Lattice" [ref=f12e225]
+            - generic [ref=f12e235]: Lattice
+        - paragraph [ref=f12e236]: A prerequisite-ordered path through Computer Science, AI/ML, and Robotics. Learn every topic that matters, in the right order.
+        - generic [ref=f12e237]:
+          - link "GitHub" [ref=f12e238] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=f12e239]
+          - link "X (Twitter)" [ref=f12e242] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=f12e243]
+          - link "LinkedIn" [ref=f12e245] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=f12e246]
+      - generic [ref=f12e250]:
+        - heading "Product" [level=3] [ref=f12e251]
+        - list [ref=f12e252]:
+          - listitem [ref=f12e253]:
+            - link "Dashboard" [ref=f12e254] [cursor=pointer]:
+              - /url: /app/dashboard
+          - listitem [ref=f12e255]:
+            - link "Curriculum" [ref=f12e256] [cursor=pointer]:
+              - /url: /app/curriculum
+          - listitem [ref=f12e257]:
+            - link "Get started" [ref=f12e258] [cursor=pointer]:
+              - /url: /signup
+          - listitem [ref=f12e259]:
+            - link "Sign in" [ref=f12e260] [cursor=pointer]:
+              - /url: /login
+      - generic [ref=f12e261]:
+        - heading "Company" [level=3] [ref=f12e262]
+        - list [ref=f12e263]:
+          - listitem [ref=f12e264]:
+            - link "About" [ref=f12e265] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=f12e266]:
+            - link "Help & FAQ" [ref=f12e267] [cursor=pointer]:
+              - /url: /help
+          - listitem [ref=f12e268]:
+            - link "Contact" [ref=f12e269] [cursor=pointer]:
+              - /url: /contact
+      - generic [ref=f12e270]:
+        - heading "Legal" [level=3] [ref=f12e271]
+        - list [ref=f12e272]:
+          - listitem [ref=f12e273]:
+            - link "Privacy Policy" [ref=f12e274] [cursor=pointer]:
+              - /url: /privacy
+          - listitem [ref=f12e275]:
+            - link "Terms of Service" [ref=f12e276] [cursor=pointer]:
+              - /url: /terms
+    - generic [ref=f12e278]:
+      - paragraph [ref=f12e279]: © 2026 Lattice. All rights reserved.
+      - paragraph [ref=f12e280]: Structure your mastery.

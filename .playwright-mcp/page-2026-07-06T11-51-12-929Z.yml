@@ -1,0 +1,990 @@
+- generic [ref=f2e2]:
+  - generic [ref=f2e20]:
+    - banner [ref=f2e21]:
+      - link "Lattice — dashboard" [ref=f2e23] [cursor=pointer]:
+        - /url: /app/dashboard
+        - img "Lattice" [ref=f2e24]
+        - generic [ref=f2e34]:
+          - generic [ref=f2e35]: Lattice
+          - generic [ref=f2e36]: Foundations → Core CS → AI/ML → Robotics
+      - generic [ref=f2e37]:
+        - generic [ref=f2e38]:
+          - img [ref=f2e1089]
+          - generic [ref=f2e41]: Saving…
+        - button "Install app" [ref=f2e42]:
+          - img [ref=f2e43]
+          - generic [ref=f2e46]: Install
+        - button "Switch to light mode" [ref=f2e47]:
+          - img [ref=f2e48]
+        - button "Save progress" [ref=f2e54]:
+          - img [ref=f2e55]
+          - text: Save progress
+        - 'button "Account menu: Guest" [ref=f2e59]':
+          - img [ref=f2e61]
+          - generic [ref=f2e64]: Guest
+          - img [ref=f2e65]
+    - navigation [ref=f2e67]:
+      - generic [ref=f2e69]:
+        - link "Dashboard Progress & next steps" [ref=f2e70] [cursor=pointer]:
+          - /url: /app/dashboard
+          - generic [ref=f2e71]:
+            - img [ref=f2e72]
+            - generic [ref=f2e74]: Dashboard
+          - paragraph [ref=f2e75]: Progress & next steps
+        - link "Curriculum Tracks, subjects & topics" [ref=f2e76] [cursor=pointer]:
+          - /url: /app/curriculum
+          - generic [ref=f2e77]:
+            - img [ref=f2e78]
+            - generic [ref=f2e81]: Curriculum
+          - paragraph [ref=f2e82]: Tracks, subjects & topics
+    - main [ref=f2e83]:
+      - generic [ref=f2e84]:
+        - generic [ref=f2e85]:
+          - generic [ref=f2e86]:
+            - button "Full path" [ref=f2e87]
+            - button "Foundations" [ref=f2e88]:
+              - img [ref=f2e89]
+              - generic [ref=f2e92]: Foundations
+            - button "Core Computer Science" [ref=f2e93]:
+              - img [ref=f2e94]
+              - generic [ref=f2e98]: Core Computer Science
+            - button "AI & Machine Learning" [ref=f2e99]:
+              - img [ref=f2e100]
+              - generic [ref=f2e108]: AI & Machine Learning
+            - button "Robotics" [ref=f2e109]:
+              - img [ref=f2e110]
+              - generic [ref=f2e113]: Robotics
+          - generic [ref=f2e114]:
+            - img [ref=f2e115]
+            - textbox "Search subjects & concepts…" [ref=f2e118]
+        - generic [ref=f2e119]:
+          - generic [ref=f2e120]:
+            - generic [ref=f2e121]:
+              - img [ref=f2e122]
+              - text: Foundations
+            - paragraph [ref=f2e125]: The mathematics and programming bedrock. Study these first — everything else depends on them.
+          - generic [ref=f2e126]:
+            - 'button "F1 Introduction to Programming Introduction to Programming is the entry point to the entire CS/AI/robotics path: it teaches you to express computational processes precisely, reason about how a program evaluates, and build abstractions that tame complexity. Working in Python (guided by SICP, MIT 6.0001, and Composing Programs), you move from raw values and control flow up through functions, recursion, higher-order abstractions, data abstraction, objects, mutable state, and finally a small interpreter — the arc that reveals programs as data. Mastering it means you can decompose any problem into functions and data structures, predict what code does before running it, and use a shell, editor, and Git like a professional. Everything downstream — data structures, algorithms, ML pipelines, robotics control code — assumes this fluency. Difficulty 2/5 · ~90h · 26 topics 26/26 topics · 100%" [ref=f2e1094]':
+              - generic [ref=f2e128]:
+                - generic [ref=f2e129]: F1
+                - img [ref=f2e1095]
+              - paragraph [ref=f2e132]: Introduction to Programming
+              - paragraph [ref=f2e133]: "Introduction to Programming is the entry point to the entire CS/AI/robotics path: it teaches you to express computational processes precisely, reason about how a program evaluates, and build abstractions that tame complexity. Working in Python (guided by SICP, MIT 6.0001, and Composing Programs), you move from raw values and control flow up through functions, recursion, higher-order abstractions, data abstraction, objects, mutable state, and finally a small interpreter — the arc that reveals programs as data. Mastering it means you can decompose any problem into functions and data structures, predict what code does before running it, and use a shell, editor, and Git like a professional. Everything downstream — data structures, algorithms, ML pipelines, robotics control code — assumes this fluency."
+              - generic [ref=f2e134]:
+                - generic [ref=f2e135]: Difficulty 2/5
+                - generic [ref=f2e136]: · ~90h
+                - generic [ref=f2e137]: · 26 topics
+              - paragraph [ref=f2e140]: 26/26 topics · 100%
+            - button "F2 Single-Variable Calculus Single-Variable Calculus is the rigorous study of change and accumulation for functions of one real variable, built on the twin engines of the derivative (instantaneous rate of change) and the integral (accumulated total), tied together by the Fundamental Theorem of Calculus. As the first true analysis course in the Foundations track, it teaches the limit-based reasoning, symbolic fluency, and quantitative modeling that underpin everything downstream. Mastering it unlocks multivariable calculus, differential equations, probability, and the optimization mathematics at the heart of modern machine learning. Without solid single-variable calculus, gradient descent, backpropagation, expectation integrals, and continuous-time control are just black boxes. Difficulty 2/5 · ~80h · 33 topics 0/33 topics · 0%" [ref=f2e141]:
+              - generic [ref=f2e142]:
+                - generic [ref=f2e143]: F2
+                - img [ref=f2e144]
+              - paragraph [ref=f2e146]: Single-Variable Calculus
+              - paragraph [ref=f2e147]: Single-Variable Calculus is the rigorous study of change and accumulation for functions of one real variable, built on the twin engines of the derivative (instantaneous rate of change) and the integral (accumulated total), tied together by the Fundamental Theorem of Calculus. As the first true analysis course in the Foundations track, it teaches the limit-based reasoning, symbolic fluency, and quantitative modeling that underpin everything downstream. Mastering it unlocks multivariable calculus, differential equations, probability, and the optimization mathematics at the heart of modern machine learning. Without solid single-variable calculus, gradient descent, backpropagation, expectation integrals, and continuous-time control are just black boxes.
+              - generic [ref=f2e148]:
+                - generic [ref=f2e149]: Difficulty 2/5
+                - generic [ref=f2e150]: · ~80h
+                - generic [ref=f2e151]: · 33 topics
+              - paragraph [ref=f2e154]: 0/33 topics · 0%
+            - 'button "F3 Discrete Mathematics Discrete Mathematics is the study of countable, distinct mathematical structures—logic, proofs, sets, counting, graphs, number theory, and recurrences—that form the mathematical bedrock of computer science. It replaces the continuous reasoning of calculus with the discrete, exact reasoning that underlies algorithms, data structures, cryptography, and formal verification. Mastering it teaches you to read and write rigorous proofs, count and bound the size of combinatorial objects, and reason precisely about correctness and complexity. This subject unlocks nearly everything downstream: algorithm analysis (Big-O), probability, cryptography, formal methods, and the mathematical maturity required for machine learning theory and robotics planning. Difficulty 3/5 · ~90h · 22 topics 0/22 topics · 0%" [ref=f2e155]':
+              - generic [ref=f2e156]:
+                - generic [ref=f2e157]: F3
+                - img [ref=f2e158]
+              - paragraph [ref=f2e160]: Discrete Mathematics
+              - paragraph [ref=f2e161]: "Discrete Mathematics is the study of countable, distinct mathematical structures—logic, proofs, sets, counting, graphs, number theory, and recurrences—that form the mathematical bedrock of computer science. It replaces the continuous reasoning of calculus with the discrete, exact reasoning that underlies algorithms, data structures, cryptography, and formal verification. Mastering it teaches you to read and write rigorous proofs, count and bound the size of combinatorial objects, and reason precisely about correctness and complexity. This subject unlocks nearly everything downstream: algorithm analysis (Big-O), probability, cryptography, formal methods, and the mathematical maturity required for machine learning theory and robotics planning."
+              - generic [ref=f2e162]:
+                - generic [ref=f2e163]: Difficulty 3/5
+                - generic [ref=f2e164]: · ~90h
+                - generic [ref=f2e165]: · 22 topics
+              - paragraph [ref=f2e168]: 0/22 topics · 0%
+            - button [ref=f2e169]:
+              - generic [ref=f2e170]:
+                - generic [ref=f2e171]: F4
+                - img [ref=f2e172]
+              - paragraph [ref=f2e175]: Multivariable Calculus
+              - paragraph [ref=f2e176]: Multivariable Calculus extends the differential and integral calculus of one variable to functions of several variables, the setting where nearly all of modern machine learning, physics, and robotics actually lives. You will learn vector geometry in 2D/3D, partial derivatives and the gradient, multiple integrals, vector fields with the operators of divergence and curl, coordinate changes via Jacobians, and constrained optimization through Lagrange multipliers. Mastering it turns "minimize a loss function of a million parameters" from an abstraction into concrete geometry — gradients point uphill, Hessians describe curvature, and the chain rule becomes backpropagation. It is the mathematical bridge from single-variable calculus into linear algebra, optimization, probability over continuous spaces, and the physics of moving robots.
+              - generic [ref=f2e177]:
+                - generic [ref=f2e178]: Difficulty 3/5
+                - generic [ref=f2e179]: · ~70h
+                - generic [ref=f2e180]: · 29 topics
+              - paragraph [ref=f2e181]: "Needs: Single-Variable Calculus"
+            - button [ref=f2e182]:
+              - generic [ref=f2e183]:
+                - generic [ref=f2e184]: F5
+                - img [ref=f2e185]
+              - paragraph [ref=f2e188]: Linear Algebra
+              - paragraph [ref=f2e189]: "Linear Algebra is the study of vectors, vector spaces, and the linear maps between them — the mathematics of systems of linear equations, matrices, and their geometric and algebraic structure. It is the single most load-bearing prerequisite for machine learning, computer graphics, robotics, optimization, and numerical computing: virtually every model reduces to matrix operations, and every learning algorithm to solving or approximating a linear system. Building on single-variable calculus, this subject teaches you to think in terms of spaces and transformations rather than isolated numbers, and to reason about high-dimensional data geometrically. Mastering it unlocks multivariable calculus, probability with covariance matrices, PCA/SVD-based dimensionality reduction, neural network internals, and the control/kinematics math of robotics."
+              - generic [ref=f2e190]:
+                - generic [ref=f2e191]: Difficulty 3/5
+                - generic [ref=f2e192]: · ~80h
+                - generic [ref=f2e193]: · 24 topics
+              - paragraph [ref=f2e194]: "Needs: Single-Variable Calculus"
+            - 'button "F6 Probability & Statistics Probability & Statistics is the mathematical study of uncertainty and inference: how to model random phenomena, reason about them rigorously, and draw conclusions from data. It is the theoretical bedrock beneath all of machine learning, from likelihood-based training and Bayesian inference to the statistical guarantees behind generalization, and it underpins probabilistic robotics (filtering, localization, SLAM). Building on Discrete Mathematics (counting, sets, logic), this subject teaches you to define probability axiomatically, work fluently with random variables and distributions, and perform estimation and testing. Mastering it unlocks the ability to read ML papers critically, derive loss functions from probabilistic assumptions, quantify uncertainty, and design principled experiments. Difficulty 3/5 · ~80h · 32 topics Needs: Discrete Mathematics" [ref=f2e195]':
+              - generic [ref=f2e196]:
+                - generic [ref=f2e197]: F6
+                - img [ref=f2e198]
+              - paragraph [ref=f2e201]: Probability & Statistics
+              - paragraph [ref=f2e202]: "Probability & Statistics is the mathematical study of uncertainty and inference: how to model random phenomena, reason about them rigorously, and draw conclusions from data. It is the theoretical bedrock beneath all of machine learning, from likelihood-based training and Bayesian inference to the statistical guarantees behind generalization, and it underpins probabilistic robotics (filtering, localization, SLAM). Building on Discrete Mathematics (counting, sets, logic), this subject teaches you to define probability axiomatically, work fluently with random variables and distributions, and perform estimation and testing. Mastering it unlocks the ability to read ML papers critically, derive loss functions from probabilistic assumptions, quantify uncertainty, and design principled experiments."
+              - generic [ref=f2e203]:
+                - generic [ref=f2e204]: Difficulty 3/5
+                - generic [ref=f2e205]: · ~80h
+                - generic [ref=f2e206]: · 32 topics
+              - paragraph [ref=f2e207]: "Needs: Discrete Mathematics"
+        - generic [ref=f2e208]:
+          - generic [ref=f2e209]:
+            - generic [ref=f2e210]:
+              - img [ref=f2e211]
+              - text: Core Computer Science
+            - paragraph [ref=f2e215]: "The canonical CS spine: data structures, systems, operating systems, networks, databases, and theory."
+          - generic [ref=f2e216]:
+            - 'button "C1 Data Structures & Algorithms Data Structures & Algorithms is the study of how to organize data and design efficient procedures to process it, together with the mathematics to prove those procedures correct and fast. It is the intellectual core of computer science: nearly every non-trivial program is a composition of the structures and algorithmic paradigms covered here. Mastering it lets you reason about time and space trade-offs rigorously, ace technical interviews, and — crucially for the AI/robotics path — implement and understand the search, optimization, and graph machinery that underlies planning, learning, and inference. This subject turns \"code that works on small inputs\" into \"code that scales.\" Difficulty 4/5 · ~140h · 27 topics Needs: Discrete Mathematics" [ref=f2e1099]':
+              - generic [ref=f2e218]:
+                - generic [ref=f2e219]: C1
+                - img [ref=f2e220]
+              - paragraph [ref=f2e223]: Data Structures & Algorithms
+              - paragraph [ref=f2e224]: "Data Structures & Algorithms is the study of how to organize data and design efficient procedures to process it, together with the mathematics to prove those procedures correct and fast. It is the intellectual core of computer science: nearly every non-trivial program is a composition of the structures and algorithmic paradigms covered here. Mastering it lets you reason about time and space trade-offs rigorously, ace technical interviews, and — crucially for the AI/robotics path — implement and understand the search, optimization, and graph machinery that underlies planning, learning, and inference. This subject turns \"code that works on small inputs\" into \"code that scales.\""
+              - generic [ref=f2e225]:
+                - generic [ref=f2e226]: Difficulty 4/5
+                - generic [ref=f2e227]: · ~140h
+                - generic [ref=f2e228]: · 27 topics
+              - paragraph [ref=f2e229]: "Needs: Discrete Mathematics"
+            - button "C2 Computer Systems & Architecture Computer Systems & Architecture teaches how programs actually execute on hardware, from NAND gates up through a working CPU, the binary representation of all data, machine/assembly code, the memory hierarchy, virtual memory, pipelined processors, linking, and basic concurrency. It bridges the gap between \"code you write\" and \"electrons that run it,\" giving you an accurate mental model of performance, correctness at the bit level, and the machine abstractions every higher layer depends on. Mastering it unlocks systems programming, OS/compiler work, performance engineering, and the ability to reason about why ML/robotics workloads are fast or slow. It is the foundation on which operating systems, compilers, networking, and hardware-aware ML optimization are built. Difficulty 4/5 · ~130h · 34 topics 0/34 topics · 0%" [ref=f2e1100]:
+              - generic [ref=f2e231]:
+                - generic [ref=f2e232]: C2
+                - img [ref=f2e1101]
+              - paragraph [ref=f2e236]: Computer Systems & Architecture
+              - paragraph [ref=f2e237]: Computer Systems & Architecture teaches how programs actually execute on hardware, from NAND gates up through a working CPU, the binary representation of all data, machine/assembly code, the memory hierarchy, virtual memory, pipelined processors, linking, and basic concurrency. It bridges the gap between "code you write" and "electrons that run it," giving you an accurate mental model of performance, correctness at the bit level, and the machine abstractions every higher layer depends on. Mastering it unlocks systems programming, OS/compiler work, performance engineering, and the ability to reason about why ML/robotics workloads are fast or slow. It is the foundation on which operating systems, compilers, networking, and hardware-aware ML optimization are built.
+              - generic [ref=f2e238]:
+                - generic [ref=f2e239]: Difficulty 4/5
+                - generic [ref=f2e240]: · ~130h
+                - generic [ref=f2e241]: · 34 topics
+              - paragraph [ref=f2e1105]: 0/34 topics · 0%
+            - button [ref=f2e243]:
+              - generic [ref=f2e244]:
+                - generic [ref=f2e245]: C3
+                - img [ref=f2e246]
+              - paragraph [ref=f2e249]: Operating Systems
+              - paragraph [ref=f2e250]: "Operating Systems teaches how a modern OS builds three core illusions on top of raw hardware: virtualization (each process appears to own the CPU and memory), concurrency (correctness despite interleaved threads), and persistence (durable storage on unreliable devices). Building directly on Computer Systems & Architecture, it shows how the kernel mediates every access to processor, memory, and I/O through mechanisms (address translation, context switch, system calls, interrupts) and policies (scheduling, page replacement, caching, disk scheduling). Mastering it lets you reason precisely about performance, resource contention, isolation, and failure at the systems level. It is the prerequisite substrate for databases, distributed systems, networking, security, and the infrastructure that trains and serves ML models."
+              - generic [ref=f2e251]:
+                - generic [ref=f2e252]: Difficulty 4/5
+                - generic [ref=f2e253]: · ~120h
+                - generic [ref=f2e254]: · 34 topics
+              - paragraph [ref=f2e255]: "Needs: Computer Systems & Architecture"
+            - 'button "C4 Computer Networking Computer Networking is the study of how independent computing systems exchange data reliably across shared physical media, structured around the layered protocol stack that turns unreliable links into the global Internet. This subject teaches how the application, transport, network, and link layers cooperate — from an HTTP request in your browser down to bits on a wire — and why each layer exists. Building directly on Operating Systems (sockets, processes, buffering, interrupts), it gives you the mental model for distributed systems, cloud infrastructure, and the data-movement backbone of every ML training cluster and robotics deployment. Mastering it unlocks systems design, security, performance engineering, and the ability to reason about latency, throughput, and failure across any networked system. Difficulty 3/5 · ~90h · 33 topics Needs: Operating Systems" [ref=f2e256]':
+              - generic [ref=f2e257]:
+                - generic [ref=f2e258]: C4
+                - img [ref=f2e259]
+              - paragraph [ref=f2e262]: Computer Networking
+              - paragraph [ref=f2e263]: Computer Networking is the study of how independent computing systems exchange data reliably across shared physical media, structured around the layered protocol stack that turns unreliable links into the global Internet. This subject teaches how the application, transport, network, and link layers cooperate — from an HTTP request in your browser down to bits on a wire — and why each layer exists. Building directly on Operating Systems (sockets, processes, buffering, interrupts), it gives you the mental model for distributed systems, cloud infrastructure, and the data-movement backbone of every ML training cluster and robotics deployment. Mastering it unlocks systems design, security, performance engineering, and the ability to reason about latency, throughput, and failure across any networked system.
+              - generic [ref=f2e264]:
+                - generic [ref=f2e265]: Difficulty 3/5
+                - generic [ref=f2e266]: · ~90h
+                - generic [ref=f2e267]: · 33 topics
+              - paragraph [ref=f2e268]: "Needs: Operating Systems"
+            - button [ref=f2e269]:
+              - generic [ref=f2e270]:
+                - generic [ref=f2e271]: C5
+                - img [ref=f2e272]
+              - paragraph [ref=f2e275]: Databases
+              - paragraph [ref=f2e276]: "Databases is the study of how structured data is modeled, stored, queried, and kept consistent under concurrent access and failure. It sits at the heart of nearly every application: you learn the relational model and SQL as the lingua franca of data, then descend the stack into how storage engines, indexes, query optimizers, transactions, and recovery actually make declarative queries fast and correct. Building on data structures and computer systems, this subject teaches you to reason about data at scale — trading off consistency, availability, and performance. Mastering it unlocks backend and data engineering, powers the retrieval and feature systems behind modern ML, and gives you the transactional and distributed-systems intuition needed for everything from web apps to vector search."
+              - generic [ref=f2e277]:
+                - generic [ref=f2e278]: Difficulty 3/5
+                - generic [ref=f2e279]: · ~100h
+                - generic [ref=f2e280]: · 25 topics
+              - paragraph [ref=f2e281]: "Needs: Data Structures & Algorithms, Computer Systems & Architecture"
+            - 'button "C6 Theory of Computation Theory of Computation is the mathematical study of what problems can be solved by machines, how efficiently, and where the fundamental limits lie. Built on the automata–grammar–machine hierarchy (finite automata, pushdown automata, Turing machines) and the complexity hierarchy (P, NP, and beyond), it hands you rigorous tools — formal proofs, diagonalization, reductions — for reasoning about computation itself rather than any particular program. Mastering it unlocks compiler theory, verification, cryptography, and the vocabulary of tractability (P vs NP, NP-completeness) that governs algorithm design across CS and AI. It is the capstone of Core CS that turns \"I can code\" into \"I can prove what code can and cannot do.\" Difficulty 4/5 · ~90h · 30 topics Needs: Discrete Mathematics" [ref=f2e282]':
+              - generic [ref=f2e283]:
+                - generic [ref=f2e284]: C6
+                - img [ref=f2e285]
+              - paragraph [ref=f2e288]: Theory of Computation
+              - paragraph [ref=f2e289]: Theory of Computation is the mathematical study of what problems can be solved by machines, how efficiently, and where the fundamental limits lie. Built on the automata–grammar–machine hierarchy (finite automata, pushdown automata, Turing machines) and the complexity hierarchy (P, NP, and beyond), it hands you rigorous tools — formal proofs, diagonalization, reductions — for reasoning about computation itself rather than any particular program. Mastering it unlocks compiler theory, verification, cryptography, and the vocabulary of tractability (P vs NP, NP-completeness) that governs algorithm design across CS and AI. It is the capstone of Core CS that turns "I can code" into "I can prove what code can and cannot do."
+              - generic [ref=f2e290]:
+                - generic [ref=f2e291]: Difficulty 4/5
+                - generic [ref=f2e292]: · ~90h
+                - generic [ref=f2e293]: · 30 topics
+              - paragraph [ref=f2e294]: "Needs: Discrete Mathematics"
+            - 'button "C7 Software Engineering Software Engineering is the discipline of building software that is correct, readable, and maintainable over time by teams — bridging the gap between \"code that runs\" and \"code that survives.\" Building on introductory programming, it teaches the practices that turn individual coding ability into professional engineering: version control, systematic testing, deliberate design, and collaborative workflows. It matters because in the AI/robotics path almost every real system is a large, evolving codebase touched by many people and models, and undisciplined code becomes impossible to change safely. Mastering this subject unlocks the ability to contribute to real projects, ship reliable ML/robotics systems, review others'' work, and reason about software as an engineering artifact rather than a one-off script. Difficulty 2/5 · ~70h · 25 topics 0/25 topics · 0%" [ref=f2e1106]':
+              - generic [ref=f2e296]:
+                - generic [ref=f2e297]: C7
+                - img [ref=f2e1107]
+              - paragraph [ref=f2e301]: Software Engineering
+              - paragraph [ref=f2e302]: "Software Engineering is the discipline of building software that is correct, readable, and maintainable over time by teams — bridging the gap between \"code that runs\" and \"code that survives.\" Building on introductory programming, it teaches the practices that turn individual coding ability into professional engineering: version control, systematic testing, deliberate design, and collaborative workflows. It matters because in the AI/robotics path almost every real system is a large, evolving codebase touched by many people and models, and undisciplined code becomes impossible to change safely. Mastering this subject unlocks the ability to contribute to real projects, ship reliable ML/robotics systems, review others' work, and reason about software as an engineering artifact rather than a one-off script."
+              - generic [ref=f2e303]:
+                - generic [ref=f2e304]: Difficulty 2/5
+                - generic [ref=f2e305]: · ~70h
+                - generic [ref=f2e306]: · 25 topics
+              - paragraph [ref=f2e1111]: 0/25 topics · 0%
+            - button [ref=f2e308]:
+              - generic [ref=f2e309]:
+                - generic [ref=f2e310]: C8
+                - img [ref=f2e311]
+              - paragraph [ref=f2e314]: Compilers
+              - paragraph [ref=f2e315]: Compilers is the study of how high-level source programs are systematically translated into executable machine or bytecode, decomposed into a pipeline of scanning, parsing, semantic analysis, intermediate representation, optimization, and code generation, backed by a runtime. It matters because it is where theory (automata, grammars, type systems) meets systems engineering (memory layout, registers, calling conventions) to produce correct, efficient translation. Mastering it sharpens your understanding of every language you use, demystifies performance, and unlocks work on interpreters, JITs, DSLs, static analyzers, and ML compiler stacks. It is the capstone that ties Theory of Computation, Data Structures, and Computer Architecture into a single working artifact.
+              - generic [ref=f2e316]:
+                - generic [ref=f2e317]: Difficulty 5/5
+                - generic [ref=f2e318]: · ~110h
+                - generic [ref=f2e319]: · 28 topics
+              - paragraph [ref=f2e320]: "Needs: Data Structures & Algorithms, Computer Systems & Architecture, Theory of Computation"
+            - button [ref=f2e321]:
+              - generic [ref=f2e322]:
+                - generic [ref=f2e323]: C9
+                - img [ref=f2e324]
+              - paragraph [ref=f2e327]: Distributed Systems
+              - paragraph [ref=f2e328]: Distributed Systems is the study of how many independent computers, communicating only over an unreliable network, cooperate to present a single coherent, fault-tolerant service. Building on Operating Systems (concurrency, scheduling) and Networking (packets, latency, partitions), it teaches you to reason rigorously about partial failure, uncertain time, and the fundamental tension between consistency, availability, and performance. Mastering it lets you design and operate replicated databases, coordination services, and large-scale data pipelines that keep working when machines die. It is the substrate beneath every modern ML training cluster, distributed feature store, and multi-robot fleet, turning "one machine" thinking into "thousands of machines that stay correct under failure" thinking.
+              - generic [ref=f2e329]:
+                - generic [ref=f2e330]: Difficulty 5/5
+                - generic [ref=f2e331]: · ~110h
+                - generic [ref=f2e332]: · 25 topics
+              - paragraph [ref=f2e333]: "Needs: Operating Systems, Computer Networking"
+        - generic [ref=f2e334]:
+          - generic [ref=f2e335]:
+            - generic [ref=f2e336]:
+              - img [ref=f2e337]
+              - text: AI & Machine Learning
+            - paragraph [ref=f2e345]: From classical AI and machine learning through deep learning into NLP, vision, and reinforcement learning.
+          - generic [ref=f2e346]:
+            - button [ref=f2e347]:
+              - generic [ref=f2e348]:
+                - generic [ref=f2e349]: A1
+                - img [ref=f2e350]
+              - paragraph [ref=f2e353]: Classical Artificial Intelligence
+              - paragraph [ref=f2e354]: "Classical (symbolic and probabilistic) AI is the study of how to build rational agents that search, plan, reason under uncertainty, and make optimal decisions — the pre-deep-learning foundation of the field as codified by Russell & Norvig's AIMA and taught in Berkeley's CS188. It sits between your algorithms/probability prerequisites and modern ML/RL/robotics: search and CSPs generalize graph algorithms, MDPs are the formal skeleton of reinforcement learning, and Bayesian networks/HMMs are the roots of probabilistic ML and modern generative modeling. Mastering it gives you the vocabulary of state spaces, heuristics, optimality, Bellman equations, and probabilistic inference that every downstream AI subject assumes. It unlocks reinforcement learning, probabilistic graphical models, robotic motion planning, and a principled understanding of what \"intelligence as optimization and inference\" actually means."
+              - generic [ref=f2e355]:
+                - generic [ref=f2e356]: Difficulty 3/5
+                - generic [ref=f2e357]: · ~90h
+                - generic [ref=f2e358]: · 29 topics
+              - paragraph [ref=f2e359]: "Needs: Data Structures & Algorithms, Probability & Statistics"
+            - button [ref=f2e360]:
+              - generic [ref=f2e361]:
+                - generic [ref=f2e362]: A2
+                - img [ref=f2e363]
+              - paragraph [ref=f2e366]: Machine Learning
+              - paragraph [ref=f2e367]: Machine Learning is the study of algorithms that learn predictive and generative models from data by optimizing well-defined objectives, rather than being explicitly programmed with rules. Sitting at the core of the AI & ML track, it converts the linear algebra, probability, and calculus you already know into working systems that regress, classify, cluster, and reduce dimensionality — and it supplies the vocabulary (loss, gradient, regularization, bias-variance, generalization) that all of deep learning and modern AI is built on. Mastering it lets you frame a real problem as a learning task, choose an appropriate model and objective, train and regularize it correctly, and diagnose failures with theory rather than guesswork. This is the essential bridge between classical statistics/optimization and deep learning, reinforcement learning, and robotics perception.
+              - generic [ref=f2e368]:
+                - generic [ref=f2e369]: Difficulty 4/5
+                - generic [ref=f2e370]: · ~130h
+                - generic [ref=f2e371]: · 26 topics
+              - paragraph [ref=f2e372]: "Needs: Linear Algebra, Probability & Statistics, Multivariable Calculus, Data Structures & Algorithms"
+            - 'button "A3 Deep Learning Deep Learning is the study of neural networks with many layers that learn hierarchical feature representations directly from raw data, powering modern computer vision, natural language processing, speech, and generative AI. Building on Machine Learning fundamentals, it replaces hand-engineered features with end-to-end differentiable models trained by gradient descent and backpropagation. Mastering it means understanding not just how to call a framework, but why architectures like CNNs, RNNs, Transformers, and diffusion models work, how to train them stably, and how to debug them. This subject unlocks the ability to build and reason about the systems behind LLMs, image generators, and robotic perception — the foundation of contemporary AI. Difficulty 4/5 · ~130h · 32 topics Needs: Machine Learning" [ref=f2e373]':
+              - generic [ref=f2e374]:
+                - generic [ref=f2e375]: A3
+                - img [ref=f2e376]
+              - paragraph [ref=f2e379]: Deep Learning
+              - paragraph [ref=f2e380]: Deep Learning is the study of neural networks with many layers that learn hierarchical feature representations directly from raw data, powering modern computer vision, natural language processing, speech, and generative AI. Building on Machine Learning fundamentals, it replaces hand-engineered features with end-to-end differentiable models trained by gradient descent and backpropagation. Mastering it means understanding not just how to call a framework, but why architectures like CNNs, RNNs, Transformers, and diffusion models work, how to train them stably, and how to debug them. This subject unlocks the ability to build and reason about the systems behind LLMs, image generators, and robotic perception — the foundation of contemporary AI.
+              - generic [ref=f2e381]:
+                - generic [ref=f2e382]: Difficulty 4/5
+                - generic [ref=f2e383]: · ~130h
+                - generic [ref=f2e384]: · 32 topics
+              - paragraph [ref=f2e385]: "Needs: Machine Learning"
+            - 'button "A4 Natural Language Processing Natural Language Processing (NLP) is the branch of AI concerned with getting computers to represent, understand, and generate human language. Building directly on Deep Learning, this subject teaches how words become vectors, how sequence models and attention capture meaning across text, and how the Transformer architecture scaled into the pretrained large language models that now dominate AI. Mastering it unlocks the ability to build translation systems, question-answering pipelines, chatbots, and to understand from first principles how models like BERT, GPT, and instruction-tuned assistants actually work. It is the gateway subject for anyone who wants to do research or engineering on modern language models and multimodal systems. Difficulty 4/5 · ~110h · 26 topics Needs: Deep Learning" [ref=f2e386]':
+              - generic [ref=f2e387]:
+                - generic [ref=f2e388]: A4
+                - img [ref=f2e389]
+              - paragraph [ref=f2e392]: Natural Language Processing
+              - paragraph [ref=f2e393]: Natural Language Processing (NLP) is the branch of AI concerned with getting computers to represent, understand, and generate human language. Building directly on Deep Learning, this subject teaches how words become vectors, how sequence models and attention capture meaning across text, and how the Transformer architecture scaled into the pretrained large language models that now dominate AI. Mastering it unlocks the ability to build translation systems, question-answering pipelines, chatbots, and to understand from first principles how models like BERT, GPT, and instruction-tuned assistants actually work. It is the gateway subject for anyone who wants to do research or engineering on modern language models and multimodal systems.
+              - generic [ref=f2e394]:
+                - generic [ref=f2e395]: Difficulty 4/5
+                - generic [ref=f2e396]: · ~110h
+                - generic [ref=f2e397]: · 26 topics
+              - paragraph [ref=f2e398]: "Needs: Deep Learning"
+            - 'button "A5 Computer Vision Computer Vision teaches machines to extract meaning from images and video—from classical image formation and features through modern deep networks for classification, detection, segmentation, captioning, and image generation. Building directly on Deep Learning, it grounds abstract neural-network machinery in the concrete structure of visual data: spatial locality, translation equivariance, and hierarchical features. Mastering it unlocks the ability to design, train, and debug state-of-the-art vision systems (CNNs, Vision Transformers, diffusion models) and to reason about perception modules that power autonomous driving, robotics, medical imaging, and multimodal AI. It is the perception backbone for nearly every embodied and multimodal system you will build later in the track. Difficulty 4/5 · ~110h · 30 topics Needs: Deep Learning" [ref=f2e399]':
+              - generic [ref=f2e400]:
+                - generic [ref=f2e401]: A5
+                - img [ref=f2e402]
+              - paragraph [ref=f2e405]: Computer Vision
+              - paragraph [ref=f2e406]: "Computer Vision teaches machines to extract meaning from images and video—from classical image formation and features through modern deep networks for classification, detection, segmentation, captioning, and image generation. Building directly on Deep Learning, it grounds abstract neural-network machinery in the concrete structure of visual data: spatial locality, translation equivariance, and hierarchical features. Mastering it unlocks the ability to design, train, and debug state-of-the-art vision systems (CNNs, Vision Transformers, diffusion models) and to reason about perception modules that power autonomous driving, robotics, medical imaging, and multimodal AI. It is the perception backbone for nearly every embodied and multimodal system you will build later in the track."
+              - generic [ref=f2e407]:
+                - generic [ref=f2e408]: Difficulty 4/5
+                - generic [ref=f2e409]: · ~110h
+                - generic [ref=f2e410]: · 30 topics
+              - paragraph [ref=f2e411]: "Needs: Deep Learning"
+            - button [ref=f2e412]:
+              - generic [ref=f2e413]:
+                - generic [ref=f2e414]: A6
+                - img [ref=f2e415]
+              - paragraph [ref=f2e418]: Reinforcement Learning
+              - paragraph [ref=f2e419]: Reinforcement Learning (RL) is the study of how agents learn to make sequential decisions by interacting with an environment to maximize cumulative reward, formalized through Markov Decision Processes. It sits at the intersection of your Machine Learning and Probability foundations, extending them from static prediction to the harder problem of long-horizon credit assignment under uncertainty, delayed feedback, and the exploration-exploitation tradeoff. Mastering RL unlocks the core algorithmic machinery behind game-playing agents (AlphaGo, Atari), robotic control, recommendation systems, and modern LLM alignment via RLHF/RLAIF. After this subject you will be able to derive, implement, and debug the full spectrum from tabular dynamic programming to deep policy-gradient and offline methods.
+              - generic [ref=f2e420]:
+                - generic [ref=f2e421]: Difficulty 5/5
+                - generic [ref=f2e422]: · ~120h
+                - generic [ref=f2e423]: · 31 topics
+              - paragraph [ref=f2e424]: "Needs: Machine Learning, Probability & Statistics"
+        - generic [ref=f2e425]:
+          - generic [ref=f2e426]:
+            - generic [ref=f2e427]:
+              - img [ref=f2e428]
+              - text: Robotics
+            - paragraph [ref=f2e431]: Kinematics, dynamics, control, perception, SLAM, and integration — the science of embodied intelligence.
+          - generic [ref=f2e432]:
+            - button [ref=f2e433]:
+              - generic [ref=f2e434]:
+                - generic [ref=f2e435]: R1
+                - img [ref=f2e436]
+              - paragraph [ref=f2e439]: Robot Kinematics
+              - paragraph [ref=f2e440]: "Robot Kinematics is the geometric study of how robot mechanisms move without regard to the forces that cause the motion: it precisely describes where a robot's links and end-effector are (configuration), how fast they move (velocity), and how joint motions map to task-space motion and back. Built directly on linear algebra, it introduces the mathematics of rigid-body motion — rotation groups SO(3), rigid transforms SE(3), and screw theory via the product of exponentials — that underpins essentially all of robotics. Mastering it lets you compute forward kinematics, build and analyze Jacobians for velocity and singularity analysis, and solve inverse kinematics, unlocking downstream subjects like dynamics, motion planning, control, and learning-based manipulation where a correct kinematic model is a prerequisite for everything else."
+              - generic [ref=f2e441]:
+                - generic [ref=f2e442]: Difficulty 4/5
+                - generic [ref=f2e443]: · ~90h
+                - generic [ref=f2e444]: · 30 topics
+              - paragraph [ref=f2e445]: "Needs: Linear Algebra"
+            - 'button "R2 Robot Dynamics Robot Dynamics studies how forces and torques produce motion in robotic mechanisms, bridging the geometric world of kinematics with the physics of actuation, mass, and inertia. Building on Robot Kinematics and Multivariable Calculus, it teaches you to derive the equations of motion of open-chain manipulators via the Lagrangian and Newton-Euler formulations, to solve forward dynamics (motion from torque) and inverse dynamics (torque from motion), and to plan trajectories that respect real actuator and dynamic limits. Mastering it unlocks model-based control (computed torque, feedforward, impedance), realistic physics simulation, dynamic motion planning, system identification, and the model priors that underpin modern learning-based and model-predictive robot control. Difficulty 4/5 · ~90h · 25 topics Needs: Robot Kinematics, Multivariable Calculus" [ref=f2e446]':
+              - generic [ref=f2e447]:
+                - generic [ref=f2e448]: R2
+                - img [ref=f2e449]
+              - paragraph [ref=f2e452]: Robot Dynamics
+              - paragraph [ref=f2e453]: Robot Dynamics studies how forces and torques produce motion in robotic mechanisms, bridging the geometric world of kinematics with the physics of actuation, mass, and inertia. Building on Robot Kinematics and Multivariable Calculus, it teaches you to derive the equations of motion of open-chain manipulators via the Lagrangian and Newton-Euler formulations, to solve forward dynamics (motion from torque) and inverse dynamics (torque from motion), and to plan trajectories that respect real actuator and dynamic limits. Mastering it unlocks model-based control (computed torque, feedforward, impedance), realistic physics simulation, dynamic motion planning, system identification, and the model priors that underpin modern learning-based and model-predictive robot control.
+              - generic [ref=f2e454]:
+                - generic [ref=f2e455]: Difficulty 4/5
+                - generic [ref=f2e456]: · ~90h
+                - generic [ref=f2e457]: · 25 topics
+              - paragraph [ref=f2e458]: "Needs: Robot Kinematics, Multivariable Calculus"
+            - 'button "R3 Control Theory Control Theory is the mathematical discipline of shaping the behavior of dynamical systems—robots, vehicles, motors, chemical plants—by feeding measured outputs back into commanded inputs so the closed loop is stable, accurate, and robust. Building directly on Robot Dynamics (where you derived equations of motion), this subject turns those models into controllers that make a manipulator track a trajectory, a quadrotor hold attitude, or a legged robot stay upright despite disturbances. Mastering it unlocks everything from classical PID tuning to modern state-space design (LQR), nonlinear robot control (computed torque), and optimization-based control (MPC)—the backbone of every real robotic system and the interface layer between high-level AI planners and physical hardware. Difficulty 4/5 · ~100h · 22 topics Needs: Robot Dynamics" [ref=f2e459]':
+              - generic [ref=f2e460]:
+                - generic [ref=f2e461]: R3
+                - img [ref=f2e462]
+              - paragraph [ref=f2e465]: Control Theory
+              - paragraph [ref=f2e466]: Control Theory is the mathematical discipline of shaping the behavior of dynamical systems—robots, vehicles, motors, chemical plants—by feeding measured outputs back into commanded inputs so the closed loop is stable, accurate, and robust. Building directly on Robot Dynamics (where you derived equations of motion), this subject turns those models into controllers that make a manipulator track a trajectory, a quadrotor hold attitude, or a legged robot stay upright despite disturbances. Mastering it unlocks everything from classical PID tuning to modern state-space design (LQR), nonlinear robot control (computed torque), and optimization-based control (MPC)—the backbone of every real robotic system and the interface layer between high-level AI planners and physical hardware.
+              - generic [ref=f2e467]:
+                - generic [ref=f2e468]: Difficulty 4/5
+                - generic [ref=f2e469]: · ~100h
+                - generic [ref=f2e470]: · 22 topics
+              - paragraph [ref=f2e471]: "Needs: Robot Dynamics"
+            - button [ref=f2e472]:
+              - generic [ref=f2e473]:
+                - generic [ref=f2e474]: R4
+                - img [ref=f2e475]
+              - paragraph [ref=f2e478]: Motion Planning & Navigation
+              - paragraph [ref=f2e479]: "Motion Planning & Navigation is the branch of robotics that computes collision-free, dynamically feasible paths and trajectories that move a robot from a start state to a goal state in the presence of obstacles and constraints. Building directly on Data Structures & Algorithms (graph search, spatial data structures) and Robot Kinematics (forward/inverse kinematics, configuration representation), it lifts geometric reasoning into the abstract configuration space and layers on search, sampling, optimization, and control. Mastering it unlocks the \"act\" half of the sense-plan-act loop: mobile-robot navigation stacks, robotic-arm manipulation and grasping, autonomous-vehicle motion, and the geometric backbone that modern learned policies and planners are trained against. It is the bridge from \"where are the robot's joints\" to \"how should the whole robot move to accomplish a task without collision.\""
+              - generic [ref=f2e480]:
+                - generic [ref=f2e481]: Difficulty 4/5
+                - generic [ref=f2e482]: · ~90h
+                - generic [ref=f2e483]: · 24 topics
+              - paragraph [ref=f2e484]: "Needs: Data Structures & Algorithms, Robot Kinematics"
+            - button [ref=f2e485]:
+              - generic [ref=f2e486]:
+                - generic [ref=f2e487]: R5
+                - img [ref=f2e488]
+              - paragraph [ref=f2e491]: Perception for Robotics
+              - paragraph [ref=f2e492]: "Perception for Robotics is the study of how a robot recovers geometric and semantic structure of the world from images and range sensors: modeling cameras, detecting and matching features, and reconstructing 3D structure and camera motion through multiple-view geometry. It sits at the intersection of computer vision and estimation, turning the linear-algebra, probability, and vision prerequisites into working pipelines for stereo, structure from motion, visual odometry, and sensor fusion. Mastering it unlocks the ability to build the front and back ends of SLAM and autonomous navigation, to calibrate and fuse heterogeneous sensors, and to reason rigorously about uncertainty in 3D reconstruction. It is the geometric backbone beneath modern robot autonomy, AR/VR, and 3D vision."
+              - generic [ref=f2e493]:
+                - generic [ref=f2e494]: Difficulty 4/5
+                - generic [ref=f2e495]: · ~100h
+                - generic [ref=f2e496]: · 27 topics
+              - paragraph [ref=f2e497]: "Needs: Linear Algebra, Probability & Statistics, Computer Vision"
+            - button [ref=f2e498]:
+              - generic [ref=f2e499]:
+                - generic [ref=f2e500]: R6
+                - img [ref=f2e501]
+              - paragraph [ref=f2e504]: State Estimation & SLAM
+              - paragraph [ref=f2e505]: "State Estimation & SLAM is the study of how a robot infers unobservable quantities — its own pose, a map of the world, or both simultaneously — from noisy, partial sensor data and imperfect motion, using the machinery of recursive Bayesian inference. It sits at the heart of the robotics track: it operationalizes probability theory and perception into the closed-loop competence of \"where am I and what is around me,\" which every autonomous mobile robot, drone, and self-driving car depends on. Mastering it means you can implement and reason about Kalman/particle filters, build occupancy maps, and construct full factor-graph SLAM back-ends with loop closure. It unlocks downstream subjects like planning, control under uncertainty, and multi-robot coordination, because all of those assume a reliable state estimate exists."
+              - generic [ref=f2e506]:
+                - generic [ref=f2e507]: Difficulty 5/5
+                - generic [ref=f2e508]: · ~110h
+                - generic [ref=f2e509]: · 30 topics
+              - paragraph [ref=f2e510]: "Needs: Probability & Statistics, Perception for Robotics"
+            - 'button "R7 ROS & Systems Integration ROS & Systems Integration is the engineering discipline of composing perception, planning, control, and hardware into a working robot using the Robot Operating System (ROS 2) middleware and its ecosystem. It teaches the publish/subscribe and service/action architecture, coordinate-frame bookkeeping with tf2, physics simulation in Gazebo, sensor driver integration, manipulation with MoveIt 2, autonomous navigation with Nav2, and deployment onto real hardware via ros2_control. It sits after programming and kinematics because it operationalizes those fundamentals into distributed, soft-real-time robot software. Mastering it unlocks the ability to build, simulate, and ship complete autonomous systems, and it is the lingua franca of modern robotics research and industry. Difficulty 3/5 · ~70h · 25 topics Needs: Robot Kinematics" [ref=f2e1112]':
+              - generic [ref=f2e512]:
+                - generic [ref=f2e513]: R7
+                - img [ref=f2e514]
+              - paragraph [ref=f2e517]: ROS & Systems Integration
+              - paragraph [ref=f2e518]: ROS & Systems Integration is the engineering discipline of composing perception, planning, control, and hardware into a working robot using the Robot Operating System (ROS 2) middleware and its ecosystem. It teaches the publish/subscribe and service/action architecture, coordinate-frame bookkeeping with tf2, physics simulation in Gazebo, sensor driver integration, manipulation with MoveIt 2, autonomous navigation with Nav2, and deployment onto real hardware via ros2_control. It sits after programming and kinematics because it operationalizes those fundamentals into distributed, soft-real-time robot software. Mastering it unlocks the ability to build, simulate, and ship complete autonomous systems, and it is the lingua franca of modern robotics research and industry.
+              - generic [ref=f2e519]:
+                - generic [ref=f2e520]: Difficulty 3/5
+                - generic [ref=f2e521]: · ~70h
+                - generic [ref=f2e522]: · 25 topics
+              - paragraph [ref=f2e523]: "Needs: Robot Kinematics"
+            - 'button "R8 Learning-based Robotics Learning-based Robotics studies how robots acquire perception-to-action skills from data rather than hand-engineered controllers, spanning imitation learning, deep reinforcement learning for control and manipulation, model-based RL, and sim-to-real transfer. It sits at the convergence of your reinforcement learning, deep learning, and control theory prerequisites, turning those foundations into policies that move real hardware. Mastering it lets you design, train, and deploy learned controllers for locomotion, dexterous manipulation, and autonomous systems, and understand the modern robot-foundation-model stack. This is the capstone subject that connects algorithmic RL to embodied, physical intelligence. Difficulty 5/5 · ~100h · 33 topics Needs: Reinforcement Learning, Deep Learning, Control Theory" [ref=f2e524]':
+              - generic [ref=f2e525]:
+                - generic [ref=f2e526]: R8
+                - img [ref=f2e527]
+              - paragraph [ref=f2e530]: Learning-based Robotics
+              - paragraph [ref=f2e531]: Learning-based Robotics studies how robots acquire perception-to-action skills from data rather than hand-engineered controllers, spanning imitation learning, deep reinforcement learning for control and manipulation, model-based RL, and sim-to-real transfer. It sits at the convergence of your reinforcement learning, deep learning, and control theory prerequisites, turning those foundations into policies that move real hardware. Mastering it lets you design, train, and deploy learned controllers for locomotion, dexterous manipulation, and autonomous systems, and understand the modern robot-foundation-model stack. This is the capstone subject that connects algorithmic RL to embodied, physical intelligence.
+              - generic [ref=f2e532]:
+                - generic [ref=f2e533]: Difficulty 5/5
+                - generic [ref=f2e534]: · ~100h
+                - generic [ref=f2e535]: · 33 topics
+              - paragraph [ref=f2e536]: "Needs: Reinforcement Learning, Deep Learning, Control Theory"
+      - dialog "Introduction to Programming" [ref=f2e537]:
+        - generic [ref=f2e538]:
+          - generic [ref=f2e539]:
+            - generic [ref=f2e540]:
+              - generic [ref=f2e541]:
+                - paragraph [ref=f2e542]: F1 · foundations
+                - heading "Introduction to Programming" [level=2] [ref=f2e543]
+              - button "Close" [active] [ref=f2e544]:
+                - img [ref=f2e545]
+            - generic [ref=f2e548]:
+              - generic [ref=f2e549]: Difficulty 2/5
+              - generic [ref=f2e550]: ~90h
+              - generic [ref=f2e551]: 100% · 26/26 topics
+          - generic [ref=f2e552]:
+            - paragraph [ref=f2e553]: "Introduction to Programming is the entry point to the entire CS/AI/robotics path: it teaches you to express computational processes precisely, reason about how a program evaluates, and build abstractions that tame complexity. Working in Python (guided by SICP, MIT 6.0001, and Composing Programs), you move from raw values and control flow up through functions, recursion, higher-order abstractions, data abstraction, objects, mutable state, and finally a small interpreter — the arc that reveals programs as data. Mastering it means you can decompose any problem into functions and data structures, predict what code does before running it, and use a shell, editor, and Git like a professional. Everything downstream — data structures, algorithms, ML pipelines, robotics control code — assumes this fluency."
+            - button "Completed — mark unfinished" [ref=f2e1113]:
+              - img [ref=f2e1114]
+              - text: Completed — mark unfinished
+            - generic [ref=f2e557]:
+              - generic [ref=f2e558]:
+                - generic [ref=f2e559]:
+                  - img [ref=f2e560]
+                  - text: Key concepts
+                - generic [ref=f2e563]:
+                  - generic [ref=f2e564]: expression evaluation
+                  - generic [ref=f2e565]: the environment model
+                  - generic [ref=f2e566]: control flow
+                  - generic [ref=f2e567]: functions and abstraction
+                  - generic [ref=f2e568]: recursion
+                  - generic [ref=f2e569]: iteration vs recursion (process shapes)
+                  - generic [ref=f2e570]: higher-order functions
+                  - generic [ref=f2e571]: lambda and closures
+                  - generic [ref=f2e572]: data abstraction
+                  - generic [ref=f2e573]: abstraction barriers
+                  - generic [ref=f2e574]: objects and classes
+                  - generic [ref=f2e575]: inheritance and polymorphism
+                  - generic [ref=f2e576]: mutation and local state
+                  - generic [ref=f2e577]: identity vs equality
+                  - generic [ref=f2e578]: scope and name binding
+                  - generic [ref=f2e579]: the shell, Git, and version control
+                  - generic [ref=f2e580]: interpreters and evaluation (eval/apply)
+                  - generic [ref=f2e581]: recursive data (lists, trees)
+              - generic [ref=f2e582]:
+                - generic [ref=f2e583]:
+                  - img [ref=f2e584]
+                  - text: Outcomes
+                - generic [ref=f2e587]:
+                  - generic [ref=f2e588]: Trace by hand exactly how a Python expression or function call evaluates using the environment model, predicting the result before running it.
+                  - generic [ref=f2e589]: Decompose a problem into small, well-named functions with clear domains, ranges, and single responsibilities.
+                  - generic [ref=f2e590]: Write correct recursive functions with a base case and a smaller-subproblem recursive case, and identify whether they generate a recursive or iterative process.
+                  - generic [ref=f2e591]: Use higher-order functions (functions as arguments, returned functions, closures) to abstract over common patterns.
+                  - generic [ref=f2e592]: Design data abstractions with constructors and selectors that hide representation behind an abstraction barrier.
+                  - generic [ref=f2e593]: Define classes with attributes and methods, and model relationships using inheritance and polymorphism.
+                  - generic [ref=f2e594]: "Reason correctly about mutation, aliasing, and the difference between object identity (`is`) and equality (`==`)."
+                  - generic [ref=f2e595]: Operate a Unix shell, write small scripts, and manage project history with Git (commit, branch, merge, diff).
+                  - generic [ref=f2e596]: Read and modify a small interpreter, explaining how eval/apply drives program execution.
+                  - generic [ref=f2e597]: Debug systematically using tracing, print/assert, and a debugger rather than guesswork.
+            - generic [ref=f2e598]:
+              - generic [ref=f2e599]:
+                - img [ref=f2e600]
+                - text: Your notes
+              - textbox "Jot down what to remember, questions, or where you left off…" [ref=f2e603]
+            - generic [ref=f2e604]:
+              - heading "Chapters & topics" [level=3] [ref=f2e605]
+              - generic [ref=f2e606]:
+                - 'button "Tooling: The Shell, Editors, and Git The professional substrate every programmer is assumed to know: driving a Unix shell, composing tools with pipes, and tracking work with Git. Covered first (per the Missing Semester) so you can actually run, save, and version everything that follows. 3/3" [expanded] [ref=f2e1117]':
+                  - generic [ref=f2e608]:
+                    - paragraph [ref=f2e609]: "Tooling: The Shell, Editors, and Git"
+                    - paragraph [ref=f2e610]: "The professional substrate every programmer is assumed to know: driving a Unix shell, composing tools with pipes, and tracking work with Git. Covered first (per the Missing Semester) so you can actually run, save, and version everything that follows."
+                  - generic [ref=f2e611]:
+                    - generic [ref=f2e612]: 3/3
+                    - img [ref=f2e613]
+                - generic [ref=f2e615]:
+                  - generic [ref=f2e617]:
+                    - button "Mark topic incomplete" [ref=f2e1118]:
+                      - img [ref=f2e1119]
+                    - generic [ref=f2e621]:
+                      - generic [ref=f2e622]:
+                        - generic [ref=f2e623]: The Unix Shell and Command Composition
+                        - generic [ref=f2e624]: high
+                      - generic [ref=f2e625]:
+                        - paragraph [ref=f2e626]:
+                          - text: The
+                          - strong [ref=f2e627]: shell
+                          - text: is a program that reads text commands and runs other programs; the default on Linux/macOS is
+                          - strong [ref=f2e628]: bash
+                          - text: or
+                          - strong [ref=f2e629]: zsh
+                          - text: . A command line is a program name followed by
+                          - strong [ref=f2e630]: arguments
+                          - text: ":"
+                          - code [ref=f2e631]: ls -l /home
+                          - text: runs
+                          - code [ref=f2e632]: ls
+                          - text: with a flag
+                          - code [ref=f2e633]: "-l"
+                          - text: and argument
+                          - code [ref=f2e634]: /home
+                          - text: . The shell finds programs by searching the directories listed in the
+                          - strong [ref=f2e635]: "`$PATH`"
+                          - text: environment variable. You navigate a tree of directories with
+                          - code [ref=f2e636]: cd
+                          - text: ","
+                          - code [ref=f2e637]: pwd
+                          - text: ","
+                          - code [ref=f2e638]: ls
+                          - text: ", and manipulate files with"
+                          - code [ref=f2e639]: mkdir
+                          - text: ","
+                          - code [ref=f2e640]: cp
+                          - text: ","
+                          - code [ref=f2e641]: mv
+                          - text: ","
+                          - code [ref=f2e642]: rm
+                          - text: ","
+                          - code [ref=f2e643]: cat
+                          - text: .
+                        - paragraph [ref=f2e644]:
+                          - text: The deep idea is
+                          - strong [ref=f2e645]: composition via streams
+                          - text: ". Every program has three channels:"
+                          - strong [ref=f2e646]: stdin
+                          - text: ","
+                          - strong [ref=f2e647]: stdout
+                          - text: ", and"
+                          - strong [ref=f2e648]: stderr
+                          - text: .
+                          - strong [ref=f2e649]: Redirection
+                          - text: "wires these to files:"
+                          - code [ref=f2e650]: "> file"
+                          - text: overwrites stdout to a file,
+                          - code [ref=f2e651]: ">> file"
+                          - text: appends,
+                          - code [ref=f2e652]: < file
+                          - text: feeds stdin. The
+                          - strong [ref=f2e653]: pipe
+                          - code [ref=f2e654]: "|"
+                          - text: connects one program's stdout to the next program's stdin, letting you build pipelines from small single-purpose tools. For example,
+                          - code [ref=f2e655]: cat log.txt | grep ERROR | wc -l
+                          - text: counts error lines by chaining three programs. This 'do one thing well, connect with pipes' philosophy is the Unix philosophy.
+                        - paragraph [ref=f2e656]:
+                          - text: "Why it matters: nearly all real development, data work, and ML training happens through a shell — launching scripts, inspecting files, running jobs on servers over SSH. Fluency here saves hours daily. A concrete mini-skill:"
+                          - code [ref=f2e657]: grep -r "def train" .
+                          - text: recursively searches for a string, and
+                          - code [ref=f2e658]: history | grep git
+                          - text: searches your past commands.
+                      - list [ref=f2e659]:
+                        - listitem [ref=f2e660]:
+                          - generic [ref=f2e661]: • Filesystem navigation
+                          - generic [ref=f2e662]: "— `pwd`, `cd`, `ls -la`, absolute vs relative paths, and `.`/`..`/`~` shortcuts."
+                        - listitem [ref=f2e663]:
+                          - generic [ref=f2e664]: • Standard streams
+                          - generic [ref=f2e665]: — stdin/stdout/stderr are the three text channels every process gets by default.
+                        - listitem [ref=f2e666]:
+                          - generic [ref=f2e667]: • Redirection
+                          - generic [ref=f2e668]: "— `>`, `>>`, `<`, and `2>` send output/input to files instead of the terminal."
+                        - listitem [ref=f2e669]:
+                          - generic [ref=f2e670]: • Pipes
+                          - generic [ref=f2e671]: "— `|` connects one command's stdout to the next's stdin to build tool pipelines."
+                        - listitem [ref=f2e672]:
+                          - generic [ref=f2e673]: • Core text tools
+                          - generic [ref=f2e674]: "— `grep`, `wc`, `sort`, `uniq`, `head`, `cut` combine to slice and filter text."
+                        - listitem [ref=f2e675]:
+                          - generic [ref=f2e676]: • Environment variables and PATH
+                          - generic [ref=f2e677]: "— `$PATH` tells the shell where to find programs; `export VAR=value` sets variables."
+                        - listitem [ref=f2e678]:
+                          - generic [ref=f2e679]: • Globbing and wildcards
+                          - generic [ref=f2e680]: "— `*`, `?`, and `[...]` let the shell expand patterns like `*.py` into filenames."
+                      - 'link "Missing Semester: The Shell course" [ref=f2e682] [cursor=pointer]':
+                        - /url: https://missing.csail.mit.edu/2020/course-shell/
+                        - generic [ref=f2e683]:
+                          - img [ref=f2e684]
+                          - generic [ref=f2e686]: "Missing Semester: The Shell"
+                          - generic [ref=f2e687]: course
+                          - img [ref=f2e688]
+                      - button "Ask the AI tutor" [ref=f2e692]:
+                        - img [ref=f2e693]
+                        - text: Ask the AI tutor
+                  - generic [ref=f2e697]:
+                    - button "Mark topic incomplete" [ref=f2e1122]:
+                      - img [ref=f2e1123]
+                    - generic [ref=f2e701]:
+                      - generic [ref=f2e702]:
+                        - generic [ref=f2e703]: Shell Scripting and Automation
+                        - generic [ref=f2e704]: medium
+                      - generic [ref=f2e705]:
+                        - paragraph [ref=f2e706]:
+                          - text: A
+                          - strong [ref=f2e707]: shell script
+                          - text: is a text file of commands the shell runs top-to-bottom, letting you automate repetitive workflows. It starts with a
+                          - strong [ref=f2e708]: shebang
+                          - text: line like
+                          - code [ref=f2e709]: "#!/bin/bash"
+                          - text: telling the OS which interpreter to use, and you make it runnable with
+                          - code [ref=f2e710]: chmod +x script.sh
+                          - text: ". Scripts have real programming constructs:"
+                          - strong [ref=f2e711]: variables
+                          - text: (
+                          - code [ref=f2e712]: name="world"
+                          - text: ", referenced as"
+                          - code [ref=f2e713]: $name
+                          - text: ),
+                          - strong [ref=f2e714]: conditionals
+                          - text: (
+                          - code [ref=f2e715]: if [ -f file ]; then ... fi
+                          - text: ),
+                          - strong [ref=f2e716]: loops
+                          - text: (
+                          - code [ref=f2e717]: for f in *.txt; do ...; done
+                          - text: ), and
+                          - strong [ref=f2e718]: command substitution
+                          - code [ref=f2e719]: $(command)
+                          - text: which captures a command's output into a value.
+                        - paragraph [ref=f2e720]:
+                          - text: Scripts receive
+                          - strong [ref=f2e721]: arguments
+                          - text: as
+                          - code [ref=f2e722]: $1
+                          - text: ","
+                          - code [ref=f2e723]: $2
+                          - text: ", ... with"
+                          - code [ref=f2e724]: $@
+                          - text: being all of them and
+                          - code [ref=f2e725]: $#
+                          - text: the count. Every command returns an
+                          - strong [ref=f2e726]: exit status
+                          - text: —
+                          - code [ref=f2e727]: "0"
+                          - text: means success, nonzero means failure — which is how
+                          - code [ref=f2e728]: if
+                          - text: and the
+                          - code [ref=f2e729]: "&&"
+                          - text: /
+                          - code [ref=f2e730]: "||"
+                          - text: "operators decide flow:"
+                          - code [ref=f2e731]: mkdir build && cd build
+                          - text: only cds if the mkdir succeeded.
+                        - paragraph [ref=f2e732]:
+                          - text: "Why it matters: automation is leverage. Instead of manually re-running ten commands, you write them once and rerun with a single invocation, reproducibly. This is exactly how ML experiments, data preprocessing, and deployment steps get made repeatable. A mini-example:"
+                          - code [ref=f2e733]: "for img in *.png; do convert \"$img\" \"${img%.png}.jpg\"; done"
+                          - text: "converts every PNG to JPG. Beware quoting: always quote"
+                          - code [ref=f2e734]: "\"$variables\""
+                          - text: to survive spaces in filenames. Tools like
+                          - code [ref=f2e735]: shellcheck
+                          - text: catch common scripting bugs before they bite.
+                      - list [ref=f2e736]:
+                        - listitem [ref=f2e737]:
+                          - generic [ref=f2e738]: • Shebang and permissions
+                          - generic [ref=f2e739]: "— `#!/bin/bash` plus `chmod +x` make a text file an executable script."
+                        - listitem [ref=f2e740]:
+                          - generic [ref=f2e741]: • Variables and quoting
+                          - generic [ref=f2e742]: "— `var=value`, `$var`, and always-quote `\"$var\"` to handle spaces and empties safely."
+                        - listitem [ref=f2e743]:
+                          - generic [ref=f2e744]: • Positional arguments
+                          - generic [ref=f2e745]: "— `$1`..`$n`, `$@`, `$#` pass and count inputs to a script."
+                        - listitem [ref=f2e746]:
+                          - generic [ref=f2e747]: • Conditionals and test
+                          - generic [ref=f2e748]: "— `if [ ... ]; then ... fi` with test operators like `-f`, `-z`, `-eq`."
+                        - listitem [ref=f2e749]:
+                          - generic [ref=f2e750]: • Loops
+                          - generic [ref=f2e751]: "— `for`/`while` iterate over files, lines, or ranges to batch work."
+                        - listitem [ref=f2e752]:
+                          - generic [ref=f2e753]: • Exit codes and chaining
+                          - generic [ref=f2e754]: "— 0=success; `&&`, `||`, and `$?` control flow based on success/failure."
+                        - listitem [ref=f2e755]:
+                          - generic [ref=f2e756]: • Command substitution
+                          - generic [ref=f2e757]: "— `$(cmd)` captures a command's stdout as a value for reuse."
+                      - button "Ask the AI tutor" [ref=f2e758]:
+                        - img [ref=f2e759]
+                        - text: Ask the AI tutor
+                  - generic [ref=f2e763]:
+                    - button "Mark topic incomplete" [ref=f2e1126]:
+                      - img [ref=f2e1127]
+                    - generic [ref=f2e767]:
+                      - generic [ref=f2e768]:
+                        - generic [ref=f2e769]: Version Control with Git
+                        - generic [ref=f2e770]: high
+                      - generic [ref=f2e771]:
+                        - paragraph [ref=f2e772]:
+                          - strong [ref=f2e773]: Git
+                          - text: is a distributed
+                          - strong [ref=f2e774]: version control system
+                          - text: "that records snapshots of your project over time so you can review history, undo mistakes, and collaborate. The core mental model is three areas: the"
+                          - strong [ref=f2e775]: working directory
+                          - text: (your files), the
+                          - strong [ref=f2e776]: staging area / index
+                          - text: (changes you've marked to include), and the
+                          - strong [ref=f2e777]: repository
+                          - text: (the committed history). The everyday loop is
+                          - code [ref=f2e778]: git add
+                          - text: (stage changes) then
+                          - code [ref=f2e779]: git commit -m "message"
+                          - text: (record a snapshot). Each
+                          - strong [ref=f2e780]: commit
+                          - text: has a unique hash, a parent, an author, and a message; the chain of commits forms the history.
+                        - paragraph [ref=f2e781]:
+                          - strong [ref=f2e782]: Branches
+                          - text: "are cheap movable pointers to commits, letting you develop features in isolation:"
+                          - code [ref=f2e783]: git branch feature
+                          - text: ","
+                          - code [ref=f2e784]: git checkout feature
+                          - text: (or
+                          - code [ref=f2e785]: git switch
+                          - text: ), then later
+                          - code [ref=f2e786]: git merge feature
+                          - text: back into
+                          - code [ref=f2e787]: main
+                          - text: . When two branches change the same lines, Git reports a
+                          - strong [ref=f2e788]: merge conflict
+                          - text: you resolve by hand.
+                          - strong [ref=f2e789]: Remotes
+                          - text: like GitHub let you
+                          - code [ref=f2e790]: git push
+                          - text: your commits and
+                          - code [ref=f2e791]: git pull
+                          - text: others'; you get a copy with
+                          - code [ref=f2e792]: git clone
+                          - text: .
+                        - paragraph [ref=f2e793]:
+                          - text: "Why it matters: version control is how software is actually built and how teams collaborate without overwriting each other; it's also how ML work stays reproducible (which code produced which model). Key inspection commands:"
+                          - code [ref=f2e794]: git status
+                          - text: (what's changed),
+                          - code [ref=f2e795]: git diff
+                          - text: (line-level changes),
+                          - code [ref=f2e796]: git log --oneline
+                          - text: "(history). A crucial habit: commit small, coherent changes with clear messages — your future self reads them when hunting a regression with"
+                          - code [ref=f2e797]: git bisect
+                          - text: .
+                      - list [ref=f2e798]:
+                        - listitem [ref=f2e799]:
+                          - generic [ref=f2e800]: • The three areas
+                          - generic [ref=f2e801]: — Working directory, staging area (index), and repository define Git's snapshot model.
+                        - listitem [ref=f2e802]:
+                          - generic [ref=f2e803]: • add / commit cycle
+                          - generic [ref=f2e804]: "— Stage with `git add`, snapshot with `git commit -m`, inspect with `git status`."
+                        - listitem [ref=f2e805]:
+                          - generic [ref=f2e806]: • Commits and history
+                          - generic [ref=f2e807]: "— Each commit is a hashed snapshot with a parent; `git log` walks the chain."
+                        - listitem [ref=f2e808]:
+                          - generic [ref=f2e809]: • Branching and switching
+                          - generic [ref=f2e810]: — Branches are lightweight pointers enabling isolated parallel development.
+                        - listitem [ref=f2e811]:
+                          - generic [ref=f2e812]: • Merging and conflicts
+                          - generic [ref=f2e813]: "— `git merge` combines branches; conflicts mark overlapping edits to resolve manually."
+                        - listitem [ref=f2e814]:
+                          - generic [ref=f2e815]: • Remotes
+                          - generic [ref=f2e816]: "— `clone`, `push`, `pull`, `fetch` synchronize with GitHub/GitLab servers."
+                        - listitem [ref=f2e817]:
+                          - generic [ref=f2e818]: • .gitignore
+                          - generic [ref=f2e819]: — Patterns that keep build artifacts, secrets, and data out of version control.
+                        - listitem [ref=f2e820]:
+                          - generic [ref=f2e821]: • Undoing changes
+                          - generic [ref=f2e822]: "— `git restore`, `git revert`, and `git reset` recover from mistakes at different levels."
+                      - generic [ref=f2e823]:
+                        - link "Pro Git book (free) book" [ref=f2e824] [cursor=pointer]:
+                          - /url: https://git-scm.com/book/en/v2
+                          - generic [ref=f2e825]:
+                            - img [ref=f2e826]
+                            - generic [ref=f2e828]: Pro Git book (free)
+                            - generic [ref=f2e829]: book
+                            - img [ref=f2e830]
+                        - 'link "Missing Semester: Version Control (Git) course" [ref=f2e834] [cursor=pointer]':
+                          - /url: https://missing.csail.mit.edu/2020/version-control/
+                          - generic [ref=f2e835]:
+                            - img [ref=f2e836]
+                            - generic [ref=f2e838]: "Missing Semester: Version Control (Git)"
+                            - generic [ref=f2e839]: course
+                            - img [ref=f2e840]
+                      - button "Ask the AI tutor" [ref=f2e844]:
+                        - img [ref=f2e845]
+                        - text: Ask the AI tutor
+              - 'button "Values, Expressions, and the Environment Model How a program computes: primitive values, expressions that combine them, names that bind values, and the environment model that explains exactly how evaluation proceeds. 3/3" [ref=f2e1130]':
+                - generic [ref=f2e850]:
+                  - paragraph [ref=f2e851]: Values, Expressions, and the Environment Model
+                  - paragraph [ref=f2e852]: "How a program computes: primitive values, expressions that combine them, names that bind values, and the environment model that explains exactly how evaluation proceeds."
+                - generic [ref=f2e853]:
+                  - generic [ref=f2e854]: 3/3
+                  - img [ref=f2e855]
+              - 'button "Control Flow Directing which code runs and how often: booleans, conditionals, loops, and the iteration patterns that turn straight-line code into general algorithms. 3/3" [ref=f2e1131]':
+                - generic [ref=f2e859]:
+                  - paragraph [ref=f2e860]: Control Flow
+                  - paragraph [ref=f2e861]: "Directing which code runs and how often: booleans, conditionals, loops, and the iteration patterns that turn straight-line code into general algorithms."
+                - generic [ref=f2e862]:
+                  - generic [ref=f2e863]: 3/3
+                  - img [ref=f2e864]
+              - 'button "Functions, Abstraction, and Recursion The primary tool for managing complexity: packaging computation into named, parameterized functions, and the recursive style that solves problems in terms of smaller versions of themselves. 4/4" [ref=f2e1132]':
+                - generic [ref=f2e868]:
+                  - paragraph [ref=f2e869]: Functions, Abstraction, and Recursion
+                  - paragraph [ref=f2e870]: "The primary tool for managing complexity: packaging computation into named, parameterized functions, and the recursive style that solves problems in terms of smaller versions of themselves."
+                - generic [ref=f2e871]:
+                  - generic [ref=f2e872]: 4/4
+                  - img [ref=f2e873]
+              - button "Higher-Order Functions Treating functions as first-class values — passed as arguments, returned as results, and captured in closures — to abstract over patterns of computation itself. 2/2" [ref=f2e1133]:
+                - generic [ref=f2e877]:
+                  - paragraph [ref=f2e878]: Higher-Order Functions
+                  - paragraph [ref=f2e879]: Treating functions as first-class values — passed as arguments, returned as results, and captured in closures — to abstract over patterns of computation itself.
+                - generic [ref=f2e880]:
+                  - generic [ref=f2e881]: 2/2
+                  - img [ref=f2e882]
+              - 'button "Data: Sequences, Compound Data, and Abstraction Building and using compound data — lists, tuples, dictionaries — and the principle of data abstraction that separates how data is used from how it''s represented. 4/4" [ref=f2e1134]':
+                - generic [ref=f2e886]:
+                  - paragraph [ref=f2e887]: "Data: Sequences, Compound Data, and Abstraction"
+                  - paragraph [ref=f2e888]: Building and using compound data — lists, tuples, dictionaries — and the principle of data abstraction that separates how data is used from how it's represented.
+                - generic [ref=f2e889]:
+                  - generic [ref=f2e890]: 4/4
+                  - img [ref=f2e891]
+              - button "Object-Oriented Programming Modeling entities as objects that bundle state (attributes) with behavior (methods), and organizing them with classes, inheritance, and polymorphism. 2/2" [ref=f2e1135]:
+                - generic [ref=f2e895]:
+                  - paragraph [ref=f2e896]: Object-Oriented Programming
+                  - paragraph [ref=f2e897]: Modeling entities as objects that bundle state (attributes) with behavior (methods), and organizing them with classes, inheritance, and polymorphism.
+                - generic [ref=f2e898]:
+                  - generic [ref=f2e899]: 2/2
+                  - img [ref=f2e900]
+              - 'button "Mutation, State, and the Non-Functional World What changes when values can be modified in place: local mutable state, identity vs equality, aliasing hazards, and the shift from the substitution model to the environment model. 2/2" [ref=f2e1136]':
+                - generic [ref=f2e904]:
+                  - paragraph [ref=f2e905]: Mutation, State, and the Non-Functional World
+                  - paragraph [ref=f2e906]: "What changes when values can be modified in place: local mutable state, identity vs equality, aliasing hazards, and the shift from the substitution model to the environment model."
+                - generic [ref=f2e907]:
+                  - generic [ref=f2e908]: 2/2
+                  - img [ref=f2e909]
+              - 'button "Interpreters and the Metalinguistic Abstraction The capstone insight of SICP: programs are data, and a language is defined by an evaluator. Building a small interpreter reveals how eval/apply drive all computation. 3/3" [ref=f2e1137]':
+                - generic [ref=f2e913]:
+                  - paragraph [ref=f2e914]: Interpreters and the Metalinguistic Abstraction
+                  - paragraph [ref=f2e915]: "The capstone insight of SICP: programs are data, and a language is defined by an evaluator. Building a small interpreter reveals how eval/apply drive all computation."
+                - generic [ref=f2e916]:
+                  - generic [ref=f2e917]: 3/3
+                  - img [ref=f2e918]
+            - generic [ref=f2e920]:
+              - generic [ref=f2e921]:
+                - heading "Resources" [level=3] [ref=f2e922]
+                - generic [ref=f2e923]:
+                  - link "Composing Programs (John DeNero, UC Berkeley CS61A) book" [ref=f2e924] [cursor=pointer]:
+                    - /url: https://www.composingprograms.com/
+                    - generic [ref=f2e925]:
+                      - img [ref=f2e926]
+                      - generic [ref=f2e928]: Composing Programs (John DeNero, UC Berkeley CS61A)
+                      - generic [ref=f2e929]: book
+                      - img [ref=f2e930]
+                  - link "Structure and Interpretation of Computer Programs (SICP), full text book" [ref=f2e934] [cursor=pointer]:
+                    - /url: https://mitpress.mit.edu/sites/default/files/sicp/full-text/book/book.html
+                    - generic [ref=f2e935]:
+                      - img [ref=f2e936]
+                      - generic [ref=f2e938]: Structure and Interpretation of Computer Programs (SICP), full text
+                      - generic [ref=f2e939]: book
+                      - img [ref=f2e940]
+                  - link "MIT 6.0001 Introduction to Computer Science and Programming in Python (OCW) course" [ref=f2e944] [cursor=pointer]:
+                    - /url: https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/
+                    - generic [ref=f2e945]:
+                      - img [ref=f2e946]
+                      - generic [ref=f2e948]: MIT 6.0001 Introduction to Computer Science and Programming in Python (OCW)
+                      - generic [ref=f2e949]: course
+                      - img [ref=f2e950]
+                  - link "The Missing Semester of Your CS Education (MIT) course" [ref=f2e954] [cursor=pointer]:
+                    - /url: https://missing.csail.mit.edu/
+                    - generic [ref=f2e955]:
+                      - img [ref=f2e956]
+                      - generic [ref=f2e958]: The Missing Semester of Your CS Education (MIT)
+                      - generic [ref=f2e959]: course
+                      - img [ref=f2e960]
+                  - link "Python Official Tutorial (docs.python.org) practice" [ref=f2e964] [cursor=pointer]:
+                    - /url: https://docs.python.org/3/tutorial/
+                    - generic [ref=f2e965]:
+                      - img [ref=f2e966]
+                      - generic [ref=f2e968]: Python Official Tutorial (docs.python.org)
+                      - generic [ref=f2e969]: practice
+                      - img [ref=f2e970]
+                  - link "UC Berkeley CS61A course site (labs, projects, problem sets) course" [ref=f2e974] [cursor=pointer]:
+                    - /url: https://cs61a.org/
+                    - generic [ref=f2e975]:
+                      - img [ref=f2e976]
+                      - generic [ref=f2e978]: UC Berkeley CS61A course site (labs, projects, problem sets)
+                      - generic [ref=f2e979]: course
+                      - img [ref=f2e980]
+              - generic [ref=f2e984]:
+                - generic [ref=f2e985]:
+                  - img [ref=f2e986]
+                  - text: Project ideas
+                - generic [ref=f2e991]:
+                  - generic [ref=f2e992]: "Beginner: a command-line calculator or unit converter that parses input, handles errors, and loops until the user quits."
+                  - generic [ref=f2e993]: A text-based game (hangman, tic-tac-toe, or a small adventure) that uses functions, control flow, and state.
+                  - generic [ref=f2e994]: A gradebook / to-do manager backed by classes and file persistence (read/write CSV or JSON), demonstrating data abstraction and OOP.
+                  - generic [ref=f2e995]: A recursive fractal or turtle-graphics drawer (Sierpinski triangle, tree) to make recursion and process shape visible.
+                  - generic [ref=f2e996]: "Portfolio-grade: a small interpreter/calculator language (arithmetic + variables + functions) implementing a read-eval-print loop, applying the eval/apply idea from the final chapter."
+              - generic [ref=f2e997]:
+                - generic [ref=f2e998]:
+                  - img [ref=f2e999]
+                  - text: Common pitfalls
+                - generic [ref=f2e1001]:
+                  - generic [ref=f2e1002]: Confusing assignment (rebinding a name) with mutation (changing an object), and being surprised when two names alias the same mutable list.
+                  - generic [ref=f2e1003]: Writing recursion with no base case or a base case that is never reached, causing infinite recursion / stack overflow.
+                  - generic [ref=f2e1004]: "Using `==` when you mean `is` (or vice versa), and assuming equal values are the same object."
+                  - generic [ref=f2e1005]: "Mutating a list while iterating over it, or using a mutable default argument (`def f(x, acc=[])`) that persists across calls."
+                  - generic [ref=f2e1006]: "Off-by-one errors and misunderstanding range/slice bounds (half-open intervals like `range(n)` and `s[i:j]`)."
+                  - generic [ref=f2e1007]: "Treating `return` and `print` as interchangeable — a function that prints but returns `None`."
+                  - generic [ref=f2e1008]: Copy-pasting code instead of abstracting it into a parameterized function, and leaking representation details across an abstraction barrier.
+              - generic [ref=f2e1009]:
+                - generic [ref=f2e1010]:
+                  - img [ref=f2e1011]
+                  - text: AI-world connection
+                - generic [ref=f2e1013]:
+                  - generic [ref=f2e1014]: Every ML/AI system is built from these primitives — data pipelines, training loops, and model code are just functions, recursion, control flow, and data abstraction at scale; fluency here is non-negotiable for reading PyTorch/TensorFlow code.
+                  - generic [ref=f2e1015]: "Higher-order functions and closures are the conceptual root of `map`/`filter`/`reduce`, autograd's function composition, and functional-style transforms (e.g. JAX's `vmap`/`grad`) used throughout modern ML."
+                  - generic [ref=f2e1016]: The eval/apply interpreter chapter is the intellectual ancestor of computation graphs and 'programs as data' — the same idea underlies symbolic differentiation, JIT compilers for tensors, and agent frameworks that treat generated code as executable.
+                  - generic [ref=f2e1017]: "Object-oriented modeling maps directly onto how robotics and RL code represent agents, environments, sensors, and policies as interacting stateful objects (e.g. an OpenAI Gym-style `env` with `reset`/`step`)."
+                  - generic [ref=f2e1018]: "The shell + Git tooling from the Missing Semester chapter is the daily substrate of ML engineering: reproducible experiments, dataset versioning, and running training jobs on remote machines."
+              - generic [ref=f2e1019]:
+                - generic [ref=f2e1020]:
+                  - img [ref=f2e1021]
+                  - text: Textbooks
+                - generic [ref=f2e1023]:
+                  - generic [ref=f2e1024]: "Structure and Interpretation of Computer Programs (SICP) — Abelson & Sussman: the canonical text on building abstractions with procedures and data, recursion, higher-order functions, and metalinguistic abstraction (interpreters); teaches you to think about processes, not just syntax."
+                  - generic [ref=f2e1025]: "Composing Programs — John DeNero: a Python-based reimagining of SICP used in UC Berkeley CS61A; the primary modern reference for the environment model, higher-order functions, OOP, and interpreters in a language you will actually use."
+                  - generic [ref=f2e1026]: "Introduction to Computation and Programming Using Python — John Guttag: the MIT 6.0001/6.00 textbook; practical, problem-driven coverage of Python fundamentals, control flow, functions, and simple algorithmic thinking for beginners."
+                  - generic [ref=f2e1027]: "The Missing Semester of Your CS Education (MIT lecture notes) — Athalye, Gjengset, Pombrio: the standard reference for the shell, scripting, Git, and the tooling every programmer is assumed to already know."
+    - contentinfo [ref=f2e1028]:
+      - generic [ref=f2e1029]:
+        - generic [ref=f2e1030]:
+          - link "Lattice — home" [ref=f2e1031] [cursor=pointer]:
+            - /url: /
+            - generic [ref=f2e1032]:
+              - img "Lattice" [ref=f2e1033]
+              - generic [ref=f2e1043]: Lattice
+          - paragraph [ref=f2e1044]: A prerequisite-ordered path through Computer Science, AI/ML, and Robotics. Learn every topic that matters, in the right order.
+          - generic [ref=f2e1045]:
+            - link "GitHub" [ref=f2e1046] [cursor=pointer]:
+              - /url: "#"
+              - img [ref=f2e1047]
+            - link "X (Twitter)" [ref=f2e1050] [cursor=pointer]:
+              - /url: "#"
+              - img [ref=f2e1051]
+            - link "LinkedIn" [ref=f2e1053] [cursor=pointer]:
+              - /url: "#"
+              - img [ref=f2e1054]
+        - generic [ref=f2e1058]:
+          - heading "Product" [level=3] [ref=f2e1059]
+          - list [ref=f2e1060]:
+            - listitem [ref=f2e1061]:
+              - link "Dashboard" [ref=f2e1062] [cursor=pointer]:
+                - /url: /app/dashboard
+            - listitem [ref=f2e1063]:
+              - link "Curriculum" [ref=f2e1064] [cursor=pointer]:
+                - /url: /app/curriculum
+            - listitem [ref=f2e1065]:
+              - link "Get started" [ref=f2e1066] [cursor=pointer]:
+                - /url: /signup
+            - listitem [ref=f2e1067]:
+              - link "Sign in" [ref=f2e1068] [cursor=pointer]:
+                - /url: /login
+        - generic [ref=f2e1069]:
+          - heading "Company" [level=3] [ref=f2e1070]
+          - list [ref=f2e1071]:
+            - listitem [ref=f2e1072]:
+              - link "About" [ref=f2e1073] [cursor=pointer]:
+                - /url: /about
+            - listitem [ref=f2e1074]:
+              - link "Help & FAQ" [ref=f2e1075] [cursor=pointer]:
+                - /url: /help
+            - listitem [ref=f2e1076]:
+              - link "Contact" [ref=f2e1077] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=f2e1078]:
+          - heading "Legal" [level=3] [ref=f2e1079]
+          - list [ref=f2e1080]:
+            - listitem [ref=f2e1081]:
+              - link "Privacy Policy" [ref=f2e1082] [cursor=pointer]:
+                - /url: /privacy
+            - listitem [ref=f2e1083]:
+              - link "Terms of Service" [ref=f2e1084] [cursor=pointer]:
+                - /url: /terms
+      - generic [ref=f2e1086]:
+        - paragraph [ref=f2e1087]: © 2026 Lattice. All rights reserved.
+        - paragraph [ref=f2e1088]: Structure your mastery.
+  - dialog "Cookie notice" [ref=f2e7]:
+    - generic [ref=f2e8]:
+      - img [ref=f2e10]
+      - paragraph [ref=f2e12]:
+        - text: Lattice uses essential local storage to keep you signed in and remember your preferences. See our
+        - link "Privacy Policy" [ref=f2e13] [cursor=pointer]:
+          - /url: /privacy
+        - text: .
+      - generic [ref=f2e14]:
+        - button "Got it" [ref=f2e15]
+        - button "Dismiss" [ref=f2e16]:
+          - img [ref=f2e17]
