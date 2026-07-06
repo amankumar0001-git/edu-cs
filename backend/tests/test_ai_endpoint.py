@@ -87,3 +87,52 @@ def test_ai_prompt_length_capped(client, monkeypatch):
     too_long = "x" * (ai_endpoint.settings.AI_PROMPT_MAX_CHARS + 1)
     r = client.post("/api/v1/ai/generate", json={"prompt": too_long}, headers=_guest_headers(client))
     assert r.status_code == 422
+
+
+def _stub_groq(monkeypatch, *, prompt_tokens=5, completion_tokens=7):
+    monkeypatch.setattr(ai_endpoint.settings, "GROQ_API_KEY", "test-key")
+    monkeypatch.setattr(ai_endpoint.settings, "AI_QUOTA_ENABLED", True)
+
+    async def fake_call(messages, *, model, max_tokens, **extra):
+        return {
+            "choices": [{"message": {"content": "ok"}}],
+            "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens},
+        }
+
+    monkeypatch.setattr(ai_endpoint, "call_groq_chat", fake_call)
+
+
+def test_ai_daily_request_quota_returns_429(client, monkeypatch):
+    """H3: request count accumulates across calls (upsert) and 429s at the cap."""
+    _stub_groq(monkeypatch)
+    monkeypatch.setattr(ai_endpoint.settings, "AI_DAILY_REQ_CAP", 2)
+    monkeypatch.setattr(ai_endpoint.settings, "AI_DAILY_TOKEN_CAP", 10**9)
+    headers = _guest_headers(client)
+
+    # Two calls accumulate (insert then ON CONFLICT DO UPDATE); the third is over.
+    assert client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=headers).status_code == 200
+    assert client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=headers).status_code == 200
+    over = client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=headers)
+    assert over.status_code == 429
+    assert "retry-after" in {k.lower() for k in over.headers}
+
+
+def test_ai_daily_token_quota_returns_429(client, monkeypatch):
+    """H3: the token cap trips independently of the request cap."""
+    _stub_groq(monkeypatch, prompt_tokens=60, completion_tokens=60)  # 120 tokens/call
+    monkeypatch.setattr(ai_endpoint.settings, "AI_DAILY_REQ_CAP", 10**9)
+    monkeypatch.setattr(ai_endpoint.settings, "AI_DAILY_TOKEN_CAP", 100)
+    headers = _guest_headers(client)
+
+    assert client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=headers).status_code == 200
+    over = client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=headers)
+    assert over.status_code == 429
+
+
+def test_ai_quota_disabled_never_429s(client, monkeypatch):
+    _stub_groq(monkeypatch)
+    monkeypatch.setattr(ai_endpoint.settings, "AI_QUOTA_ENABLED", False)
+    monkeypatch.setattr(ai_endpoint.settings, "AI_DAILY_REQ_CAP", 1)
+    headers = _guest_headers(client)
+    assert client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=headers).status_code == 200
+    assert client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=headers).status_code == 200

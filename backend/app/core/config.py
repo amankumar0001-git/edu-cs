@@ -246,6 +246,14 @@ class Settings(BaseSettings):
     # Max characters accepted in an AI prompt (bounds cost / abuse).
     AI_PROMPT_MAX_CHARS: int = 4000
 
+    # Daily AI cost quotas per user (H3). The per-minute RATE_LIMIT_AI caps burst;
+    # these cap sustained daily spend. Checked against the day's accumulated totals
+    # before each call — over either cap returns 429. Set AI_QUOTA_ENABLED=false to
+    # disable (e.g. in tests).
+    AI_QUOTA_ENABLED: bool = True
+    AI_DAILY_REQ_CAP: int = 200
+    AI_DAILY_TOKEN_CAP: int = 200_000
+
     # Email (SMTP) — password reset (C3) + email verification (H12).
     # Provider-agnostic: point EMAIL_HOST at Resend / Postmark / SES / any SMTP
     # relay. When EMAIL_HOST is unset, email is DISABLED and messages are logged

@@ -5,21 +5,32 @@ server-side (never trusts the client's model id), injects a server-side system
 prompt, bounds prompt size and output tokens, and never leaks upstream provider
 error text to clients (full detail is logged instead).
 """
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import httpx
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
-from app import models
+from app import crud, models
 from app.api.deps import get_current_user
 from app.core.config import settings
 from app.core.limiter import limiter, user_or_ip_key
+from app.db.session import get_db
 
 logger = structlog.get_logger(__name__)
 
 router = APIRouter()
+
+
+def _seconds_until_utc_midnight() -> int:
+    now = datetime.now(timezone.utc)
+    tomorrow = (now + timedelta(days=1)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    return int((tomorrow - now).total_seconds())
 
 TUTOR_SYSTEM_PROMPT = (
     "You are Lattice's built-in tutor for computer science, AI/ML, and robotics. "
@@ -69,6 +80,7 @@ async def generate_ai_response(
     request: Request,
     body: AIRequest,
     current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ) -> AIResponse:
     if not settings.GROQ_API_KEY:
         raise HTTPException(
@@ -79,6 +91,30 @@ async def generate_ai_response(
             status_code=422,
             detail=f"Prompt too long (max {settings.AI_PROMPT_MAX_CHARS} characters).",
         )
+
+    # Daily cost quota (H3): reject once the user is over today's request OR token
+    # cap. Checked against already-accumulated totals, so the last allowed call may
+    # tip slightly past the token cap — acceptable for a soft daily ceiling.
+    today = datetime.now(timezone.utc).date()
+    if settings.AI_QUOTA_ENABLED:
+        req_count, tok_in, tok_out = crud.ai_usage.totals_for_day(
+            db, user_id=current_user.id, day=today
+        )
+        if (
+            req_count >= settings.AI_DAILY_REQ_CAP
+            or (tok_in + tok_out) >= settings.AI_DAILY_TOKEN_CAP
+        ):
+            logger.info(
+                "ai_quota_exceeded",
+                user_id=current_user.id,
+                requests=req_count,
+                tokens=tok_in + tok_out,
+            )
+            raise HTTPException(
+                status_code=429,
+                detail="You've reached today's AI usage limit. It resets at midnight UTC.",
+                headers={"Retry-After": str(_seconds_until_utc_midnight())},
+            )
 
     model = settings.resolve_ai_model(body.model)
     messages = [
@@ -109,6 +145,18 @@ async def generate_ai_response(
             "ai_request_failed", user_id=current_user.id, model=model, error=str(exc)
         )
         raise HTTPException(status_code=502, detail=_UNAVAILABLE)
+
+    # Record usage (H3): tokens were consumed on a successful upstream call even if
+    # the text is empty. OpenAI-compatible usage: prompt_tokens / completion_tokens.
+    if settings.AI_QUOTA_ENABLED:
+        usage = data.get("usage") or {}
+        crud.ai_usage.add_usage(
+            db,
+            user_id=current_user.id,
+            day=today,
+            tokens_in=int(usage.get("prompt_tokens") or 0),
+            tokens_out=int(usage.get("completion_tokens") or 0),
+        )
 
     text = _extract_text(data)
     if not text:
