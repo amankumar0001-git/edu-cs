@@ -1,6 +1,7 @@
+import { getApiBaseUrl } from '../config/api';
 import type { CurriculumGraph, SubjectDetail, Track } from './types';
 
-const apiUrl = '/api/v1';
+const apiUrl = getApiBaseUrl();
 
 const parse = async <T>(res: Response): Promise<T> => {
   if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);

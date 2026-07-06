@@ -1,3 +1,5 @@
+import { getApiBaseUrl } from './config/api';
+
 export type QuizScorePayload = {
   correct: number;
   total: number;
@@ -34,9 +36,10 @@ type TokenPair = {
   token_type: string;
 };
 
-const apiUrl = '/api/v1';
+const apiUrl = getApiBaseUrl();
 const ACCESS_KEY = 'roadmap_access_token';
 const REFRESH_KEY = 'roadmap_refresh_token';
+
 
 // ---------------------------------------------------------------------------
 // Token store

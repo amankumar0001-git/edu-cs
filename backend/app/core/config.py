@@ -69,6 +69,7 @@ class Settings(BaseSettings):
         "http://localhost:3000",  # React dev server
         "http://localhost:5173",  # Vite dev server
     ]
+    BACKEND_CORS_ALLOW_REGEX: Optional[str] = r"https://.*\.vercel\.app"
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
