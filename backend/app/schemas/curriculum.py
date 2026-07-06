@@ -52,6 +52,7 @@ class SubjectSummary(CamelModel):
     difficulty: int
     est_hours: Optional[int] = None
     position: int
+    content_version: int = 1
     textbooks: List[str] = []
     concepts: List[str] = []
     outcomes: List[str] = []

@@ -15,6 +15,7 @@ function subject(slug: string, topicIds: number[], opts: Partial<SubjectSummary>
     difficulty: opts.difficulty ?? 2,
     estHours: opts.estHours ?? topicIds.length * 2,
     position: opts.position ?? 0,
+    contentVersion: opts.contentVersion ?? 1,
     textbooks: [],
     concepts: [],
     outcomes: [],
