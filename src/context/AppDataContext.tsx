@@ -175,6 +175,9 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // Last-known server version for optimistic concurrency (H9). Sent as
   // expected_version on save; a 409 means another device wrote first → re-hydrate.
   const versionRef = useRef<number | undefined>(undefined);
+  // True when there's an edit not yet flushed to the cloud — drives the
+  // tab-hide flush (M20) so a last-second change isn't stranded until next hydrate.
+  const dirtyRef = useRef(false);
   const markTouched = useCallback(() => {
     touchedRef.current = true;
   }, []);
@@ -413,6 +416,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         versionRef.current,
       );
       versionRef.current = saved.version ?? versionRef.current;
+      dirtyRef.current = false;
       setSync('connected');
       return true;
     } catch (err) {
@@ -430,12 +434,30 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // Debounced save on change (only once saving is enabled by a successful hydrate).
   useEffect(() => {
     if (!savingEnabled) return undefined;
+    dirtyRef.current = true;
     setSync((s) => (s === 'connected' ? 'saving' : s));
     const timer = window.setTimeout(() => {
       saveNow();
     }, 1000);
     return () => window.clearTimeout(timer);
   }, [saveNow, savingEnabled]);
+
+  // Flush a pending save when the tab is hidden or closing (M20). Best-effort:
+  // the browser may not await the request, but merge-on-hydrate is the safety net.
+  useEffect(() => {
+    const flush = () => {
+      if (savingEnabledRef.current && dirtyRef.current) saveNow();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [saveNow]);
 
   // Recover when the network returns: if we never hydrated, retry hydrate;
   // otherwise flush any pending local changes.
