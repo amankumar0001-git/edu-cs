@@ -8,6 +8,7 @@ import { CookieConsent } from './components/CookieConsent';
 import { ScrollToTop } from './components/ScrollToTop';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UpdateToast } from './components/UpdateToast';
+import { VerificationNotice } from './components/VerificationNotice';
 import { initInstallPromptListener } from './pwa/installPrompt';
 import { registerServiceWorker } from './pwa/registerSW';
 import { installGlobalErrorHandlers, initErrorMonitoring } from './lib/errorReporting';
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
         <BrowserRouter>
           <AuthProvider>
             <ScrollToTop />
+            <VerificationNotice />
             <AppRoutes />
             <CookieConsent />
             <UpdateToast />
