@@ -2,6 +2,8 @@ import React, { useMemo } from 'react';
 import { Compass, Layers, Brain, Bot, ArrowRight, Trophy, PlayCircle } from 'lucide-react';
 import type { SubjectSummary, Track } from './types';
 import { isSubjectComplete, prereqsMet, subjectProgress } from './progress';
+import { RecommendationsCard } from './RecommendationsCard';
+import type { Recommendation } from './recommend';
 
 const TRACK_ICON: Record<string, React.ReactNode> = {
   foundation: <Compass className="w-4 h-4" />,
@@ -21,9 +23,10 @@ export const Dashboard: React.FC<{
   tracks: Track[];
   completed: Set<string>;
   lastSubjectId: string | null;
+  recommendations: Recommendation[];
   onOpenSubject: (slug: string) => void;
   onGoToCurriculum: () => void;
-}> = ({ tracks, completed, lastSubjectId, onOpenSubject, onGoToCurriculum }) => {
+}> = ({ tracks, completed, lastSubjectId, recommendations, onOpenSubject, onGoToCurriculum }) => {
   const bySlug = useMemo(() => {
     const m = new Map<string, SubjectSummary>();
     tracks.forEach((t) => t.subjects.forEach((s) => m.set(s.slug, s)));
@@ -106,6 +109,8 @@ export const Dashboard: React.FC<{
           )}
         </div>
       </div>
+
+      <RecommendationsCard recommendations={recommendations} onOpenSubject={onOpenSubject} />
 
       <div>
         <h3 className="mb-3 text-[11px] font-black uppercase tracking-widest text-ink-subtle">Progress by track</h3>

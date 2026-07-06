@@ -9,7 +9,18 @@ import { useAppData } from '../../context/AppDataContext';
 export const SubjectDrawerRoute: React.FC = () => {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
-  const { bySlug, completed, notes, toggleTopic, setTopicsDone, setNote } = useAppData();
+  const {
+    bySlug,
+    completed,
+    weak,
+    topicStatus,
+    notes,
+    setTopicsDone,
+    setTopicStatus,
+    cycleTopicStatus,
+    toggleWeak,
+    setNote,
+  } = useAppData();
 
   const summary = bySlug.get(slug);
   const locked = summary ? !prereqsMet(summary, bySlug, completed) : false;
@@ -23,12 +34,16 @@ export const SubjectDrawerRoute: React.FC = () => {
         <SubjectDrawer
           slug={slug}
           completed={completed}
+          weak={weak}
+          topicStatus={topicStatus}
           locked={locked}
           missing={missing}
           note={notes[slug] ?? ''}
           onSetNote={(text) => setNote(slug, text)}
-          onToggleTopic={toggleTopic}
           onSetAllTopics={setTopicsDone}
+          onSetTopicStatus={setTopicStatus}
+          onCycleTopicStatus={cycleTopicStatus}
+          onToggleWeak={toggleWeak}
           onClose={close}
         />
       )}

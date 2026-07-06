@@ -1,4 +1,5 @@
 import React from 'react';
+import { reportError } from '../lib/errorReporting';
 
 type Props = { children: React.ReactNode };
 type State = { hasError: boolean };
@@ -15,8 +16,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: unknown, info: unknown) {
-    // Surface for local debugging / future error-reporting integration.
-    console.error('Unhandled UI error:', error, info);
+    reportError(error, { boundary: 'ErrorBoundary', info });
   }
 
   handleReload = () => {

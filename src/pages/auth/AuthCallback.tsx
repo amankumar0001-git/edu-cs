@@ -15,24 +15,15 @@ export const AuthCallback: React.FC = () => {
   const [failed, setFailed] = useState(false);
   const handled = useRef(false);
 
+  // Exchange the code exactly once (guarded against StrictMode double-invoke).
   useEffect(() => {
-    if (handled.current) return; // guard against React StrictMode double-invoke
+    if (handled.current) return;
     handled.current = true;
-
-    const fail = () => {
-      setFailed(true);
-      // Not cleared on cleanup: under StrictMode the second mount early-returns,
-      // so this timer must survive to perform the redirect.
-      window.setTimeout(
-        () => navigate('/login?error=google_auth_failed', { replace: true }),
-        1200,
-      );
-    };
 
     const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const code = params.get('code');
     if (!code) {
-      fail();
+      setFailed(true);
       return;
     }
 
@@ -42,8 +33,19 @@ export const AuthCallback: React.FC = () => {
         window.history.replaceState(null, '', window.location.pathname);
         navigate('/app/dashboard', { replace: true });
       })
-      .catch(fail);
+      .catch(() => setFailed(true));
   }, [navigate, refreshUser]);
+
+  // Delayed redirect on failure, with proper cleanup so we never navigate after
+  // unmount (and the timer is cancelled if the component goes away).
+  useEffect(() => {
+    if (!failed) return undefined;
+    const timer = window.setTimeout(
+      () => navigate('/login?error=google_auth_failed', { replace: true }),
+      1200,
+    );
+    return () => window.clearTimeout(timer);
+  }, [failed, navigate]);
 
   return (
     <div className="min-h-screen bg-surface text-ink flex flex-col items-center justify-center gap-4">

@@ -2,7 +2,13 @@ from typing import List, Optional
 
 from sqlalchemy.orm import Session, selectinload
 
-from app.models.curriculum import Chapter, Prerequisite, Subject, Topic, Track  # noqa: F401
+from app.models.curriculum import (  # noqa: F401
+    Chapter,
+    Prerequisite,
+    Subject,
+    Topic,
+    Track,
+)
 from app.schemas.curriculum import (
     ChapterOut,
     GraphEdge,
@@ -13,7 +19,6 @@ from app.schemas.curriculum import (
     SubjectSummary,
     TrackOut,
 )
-
 
 # --- ORM -> schema assembly -------------------------------------------------
 

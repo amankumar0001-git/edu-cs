@@ -1,4 +1,5 @@
 import secrets
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional, Union
 
 from sqlalchemy.orm import Session
@@ -129,6 +130,33 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             return None
         if not verify_password(password, user.hashed_password):
             return None
+        return user
+
+    def set_password(self, db: Session, *, user: User, password: str) -> User:
+        """Set a new password (C3 reset). Caller is responsible for revoking the
+        user's refresh tokens so a reset logs out every device."""
+        user.hashed_password = get_password_hash(password)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user
+
+    def mark_verified(self, db: Session, *, user: User) -> User:
+        """Flip is_verified after the user proves control of their inbox (H12)."""
+        user.is_verified = True
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user
+
+    def soft_delete(self, db: Session, *, user: User) -> User:
+        """Account deletion (C4): stamp deleted_at and deactivate immediately. The
+        row is retained for a grace window, then hard-purged out of band."""
+        user.deleted_at = datetime.now(timezone.utc)
+        user.is_active = False
+        db.add(user)
+        db.commit()
+        db.refresh(user)
         return user
 
     def is_active(self, user: User) -> bool:

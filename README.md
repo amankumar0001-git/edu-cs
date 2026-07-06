@@ -22,7 +22,7 @@ on. You always know exactly what to study next, and why it matters.
 
 ## Local development
 
-Ports: **backend 8010**, **Postgres 5434** (Docker maps host 5434 → container 5432), **frontend 3000**.
+Ports: **backend 8010**, **Postgres 5434** (Docker maps host 5434 → container 5432), **frontend 3002**.
 
 ```bash
 # 1. Database
@@ -37,7 +37,7 @@ python run.py                   # serves the API on http://127.0.0.1:8010
 
 # 3. Frontend  (from repo root)
 npm install
-npm run dev                     # http://localhost:3000 (proxies /api → 8010)
+npm run dev                     # http://localhost:3002 (proxies /api → 8010)
 ```
 
 Key backend env vars (see `backend/.env.example`): `SECRET_KEY`, `SESSION_SECRET_KEY`, `POSTGRES_*`,
@@ -47,7 +47,7 @@ degrades gracefully without it).
 
 ## Scripts
 
-- `npm run dev` — Vite dev server (port 3000).
+- `npm run dev` — Vite dev server (port 3002).
 - `npm run build` — production build.
 - `npm run preview` — preview the production build.
 - `npm run lint` — TypeScript typecheck (`tsc --noEmit`).

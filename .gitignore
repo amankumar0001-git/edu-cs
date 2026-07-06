@@ -1,12 +1,50 @@
+# --- dependencies ---
 node_modules/
+.venv/
+**/.venv/
+venv/
+
+# --- python caches ---
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- builds / coverage ---
 build/
 dist/
 coverage/
-.DS_Store
-*.log
-.env*
-**/.env*
-!.env.example
+.vite/
+.coverage
+**/.coverage
+htmlcov/
 
+# --- env / secrets (keep the *.example templates) ---
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# --- backup (C2): rclone remote holds off-site creds; dumps are data ---
+rclone.conf
+/backups/
+*.sql.gz
+
+# --- editor / OS / hosting ---
+.DS_Store
 .vercel
-.env*
+
+# --- logs ---
+*.log
+
+# --- tooling / test artifacts ---
+.playwright-mcp/
+playwright-report/
+test-results/
+
+# --- dev screenshots at repo root (real PWA/OG assets live in public/) ---
+/*.png

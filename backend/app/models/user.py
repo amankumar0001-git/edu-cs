@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, Integer, String, UniqueConstraint
+from sqlalchemy import Boolean, Column, DateTime, Integer, String, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base, TimestampMixin
@@ -19,6 +19,9 @@ class User(Base, TimestampMixin):
     is_superuser = Column(Boolean(), default=False, nullable=False)
     is_guest = Column(Boolean(), default=False, nullable=False)
     is_verified = Column(Boolean(), default=False, nullable=False)
+    # Soft-delete (C4): set on account-deletion request; the row is deactivated
+    # immediately and hard-purged after a grace window. NULL = active account.
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
     avatar_url = Column(String, nullable=True)
     # OAuth linkage (e.g. provider="google", sub=Google account id)
     oauth_provider = Column(String, nullable=True)

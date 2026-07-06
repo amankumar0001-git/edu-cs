@@ -4,17 +4,40 @@ export type QuizScorePayload = {
   updatedAt: string;
 };
 
+export type TopicStatus = 'learning' | 'revised' | 'mastered';
+
+export type SRMetaPayload = {
+  dueAt: string;
+  intervalDays: number;
+  ease: number;
+  reps: number;
+};
+
+export type ProjectPayload = {
+  status: 'idea' | 'building' | 'shipped';
+  note?: string | null;
+  updatedAt?: string | null;
+};
+
+export type LearnerProfilePayload = {
+  goal: 'placements' | 'ai-ml' | 'systems' | 'research' | 'startup';
+  weeklyHours: number;
+  level: 'beginner' | 'steady' | 'advanced';
+  mode?: 'steady' | 'exam';
+  examDate?: string | null;
+};
+
 export type UserProgressPayload = {
-  profile: {
-    goal: 'placements' | 'ai-ml' | 'systems' | 'research' | 'startup';
-    weeklyHours: number;
-    level: 'beginner' | 'steady' | 'advanced';
-  };
+  profile: LearnerProfilePayload;
   completedItemIds: string[];
   weakTopicIds: string[];
   notes: Record<string, string>;
   quizScores: Record<string, QuizScorePayload>;
+  topicStatus?: Record<string, TopicStatus>;
+  srMeta?: Record<string, SRMetaPayload>;
+  projects?: Record<string, ProjectPayload>;
   lastSubjectId: string | null;
+  version?: number;
 };
 
 export type AuthUser = {
@@ -251,17 +274,26 @@ export const saveProgress = async (
   });
 };
 
+/** Field-level merge on the server (maps merge, id-lists union). Use for granular
+ *  updates (quiz result, revision grade) so concurrent tabs don't clobber. */
+export const patchProgress = async (
+  patch: Partial<UserProgressPayload>,
+): Promise<UserProgressPayload> => {
+  return authFetch<UserProgressPayload>(`${apiUrl}/progress/me`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+};
+
 export const resetProgress = async (): Promise<UserProgressPayload> => {
   return authFetch<UserProgressPayload>(`${apiUrl}/progress/reset`, { method: 'POST' });
 };
 
-export const generateAIResponse = async (
-  prompt: string,
-  model = 'default',
-): Promise<string> => {
+export const generateAIResponse = async (prompt: string): Promise<string> => {
+  // The model is resolved server-side; the client never picks it.
   const data = await authFetch<{ response: string }>(`${apiUrl}/ai/generate`, {
     method: 'POST',
-    body: JSON.stringify({ prompt, model }),
+    body: JSON.stringify({ prompt }),
   });
   return data.response;
 };
