@@ -1,9 +1,15 @@
 import secrets
+from pathlib import Path
 from typing import Annotated, List, Optional
 import re
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+def _default_env_file() -> Path:
+    base_dir = Path(__file__).resolve().parents[1]
+    return base_dir / ".env"
 
 
 def _coerce_int(value: object) -> int:
@@ -21,7 +27,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables / .env file."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=_default_env_file(),
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore",

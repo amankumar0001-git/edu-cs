@@ -20,14 +20,10 @@ import { fetchTracks } from '../curriculum/api';
 import type { SubjectSummary, Track } from '../curriculum/types';
 import { topicKey } from '../curriculum/progress';
 import { usePersistentState } from '../hooks/usePersistentState';
+import { promptInstall, subscribeToInstallPrompt, type BeforeInstallPromptEvent } from '../pwa/installPrompt';
 
 type LearnerProfile = UserProgressPayload['profile'];
 const DEFAULT_PROFILE: LearnerProfile = { goal: 'placements', weeklyHours: 12, level: 'steady' };
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
 
 type SyncState = 'connected' | 'saving' | 'offline';
 
@@ -205,19 +201,14 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   // PWA install prompt.
   useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e as BeforeInstallPromptEvent);
-    };
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
+    return subscribeToInstallPrompt((nextPrompt) => {
+      setInstallPrompt(nextPrompt);
+    });
   }, []);
 
   const handleInstall = useCallback(async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    setInstallPrompt(null);
-  }, [installPrompt]);
+    await promptInstall();
+  }, []);
 
   const handleReset = useCallback(async () => {
     setCompletedItemIds([]);
