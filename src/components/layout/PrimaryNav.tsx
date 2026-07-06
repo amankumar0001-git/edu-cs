@@ -1,9 +1,10 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { BarChart3, Compass } from 'lucide-react';
+import { BarChart3, CalendarRange, Compass } from 'lucide-react';
 
 const NAV: { to: string; label: string; detail: string; icon: React.ReactNode; end?: boolean }[] = [
   { to: '/app/dashboard', label: 'Dashboard', icon: <BarChart3 className="h-4 w-4" />, detail: 'Progress & next steps', end: true },
+  { to: '/app/plan', label: 'Plan', icon: <CalendarRange className="h-4 w-4" />, detail: 'Your weekly study plan' },
   { to: '/app/curriculum', label: 'Curriculum', icon: <Compass className="h-4 w-4" />, detail: 'Tracks, subjects & topics' },
 ];
 

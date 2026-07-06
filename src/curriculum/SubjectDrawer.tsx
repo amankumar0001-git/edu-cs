@@ -17,10 +17,13 @@ import {
 } from 'lucide-react';
 import { fetchSubjectDetail } from './api';
 import type { CurriculumResource, SubjectDetail } from './types';
+import type { TopicStatus } from '../api';
 import { topicKey } from './progress';
 import { AiTutorPanel } from './AiTutorPanel';
 import { Markdown } from './Markdown';
+import { TopicStatusControl } from './TopicStatusControl';
 import { useModalA11y } from '../components/useModalA11y';
+import { safeHref } from '../lib/safeHref';
 
 const importanceStyle: Record<string, string> = {
   high: 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 border-red-100 dark:border-red-500/20',
@@ -29,17 +32,18 @@ const importanceStyle: Record<string, string> = {
 };
 
 const ResourceRow: React.FC<{ resource: CurriculumResource }> = ({ resource }) => {
+  const href = safeHref(resource.url);
   const inner = (
     <span className="inline-flex items-center gap-2">
       <BookOpen className="w-3.5 h-3.5 text-ink-subtle" />
       <span className="font-semibold">{resource.name}</span>
       <span className="text-[10px] font-bold uppercase tracking-wide text-ink-subtle">{resource.type}</span>
-      {resource.url && <ExternalLink className="w-3 h-3 text-accent" />}
+      {href && <ExternalLink className="w-3 h-3 text-accent" />}
     </span>
   );
-  return resource.url ? (
+  return href ? (
     <a
-      href={resource.url}
+      href={href}
       target="_blank"
       rel="noreferrer"
       className="block rounded-lg px-3 py-2 text-sm text-ink hover:bg-accent-soft"
@@ -77,14 +81,32 @@ const Chips: React.FC<{ title: string; icon: React.ReactNode; items: string[]; t
 export const SubjectDrawer: React.FC<{
   slug: string;
   completed: Set<string>;
+  weak: Set<string>;
+  topicStatus: Record<string, TopicStatus>;
   locked: boolean;
   missing: string[];
   note: string;
   onSetNote: (text: string) => void;
-  onToggleTopic: (id: number) => void;
   onSetAllTopics: (ids: number[], done: boolean) => void;
+  onSetTopicStatus: (id: number, status: TopicStatus | 'not-started') => void;
+  onCycleTopicStatus: (id: number) => void;
+  onToggleWeak: (id: number) => void;
   onClose: () => void;
-}> = ({ slug, completed, locked, missing, note, onSetNote, onToggleTopic, onSetAllTopics, onClose }) => {
+}> = ({
+  slug,
+  completed,
+  weak,
+  topicStatus,
+  locked,
+  missing,
+  note,
+  onSetNote,
+  onSetAllTopics,
+  onSetTopicStatus,
+  onCycleTopicStatus,
+  onToggleWeak,
+  onClose,
+}) => {
   const [subject, setSubject] = useState<SubjectDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [openChapters, setOpenChapters] = useState<Record<number, boolean>>({});
@@ -96,6 +118,21 @@ export const SubjectDrawer: React.FC<{
 
   useEffect(() => setNoteDraft(note), [note, slug]);
 
+  // Keep the latest draft/props in refs so the unmount flush below reads current
+  // values (closing via Escape unmounts without firing textarea onBlur).
+  const noteDraftRef = useRef(noteDraft);
+  const noteRef = useRef(note);
+  const onSetNoteRef = useRef(onSetNote);
+  noteDraftRef.current = noteDraft;
+  noteRef.current = note;
+  onSetNoteRef.current = onSetNote;
+  useEffect(
+    () => () => {
+      if (noteDraftRef.current !== noteRef.current) onSetNoteRef.current(noteDraftRef.current);
+    },
+    [],
+  );
+
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -105,7 +142,9 @@ export const SubjectDrawer: React.FC<{
         setSubject(d);
         setOpenChapters(d.chapters.length ? { [d.chapters[0].id]: true } : {});
       })
-      .catch(() => setSubject(null))
+      .catch(() => {
+        if (active) setSubject(null);
+      })
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
@@ -271,28 +310,27 @@ export const SubjectDrawer: React.FC<{
                             const done = completed.has(topicKey(tp.id));
                             return (
                               <div key={tp.id} className="px-4 py-4">
-                                <div className="flex items-start gap-3">
-                                  <button
-                                    type="button"
-                                    onClick={() => onToggleTopic(tp.id)}
-                                    aria-label={done ? 'Mark topic incomplete' : 'Mark topic complete'}
-                                    className="mt-0.5 shrink-0 text-ink-subtle hover:text-emerald-600"
-                                  >
-                                    {done ? (
-                                      <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                                    ) : (
-                                      <Circle className="h-5 w-5" />
-                                    )}
-                                  </button>
+                                <div className="flex flex-wrap items-start justify-between gap-2">
                                   <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                      <span className={`font-bold ${done ? 'text-ink-subtle line-through' : ''}`}>
+                                      <span className={`font-bold ${done ? 'text-ink-subtle' : ''}`}>
                                         {tp.title}
                                       </span>
                                       <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${importanceStyle[tp.importance]}`}>
                                         {tp.importance}
                                       </span>
                                     </div>
+                                  </div>
+                                  <TopicStatusControl
+                                    status={topicStatus[topicKey(tp.id)]}
+                                    isWeak={weak.has(topicKey(tp.id))}
+                                    onCycle={() => onCycleTopicStatus(tp.id)}
+                                    onSet={(s) => onSetTopicStatus(tp.id, s)}
+                                    onToggleWeak={() => onToggleWeak(tp.id)}
+                                  />
+                                </div>
+                                <div className="mt-2">
+                                  <div className="min-w-0 flex-1">
                                     {tp.notes && (
                                       <Markdown
                                         text={tp.notes}

@@ -1,6 +1,6 @@
 import hashlib
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Union
 
 import bcrypt
@@ -21,7 +21,7 @@ def create_access_token(
     if expires_delta:
         expire = datetime.utcnow() + expires_delta
     else:
-        expire = datetime.utcnow() + timedelta(
+        expire = datetime.now(timezone.utc) + timedelta(
             minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
         )
     to_encode = {"exp": expire, "sub": str(subject), "type": "access"}
@@ -34,13 +34,14 @@ def decode_access_token(token: str) -> dict:
     return payload
 
 
-def create_exchange_token(subject: Union[str, Any]) -> str:
+def create_exchange_token(subject: Union[str, Any], jti: str) -> str:
     """Very short-lived, single-use code handed to the SPA after OAuth so the
-    long-lived tokens never travel in the redirect URL. Exchanged via /auth/exchange."""
-    expire = datetime.utcnow() + timedelta(
+    long-lived tokens never travel in the redirect URL. Exchanged via /auth/exchange.
+    The `jti` is recorded server-side and deleted on consume to enforce single use."""
+    expire = datetime.now(timezone.utc) + timedelta(
         seconds=settings.EXCHANGE_TOKEN_EXPIRE_SECONDS
     )
-    to_encode = {"exp": expire, "sub": str(subject), "type": "exchange"}
+    to_encode = {"exp": expire, "sub": str(subject), "type": "exchange", "jti": jti}
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
 
 

@@ -5,10 +5,10 @@ Enum-like columns (track.kind, topic.importance, resource.type) are stored as
 plain strings and validated at the application layer to keep migrations simple.
 """
 from sqlalchemy import (
+    JSON,
     Column,
     ForeignKey,
     Integer,
-    JSON,
     String,
     Text,
     UniqueConstraint,
