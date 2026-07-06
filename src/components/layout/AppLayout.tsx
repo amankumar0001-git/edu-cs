@@ -5,6 +5,7 @@ import { Header } from './Header';
 import { PrimaryNav } from './PrimaryNav';
 import { Footer } from './Footer';
 import { VerifyEmailBanner } from '../VerifyEmailBanner';
+import { CurriculumUpdateBanner } from '../CurriculumUpdateBanner';
 import { PageSkeleton } from '../PageSkeleton';
 import { Button, Card } from '../../ui';
 import { useCurriculum } from '../../context/AppDataContext';
@@ -16,6 +17,7 @@ export const AppLayout: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col bg-surface font-sans text-ink selection:bg-accent-soft selection:text-accent-soft-fg">
       <VerifyEmailBanner />
+      <CurriculumUpdateBanner />
       <Header />
       <PrimaryNav />
 

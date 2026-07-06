@@ -33,3 +33,11 @@ from .curriculum import (  # noqa
     TopicOut,
     TrackOut,
 )
+from .admin import (  # noqa
+    AdminSubjectRow,
+    ChapterContentIn,
+    ResourceContentIn,
+    SubjectContentIn,
+    SubtopicContentIn,
+    TopicContentIn,
+)
