@@ -6,9 +6,11 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  ApiError,
   fetchProgress,
   saveProgress,
   resetProgress,
@@ -55,24 +57,35 @@ const mergeQuizScores = (
   return out;
 };
 
-type AppDataValue = {
-  tracks: Track[];
-  tracksLoading: boolean;
-  tracksError: boolean;
-  graph: CurriculumGraph | null;
-  bySlug: Map<string, SubjectSummary>;
-  completed: Set<string>;
-  weak: Set<string>;
+/** Shallow object equality for useProgressSelector selections that return objects. */
+export const shallowEqual = (a: unknown, b: unknown): boolean => {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) return false;
+  const ka = Object.keys(a as object);
+  const kb = Object.keys(b as object);
+  if (ka.length !== kb.length) return false;
+  return ka.every((k) => Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+};
+
+// --- Context value shapes (H1: split so consumers subscribe narrowly) --------
+
+/** Read-only snapshot of all progress state (source for useProgress / useProgressSelector). */
+export type ProgressSnapshot = {
+  profile: LearnerProfile;
   topicStatus: Record<string, TopicStatus>;
   weakTopicIds: string[];
+  notes: Record<string, string>;
+  quizScores: Record<string, QuizScorePayload>;
   srMeta: Record<string, SRMetaPayload>;
   projects: Record<string, ProjectPayload>;
-  notes: Record<string, string>;
   lastSubjectId: string | null;
-  profile: LearnerProfile;
-  sync: SyncState;
-  syncLabel: string;
-  installPrompt: BeforeInstallPromptEvent | null;
+  completed: Set<string>;
+  weak: Set<string>;
+  completedItemIds: string[];
+};
+
+/** Stable progress mutators — this value never changes, so action-only consumers never re-render. */
+export type ProgressActions = {
   toggleTopic: (id: number) => void;
   setTopicsDone: (ids: number[], done: boolean) => void;
   setTopicStatus: (id: number, status: TopicStatus | 'not-started') => void;
@@ -83,18 +96,47 @@ type AppDataValue = {
   setProjectStatus: (key: string, status: ProjectStatus) => void;
   setSrMeta: React.Dispatch<React.SetStateAction<Record<string, SRMetaPayload>>>;
   openSubject: (slug: string) => void;
+};
+
+export type CurriculumValue = {
+  tracks: Track[];
+  tracksLoading: boolean;
+  tracksError: boolean;
+  graph: CurriculumGraph | null;
+  bySlug: Map<string, SubjectSummary>;
+};
+
+export type SyncValue = {
+  sync: SyncState;
+  syncLabel: string;
   saveNow: () => Promise<boolean>;
-  handleInstall: () => Promise<void>;
   handleReset: () => Promise<void>;
 };
 
-const AppDataContext = createContext<AppDataValue | null>(null);
+export type InstallValue = {
+  installPrompt: BeforeInstallPromptEvent | null;
+  handleInstall: () => Promise<void>;
+};
+
+type ProgressStore = {
+  subscribe: (listener: () => void) => () => void;
+  getSnapshot: () => ProgressSnapshot;
+};
+
+const CurriculumContext = createContext<CurriculumValue | null>(null);
+const ProgressContext = createContext<ProgressSnapshot | null>(null);
+const ProgressActionsContext = createContext<ProgressActions | null>(null);
+const ProgressStoreContext = createContext<ProgressStore | null>(null);
+const SyncContext = createContext<SyncValue | null>(null);
+const InstallContext = createContext<InstallValue | null>(null);
 
 /**
- * Owns all learner progress, cloud-sync, curriculum load and PWA-install state.
- * Mounted once as the `/app` route's parent element (inside ProtectedRoute, outside
- * the Outlet) so it does not remount as the user moves between Dashboard and
- * Curriculum — preserving the hydrate gate and debounced-save timers.
+ * Owns learner progress, cloud-sync, curriculum load and PWA-install state, but
+ * publishes them through SEPARATE contexts (H1) so a consumer of one concern
+ * doesn't re-render on unrelated changes (e.g. the header no longer re-renders on
+ * every note keystroke). Mounted once as the `/app` route's parent element
+ * (inside ProtectedRoute, outside the Outlet) so it survives Dashboard ↔
+ * Curriculum navigation — preserving the hydrate gate and debounced-save timers.
  */
 export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
@@ -130,6 +172,9 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const savingEnabledRef = useRef(false);
   const touchedRef = useRef(false);
   const profileTouchedRef = useRef(false);
+  // Last-known server version for optimistic concurrency (H9). Sent as
+  // expected_version on save; a 409 means another device wrote first → re-hydrate.
+  const versionRef = useRef<number | undefined>(undefined);
   const markTouched = useCallback(() => {
     touchedRef.current = true;
   }, []);
@@ -297,6 +342,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const hydrateOnce = useCallback(async (): Promise<boolean> => {
     try {
       const p = await fetchProgress();
+      versionRef.current = p.version; // track server version for optimistic concurrency (H9)
       // Migrate a legacy cloud snapshot (completedItemIds, no topicStatus).
       const cloudStatus =
         p.topicStatus && Object.keys(p.topicStatus).length
@@ -352,24 +398,34 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     // Never save before a definitive hydrate — an empty payload would wipe cloud data.
     if (!savingEnabledRef.current) return false;
     try {
-      await saveProgress({
-        profile,
-        completedItemIds,
-        weakTopicIds,
-        notes,
-        quizScores,
-        topicStatus,
-        srMeta,
-        projects,
-        lastSubjectId,
-      });
+      const saved = await saveProgress(
+        {
+          profile,
+          completedItemIds,
+          weakTopicIds,
+          notes,
+          quizScores,
+          topicStatus,
+          srMeta,
+          projects,
+          lastSubjectId,
+        },
+        versionRef.current,
+      );
+      versionRef.current = saved.version ?? versionRef.current;
       setSync('connected');
       return true;
-    } catch {
+    } catch (err) {
+      // Optimistic-concurrency conflict (H9): another device wrote first. Re-hydrate
+      // to merge their changes in; the resulting state change re-triggers the save.
+      if (err instanceof ApiError && err.status === 409) {
+        await hydrateOnce();
+        return false;
+      }
       setSync('offline');
       return false;
     }
-  }, [profile, completedItemIds, weakTopicIds, notes, quizScores, topicStatus, srMeta, projects, lastSubjectId]);
+  }, [profile, completedItemIds, weakTopicIds, notes, quizScores, topicStatus, srMeta, projects, lastSubjectId, hydrateOnce]);
 
   // Debounced save on change (only once saving is enabled by a successful hydrate).
   useEffect(() => {
@@ -412,7 +468,8 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setProjects({});
     setLastSubjectId(null);
     try {
-      await resetProgress();
+      const fresh = await resetProgress();
+      versionRef.current = fresh.version ?? versionRef.current;
       setSync('connected');
     } catch {
       setSync('offline');
@@ -422,78 +479,166 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const syncLabel = sync === 'connected' ? 'Synced' : sync === 'saving' ? 'Saving…' : 'Not syncing';
 
-  const value = useMemo<AppDataValue>(
-    () => ({
-      tracks,
-      tracksLoading,
-      tracksError,
-      graph,
-      bySlug,
-      completed,
-      weak,
-      topicStatus,
-      weakTopicIds,
-      srMeta,
-      projects,
-      notes,
-      lastSubjectId,
-      profile,
-      sync,
-      syncLabel,
-      installPrompt,
-      toggleTopic,
-      setTopicsDone,
-      setTopicStatus,
-      cycleTopicStatus,
-      toggleWeak,
-      setNote,
-      updateProfile,
-      setProjectStatus,
-      setSrMeta,
-      openSubject,
-      saveNow,
-      handleInstall,
-      handleReset,
-    }),
-    [
-      tracks,
-      tracksLoading,
-      tracksError,
-      graph,
-      bySlug,
-      completed,
-      weak,
-      topicStatus,
-      weakTopicIds,
-      srMeta,
-      projects,
-      notes,
-      lastSubjectId,
-      profile,
-      sync,
-      syncLabel,
-      installPrompt,
-      toggleTopic,
-      setTopicsDone,
-      setTopicStatus,
-      cycleTopicStatus,
-      toggleWeak,
-      setNote,
-      updateProfile,
-      setProjectStatus,
-      setSrMeta,
-      openSubject,
-      saveNow,
-      handleInstall,
-      handleReset,
-    ],
+  // --- Split context values --------------------------------------------------
+
+  const curriculumValue = useMemo<CurriculumValue>(
+    () => ({ tracks, tracksLoading, tracksError, graph, bySlug }),
+    [tracks, tracksLoading, tracksError, graph, bySlug],
   );
 
-  return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
+  // Full progress snapshot: the value of ProgressContext (synchronous reads) AND
+  // the store's snapshot (selective reads via useProgressSelector).
+  const progressSnapshot = useMemo<ProgressSnapshot>(
+    () => ({
+      profile,
+      topicStatus,
+      weakTopicIds,
+      notes,
+      quizScores,
+      srMeta,
+      projects,
+      lastSubjectId,
+      completed,
+      weak,
+      completedItemIds,
+    }),
+    [profile, topicStatus, weakTopicIds, notes, quizScores, srMeta, projects, lastSubjectId, completed, weak, completedItemIds],
+  );
+
+  const progressActions = useMemo<ProgressActions>(
+    () => ({
+      toggleTopic,
+      setTopicsDone,
+      setTopicStatus,
+      cycleTopicStatus,
+      toggleWeak,
+      setNote,
+      updateProfile,
+      setProjectStatus,
+      setSrMeta,
+      openSubject,
+    }),
+    [toggleTopic, setTopicsDone, setTopicStatus, cycleTopicStatus, toggleWeak, setNote, updateProfile, setProjectStatus, setSrMeta, openSubject],
+  );
+
+  // Progress store for selective subscriptions. getSnapshot is kept current via a
+  // ref updated on commit; listeners are notified so useProgressSelector consumers
+  // re-check only when their selected slice changes.
+  const snapshotRef = useRef(progressSnapshot);
+  const listenersRef = useRef(new Set<() => void>());
+  useEffect(() => {
+    snapshotRef.current = progressSnapshot;
+    listenersRef.current.forEach((l) => l());
+  }, [progressSnapshot]);
+  const progressStore = useMemo<ProgressStore>(
+    () => ({
+      subscribe: (listener) => {
+        listenersRef.current.add(listener);
+        return () => listenersRef.current.delete(listener);
+      },
+      getSnapshot: () => snapshotRef.current,
+    }),
+    [],
+  );
+
+  const syncValue = useMemo<SyncValue>(
+    () => ({ sync, syncLabel, saveNow, handleReset }),
+    [sync, syncLabel, saveNow, handleReset],
+  );
+
+  const installValue = useMemo<InstallValue>(
+    () => ({ installPrompt, handleInstall }),
+    [installPrompt, handleInstall],
+  );
+
+  return (
+    <CurriculumContext.Provider value={curriculumValue}>
+      <ProgressStoreContext.Provider value={progressStore}>
+        <ProgressActionsContext.Provider value={progressActions}>
+          <ProgressContext.Provider value={progressSnapshot}>
+            <SyncContext.Provider value={syncValue}>
+              <InstallContext.Provider value={installValue}>{children}</InstallContext.Provider>
+            </SyncContext.Provider>
+          </ProgressContext.Provider>
+        </ProgressActionsContext.Provider>
+      </ProgressStoreContext.Provider>
+    </CurriculumContext.Provider>
+  );
 };
 
-export const useAppData = (): AppDataValue => {
-  const ctx = useContext(AppDataContext);
-  if (!ctx) throw new Error('useAppData must be used within an AppDataProvider');
+// --- Hooks -------------------------------------------------------------------
+
+export const useCurriculum = (): CurriculumValue => {
+  const ctx = useContext(CurriculumContext);
+  if (!ctx) throw new Error('useCurriculum must be used within an AppDataProvider');
   return ctx;
+};
+
+/** Full progress snapshot (re-renders on any progress change). Use for consumers
+ *  that read many fields or need synchronous reads (e.g. a controlled textarea). */
+export const useProgress = (): ProgressSnapshot => {
+  const ctx = useContext(ProgressContext);
+  if (!ctx) throw new Error('useProgress must be used within an AppDataProvider');
+  return ctx;
+};
+
+/** Stable progress mutators. Never triggers a re-render on its own. */
+export const useProgressActions = (): ProgressActions => {
+  const ctx = useContext(ProgressActionsContext);
+  if (!ctx) throw new Error('useProgressActions must be used within an AppDataProvider');
+  return ctx;
+};
+
+/**
+ * Subscribe to a narrow slice of progress (H1). The component re-renders only
+ * when `selector(snapshot)` changes per `isEqual` — so a consumer reading only
+ * `completed` doesn't re-render on note edits. Use `shallowEqual` for object
+ * selections.
+ */
+export function useProgressSelector<T>(
+  selector: (snapshot: ProgressSnapshot) => T,
+  isEqual: (a: T, b: T) => boolean = Object.is,
+): T {
+  const store = useContext(ProgressStoreContext);
+  if (!store) throw new Error('useProgressSelector must be used within an AppDataProvider');
+  const { subscribe, getSnapshot } = store;
+  const lastRef = useRef<{ snapshot: ProgressSnapshot; selection: T } | null>(null);
+  const getSelection = useCallback((): T => {
+    const snapshot = getSnapshot();
+    const last = lastRef.current;
+    if (last && last.snapshot === snapshot) return last.selection;
+    const selection = selector(snapshot);
+    if (last && isEqual(last.selection, selection)) {
+      lastRef.current = { snapshot, selection: last.selection };
+      return last.selection;
+    }
+    lastRef.current = { snapshot, selection };
+    return selection;
+  }, [getSnapshot, selector, isEqual]);
+  return useSyncExternalStore(subscribe, getSelection, getSelection);
+}
+
+export const useSync = (): SyncValue => {
+  const ctx = useContext(SyncContext);
+  if (!ctx) throw new Error('useSync must be used within an AppDataProvider');
+  return ctx;
+};
+
+export const useInstall = (): InstallValue => {
+  const ctx = useContext(InstallContext);
+  if (!ctx) throw new Error('useInstall must be used within an AppDataProvider');
+  return ctx;
+};
+
+/**
+ * Backward-compatible aggregate of every context (re-renders on any change).
+ * Prefer the narrow hooks above; this remains for convenience / legacy consumers.
+ */
+export const useAppData = () => {
+  const curriculum = useCurriculum();
+  const progress = useProgress();
+  const actions = useProgressActions();
+  const sync = useSync();
+  const install = useInstall();
+  return { ...curriculum, ...progress, ...actions, ...sync, ...install };
 };

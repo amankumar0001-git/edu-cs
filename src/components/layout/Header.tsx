@@ -4,11 +4,15 @@ import { Check, Download, RefreshCw } from 'lucide-react';
 import { Logo } from '../Logo';
 import { AccountMenu } from '../AccountMenu';
 import { ThemeToggle } from '../ThemeToggle';
-import { useAppData } from '../../context/AppDataContext';
+import { Badge, Button } from '../../ui';
+import { useInstall, useSync } from '../../context/AppDataContext';
 
-/** Signed-in app header: brand, cloud-sync status, PWA install, theme toggle, account. */
+/** Signed-in app header: brand, cloud-sync status, PWA install, theme toggle, account.
+ *  Reads only sync + install (no progress) so it no longer re-renders on every
+ *  note keystroke / topic toggle (H1). */
 export const Header: React.FC = () => {
-  const { sync, syncLabel, saveNow, installPrompt, handleInstall, handleReset } = useAppData();
+  const { sync, syncLabel, saveNow, handleReset } = useSync();
+  const { installPrompt, handleInstall } = useInstall();
 
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-subtle bg-elevated/90 px-4 py-3 backdrop-blur-md md:px-12 md:py-4">
@@ -29,30 +33,28 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={() => saveNow()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
             title="Progress isn't syncing to the cloud. Tap to retry."
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
           >
             <RefreshCw className="h-3 w-3" /> <span className="hidden sm:inline">Retry sync</span>
           </button>
         ) : (
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300"
-            aria-live="polite"
-          >
+          <Badge tone="success" className="py-1.5" aria-live="polite">
             {sync === 'saving' ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
             <span className="hidden sm:inline">{syncLabel}</span>
-          </span>
+          </Badge>
         )}
         {installPrompt && (
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="sm"
             onClick={handleInstall}
             aria-label="Install app"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-contrast px-3 py-2 text-xs font-bold uppercase text-contrast-fg transition-colors hover:bg-accent hover:text-accent-fg"
+            className="shrink-0 uppercase"
           >
             <Download className="h-4 w-4" />
             <span className="hidden sm:inline">Install</span>
-          </button>
+          </Button>
         )}
         <ThemeToggle />
         <AccountMenu onResetProgress={handleReset} />

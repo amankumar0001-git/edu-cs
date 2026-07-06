@@ -2,12 +2,14 @@ import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Dashboard } from '../../curriculum/Dashboard';
 import { nextActions } from '../../curriculum/recommend';
-import { useAppData } from '../../context/AppDataContext';
+import { useCurriculum, useProgress, useProgressActions } from '../../context/AppDataContext';
 import { usePageTitle } from '../../hooks/usePageTitle';
 
 export const DashboardPage: React.FC = () => {
   usePageTitle('Dashboard');
-  const { tracks, completed, topicStatus, srMeta, weak, profile, lastSubjectId, openSubject } = useAppData();
+  const { tracks } = useCurriculum();
+  const { openSubject } = useProgressActions();
+  const { completed, topicStatus, srMeta, weak, profile, lastSubjectId } = useProgress();
   const navigate = useNavigate();
 
   const recommendations = useMemo(

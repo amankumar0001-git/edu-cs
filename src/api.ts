@@ -105,10 +105,23 @@ export const setAuthLostHandler = (fn: (() => void) | null) => {
 // Fetch plumbing with single-flight refresh
 // ---------------------------------------------------------------------------
 
+/** Typed API error carrying the HTTP status so callers can branch (e.g. 409 →
+ *  re-hydrate for H9). Message format is unchanged from the old string throws, so
+ *  existing `err.message` consumers keep working. */
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly body: string,
+  ) {
+    super(`API error ${status}: ${body}`);
+    this.name = 'ApiError';
+  }
+}
+
 const parseResponse = async <T>(response: Response): Promise<T> => {
   if (!response.ok) {
     const payload = await response.text();
-    throw new Error(`API error ${response.status}: ${payload}`);
+    throw new ApiError(response.status, payload);
   }
   if (response.status === 204) return undefined as T;
   return response.json();
@@ -239,6 +252,38 @@ export const exchangeCode = async (code: string): Promise<TokenPair> => {
   return storePair(await parseResponse<TokenPair>(res));
 };
 
+/** Begin a password reset (C3). Always succeeds silently server-side (no account
+ *  enumeration); surfaces rate-limit (429) via a thrown ApiError. */
+export const requestPasswordReset = async (email: string): Promise<void> => {
+  const res = await fetch(`${apiUrl}/auth/password-reset/request`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  await parseResponse<{ detail: string }>(res);
+};
+
+/** Complete a password reset with the emailed token (C3). Throws ApiError(400) on
+ *  an invalid/expired/used token. */
+export const confirmPasswordReset = async (
+  token: string,
+  newPassword: string,
+): Promise<void> => {
+  const res = await fetch(`${apiUrl}/auth/password-reset/confirm`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, new_password: newPassword }),
+  });
+  await parseResponse<{ detail: string }>(res);
+};
+
+/** (Re)send the current user's verification email (H12). */
+export const resendVerificationEmail = async (): Promise<{ detail: string }> => {
+  return authFetch<{ detail: string }>(`${apiUrl}/auth/verify-email/send`, {
+    method: 'POST',
+  });
+};
+
 export const logout = async (): Promise<void> => {
   const refresh = tokenStore.getRefresh();
   if (refresh) {
@@ -267,8 +312,13 @@ export const fetchProgress = async (): Promise<UserProgressPayload> => {
 
 export const saveProgress = async (
   payload: UserProgressPayload,
+  expectedVersion?: number,
 ): Promise<UserProgressPayload> => {
-  return authFetch<UserProgressPayload>(`${apiUrl}/progress/me`, {
+  // H9: when expectedVersion is provided, the server rejects a stale overwrite
+  // with 409 (surfaced as ApiError(409)) instead of clobbering a newer save.
+  const query =
+    expectedVersion != null ? `?expected_version=${expectedVersion}` : '';
+  return authFetch<UserProgressPayload>(`${apiUrl}/progress/me${query}`, {
     method: 'POST',
     body: JSON.stringify(payload),
   });

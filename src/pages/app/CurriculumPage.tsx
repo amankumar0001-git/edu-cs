@@ -1,12 +1,16 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
 import { CurriculumExplorer } from '../../curriculum/CurriculumExplorer';
-import { useAppData } from '../../context/AppDataContext';
+import { useCurriculum, useProgressActions, useProgressSelector } from '../../context/AppDataContext';
 import { usePageTitle } from '../../hooks/usePageTitle';
 
 export const CurriculumPage: React.FC = () => {
   usePageTitle('Curriculum');
-  const { tracks, bySlug, completed, openSubject } = useAppData();
+  const { tracks, bySlug } = useCurriculum();
+  const { openSubject } = useProgressActions();
+  // Selective subscription (H1): re-renders on completion changes only, not on
+  // note edits or profile changes.
+  const completed = useProgressSelector((s) => s.completed);
 
   return (
     <>

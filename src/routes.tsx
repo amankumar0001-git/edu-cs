@@ -45,6 +45,12 @@ const Signup = lazy(() => import('./pages/auth/Signup').then((m) => ({ default: 
 const AuthCallback = lazy(() =>
   import('./pages/auth/AuthCallback').then((m) => ({ default: m.AuthCallback })),
 );
+const ForgotPassword = lazy(() =>
+  import('./pages/auth/ForgotPassword').then((m) => ({ default: m.ForgotPassword })),
+);
+const ResetPassword = lazy(() =>
+  import('./pages/auth/ResetPassword').then((m) => ({ default: m.ResetPassword })),
+);
 
 /** Keyed by user id so all per-user progress state (hydrate gate, localStorage
  *  mirrors) re-initializes cleanly when the signed-in account changes, while
@@ -91,6 +97,8 @@ export const AppRoutes: React.FC = () => (
     <Route path="login" element={<Login />} />
     <Route path="signup" element={<Signup />} />
     <Route path="auth/callback" element={<AuthCallback />} />
+    <Route path="forgot-password" element={<ForgotPassword />} />
+    <Route path="reset-password" element={<ResetPassword />} />
 
     {/* Protected app. Provider is the parent element (outside the Outlet) so it
         survives dashboard ↔ curriculum navigation and preserves sync timers. */}

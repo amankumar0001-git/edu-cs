@@ -9,14 +9,14 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.{test,spec}.{ts,tsx}', 'src/main.tsx'],
-      // Coverage gate (H6). Set just below the current measured levels
-      // (~7% lines) as a regression floor — component tests barely exist yet.
-      // Ratchet these UP as H8 (critical-path component tests) lands.
+      // Coverage gate (H6), ratcheted up as H8 component tests land (now ~13.7%
+      // lines / 57% branches). Kept just below current as a regression floor;
+      // raise again as coverage grows.
       thresholds: {
-        lines: 5,
-        statements: 5,
-        functions: 20,
-        branches: 40,
+        lines: 10,
+        statements: 10,
+        functions: 25,
+        branches: 50,
       },
     },
   },

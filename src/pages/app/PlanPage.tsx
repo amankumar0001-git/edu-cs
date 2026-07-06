@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useAppData } from '../../context/AppDataContext';
+import { useCurriculum, useProgress, useProgressActions } from '../../context/AppDataContext';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { ProfileEditor } from '../../curriculum/ProfileEditor';
 import { StudyPlanner } from '../../curriculum/StudyPlanner';
@@ -8,8 +8,9 @@ import { buildWeeklyPlan } from '../../curriculum/planner';
 
 export const PlanPage: React.FC = () => {
   usePageTitle('Study plan');
-  const { tracks, tracksLoading, completed, topicStatus, weak, profile, updateProfile, openSubject } =
-    useAppData();
+  const { tracks, tracksLoading } = useCurriculum();
+  const { updateProfile, openSubject } = useProgressActions();
+  const { completed, topicStatus, weak, profile } = useProgress();
 
   const plan = useMemo(
     () => buildWeeklyPlan({ tracks, completed, topicStatus, weak, profile }),
