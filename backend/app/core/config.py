@@ -134,6 +134,7 @@ class Settings(BaseSettings):
     # AI / Groq
     GROQ_API_KEY: str = ""
     GROQ_API_URL: str = "https://api.groq.com/openai/v1/chat/completions"
+    GROQ_DEFAULT_MODEL: str = "llama-3.1-8b-instant"  # Current working model
 
 
 # Global settings instance

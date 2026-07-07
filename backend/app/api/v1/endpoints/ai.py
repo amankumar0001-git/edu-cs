@@ -33,8 +33,11 @@ async def generate_ai_response(request: AIRequest):
             status_code=503, detail="AI service not configured (set GROQ_API_KEY)"
         )
 
+    # Use the configured default model if the client sends 'default'
+    model = request.model if request.model != "default" else settings.GROQ_DEFAULT_MODEL
+    
     payload = {
-        "model": request.model,
+        "model": model,
         "messages": [{"role": "user", "content": request.prompt}],
     }
 

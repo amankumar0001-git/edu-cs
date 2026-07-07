@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, Loader2, Send } from 'lucide-react';
 import { generateAIResponse } from '../api';
 import { Markdown } from './Markdown';
@@ -33,6 +33,14 @@ export const AiTutorPanel: React.FC<{ context: string }> = ({ context }) => {
   const [answer, setAnswer] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 128)}px`;
+    }
+  }, [prompt]);
 
   const ask = async (text: string) => {
     if (!text.trim()) return;
@@ -86,12 +94,28 @@ export const AiTutorPanel: React.FC<{ context: string }> = ({ context }) => {
         }}
         className="mt-3 flex items-center gap-2"
       >
-        <input
+        <textarea
+          ref={textareaRef}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              const text = prompt;
+              if (text.trim()) {
+                setPrompt('');
+                ask(text);
+                if (textareaRef.current) {
+                  textareaRef.current.style.height = 'auto';
+                }
+              }
+            }
+          }}
           aria-label="Ask the AI tutor"
           placeholder="Ask anything about this topic…"
-          className="h-11 flex-1 rounded-xl border border-accent-soft bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-accent/25"
+          rows={1}
+          className="flex-1 rounded-xl border border-accent-soft bg-card px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-accent/25 resize-none overflow-hidden"
+          style={{ minHeight: '44px', maxHeight: '128px' }}
         />
         <button
           type="submit"
