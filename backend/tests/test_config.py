@@ -30,3 +30,10 @@ def test_settings_loads_env_file_from_backend_directory() -> None:
     settings = Settings(_env_file=env_path, GROQ_API_KEY="")
 
     assert settings.GROQ_API_KEY == ""
+
+
+def test_default_env_file_resolves_to_backend_directory() -> None:
+    env_path = _default_env_file().resolve()
+
+    assert env_path.name == ".env"
+    assert env_path.parent.name == "backend"
