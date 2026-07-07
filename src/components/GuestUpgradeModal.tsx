@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Loader2, AlertCircle, Check, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -44,10 +45,14 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
     }
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="guest-upgrade-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -55,11 +60,10 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
           onClick={onClose}
         >
           <motion.div
-            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="guest-upgrade-title"
-            className="w-full max-w-md rounded-3xl bg-card p-6 md:p-8 shadow-2xl"
+            className="w-full max-w-md max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-3xl bg-card p-6 shadow-2xl md:p-8"
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -152,6 +156,7 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 };
