@@ -41,7 +41,7 @@ export const VerifyEmailBanner: React.FC = () => {
           type="button"
           onClick={resend}
           disabled={state === 'sending'}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-600 px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-amber-700 disabled:opacity-60"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-600 px-3 py-1 text-xs font-semibold text-white shadow-card transition-colors hover:bg-amber-700 disabled:opacity-60"
         >
           {state === 'sending' && <Loader2 className="h-3 w-3 animate-spin" />}
           Resend

@@ -67,6 +67,23 @@ def _issue_token_pair(
     }
 
 
+def _maybe_promote_admin(db: Session, user: models.User) -> models.User:
+    """Auto-promote to superuser if the account's email is in ADMIN_EMAILS (H11
+    bootstrap). Requires a VERIFIED email so an attacker can't privilege-escalate
+    by registering an admin address they don't own before the real admin does —
+    promotion therefore fires on email-verify-confirm and on the OAuth path (Google
+    already vouches for the address), not at unverified password registration. When
+    email is unconfigured (no verification possible), use create_superuser.py."""
+    if not user.is_verified:
+        return user
+    if not user.is_superuser and settings.is_admin_email(user.email):
+        user.is_superuser = True
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    return user
+
+
 def _enqueue_verification_email(
     db: Session, user: models.User, background_tasks: BackgroundTasks
 ) -> None:
@@ -125,6 +142,7 @@ def register(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="An account with this email already exists.",
         )
+    user = _maybe_promote_admin(db, user)
     _enqueue_verification_email(db, user, background_tasks)
     return _issue_token_pair(db, user)
 
@@ -258,6 +276,7 @@ def upgrade_guest(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="An account with this email already exists.",
         )
+    user = _maybe_promote_admin(db, user)
     # Invalidate the guest's old refresh tokens; issue a fresh pair.
     crud.refresh_token.revoke_all_for_user(db, user_id=user.id)
     return _issue_token_pair(db, user)
@@ -420,6 +439,9 @@ def verify_email_confirm(
         user = crud.user.get(db, id=user_id)
         if user is not None and user.is_active:
             crud.user.mark_verified(db, user=user)
+            # Now that the mailbox is proven, honor ADMIN_EMAILS (safe here — the
+            # user demonstrably controls the address).
+            _maybe_promote_admin(db, user)
             ok = True
     return RedirectResponse(
         url=f"{settings.FRONTEND_URL}/?verified={'1' if ok else '0'}"
@@ -552,6 +574,7 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
                 avatar_url=userinfo.get("picture"),
                 is_verified=email_verified,
             )
+        user = _maybe_promote_admin(db, user)
 
     # Hand the SPA a short-lived, single-use code instead of the real tokens.
     jti = secrets.token_urlsafe(16)

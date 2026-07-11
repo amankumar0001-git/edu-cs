@@ -6,19 +6,19 @@ export type ButtonVariant = 'primary' | 'accent' | 'outline' | 'ghost' | 'danger
 export type ButtonSize = 'sm' | 'md';
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-full font-bold transition-colors disabled:opacity-60 disabled:pointer-events-none';
+  'inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-tight transition-all duration-200 ease-out active:translate-y-px disabled:opacity-55 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-contrast text-contrast-fg hover:bg-accent hover:text-accent-fg',
-  accent: 'bg-accent text-accent-fg hover:bg-accent-hover',
-  outline: 'border border-strong text-ink-muted hover:border-accent/40 hover:text-accent',
+  primary: 'bg-contrast text-contrast-fg shadow-card hover:bg-accent hover:text-accent-fg hover:shadow-glow',
+  accent: 'bg-accent text-accent-fg shadow-card hover:bg-accent-hover hover:shadow-glow',
+  outline: 'border border-strong bg-card/40 text-ink-muted hover:border-accent hover:text-accent hover:bg-accent-soft',
   ghost: 'text-ink-muted hover:bg-muted hover:text-ink',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
+  danger: 'bg-red-600 text-white shadow-card hover:bg-red-700',
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-4 py-3 text-sm',
+  sm: 'px-3.5 py-1.5 text-xs',
+  md: 'px-5 py-3 text-sm',
 };
 
 export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {

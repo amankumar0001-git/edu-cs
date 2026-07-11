@@ -207,6 +207,24 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in v.split(",") if origin.strip()]
         return v
 
+    # Emails auto-promoted to superuser on register/OAuth sign-in (H11 admin CMS
+    # bootstrap) — lets the first admin exist without shelling into the DB/container.
+    # Comma-separated in the env. Compared case-insensitively.
+    ADMIN_EMAILS: Annotated[List[str], NoDecode] = []
+
+    @field_validator("ADMIN_EMAILS", mode="before")
+    @classmethod
+    def assemble_admin_emails(cls, v: object) -> object:
+        if isinstance(v, str) and not v.startswith("["):
+            return [e.strip() for e in v.split(",") if e.strip()]
+        return v
+
+    def is_admin_email(self, email: Optional[str]) -> bool:
+        if not email:
+            return False
+        target = email.strip().lower()
+        return any(target == e.strip().lower() for e in self.ADMIN_EMAILS)
+
     @property
     def allowed_frontend_origins(self) -> set[str]:
         """Normalized allow-list of frontend origins for OAuth redirects. Always
@@ -245,6 +263,8 @@ class Settings(BaseSettings):
     ]
     # Max characters accepted in an AI prompt (bounds cost / abuse).
     AI_PROMPT_MAX_CHARS: int = 4000
+    # Max questions the AI quiz generator will return per request (bounds cost).
+    AI_QUIZ_MAX_QUESTIONS: int = 8
 
     # Daily AI cost quotas per user (H3). The per-minute RATE_LIMIT_AI caps burst;
     # these cap sustained daily spend. Checked against the day's accumulated totals

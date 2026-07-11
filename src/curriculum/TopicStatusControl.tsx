@@ -25,13 +25,13 @@ export const TopicStatusControl: React.FC<{
           type="button"
           onClick={onCycle}
           aria-label={`Topic status: ${display.label}. Click to advance.`}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors ${display.pill}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${display.pill}`}
         >
           <span className={`h-2 w-2 rounded-full ${display.dot}`} />
           {display.label}
         </button>
         {/* Direct-select menu on hover/focus for precise control. */}
-        <div className="invisible absolute left-0 top-full z-20 mt-1 min-w-[9rem] rounded-xl border border-subtle bg-card p-1 opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+        <div className="invisible absolute left-0 top-full z-20 mt-1 min-w-[9rem] rounded-xl border border-subtle bg-card p-1 opacity-0 shadow-pop transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
           {(['not-started', 'learning', 'revised', 'mastered'] as const).map((s) => {
             const d = STATUS_DISPLAY[s];
             return (

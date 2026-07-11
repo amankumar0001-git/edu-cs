@@ -25,9 +25,16 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={ariaLabel}
-      className={cn('w-full overflow-hidden rounded-full bg-muted', size === 'sm' ? 'h-1.5' : 'h-2', className)}
+      className={cn(
+        'w-full overflow-hidden rounded-full bg-muted ring-1 ring-inset ring-subtle/60',
+        size === 'sm' ? 'h-1.5' : 'h-2',
+        className,
+      )}
     >
-      <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${pct}%` }} />
+      <div
+        className="h-full rounded-full bg-gradient-to-r from-accent to-accent-2 shadow-[0_0_12px_-2px_var(--accent)] transition-[width] duration-700 ease-out"
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 };

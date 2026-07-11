@@ -15,13 +15,19 @@ export const Header: React.FC = () => {
   const { installPrompt, handleInstall } = useInstall();
 
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-subtle bg-elevated/90 px-4 py-3 backdrop-blur-md md:px-12 md:py-4">
+    <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-subtle bg-elevated/80 px-4 py-3 backdrop-blur-xl md:px-12 md:py-4">
       <div className="flex min-w-0 items-center gap-3">
-        <Link to="/app/dashboard" className="flex min-w-0 items-center gap-2.5 text-ink" aria-label="Lattice — dashboard">
-          <Logo size={30} variant="mark" />
+        <Link
+          to="/app/dashboard"
+          className="group flex min-w-0 items-center gap-2.5 text-ink"
+          aria-label="Lattice — dashboard"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-subtle bg-card text-accent shadow-card transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:rotate-3">
+            <Logo size={22} variant="mark" />
+          </span>
           <div className="min-w-0">
-            <span className="block truncate text-base font-black tracking-tight md:text-lg">Lattice</span>
-            <span className="hidden font-mono text-[10px] uppercase tracking-widest text-ink-subtle sm:block">
+            <span className="block truncate font-display text-base font-semibold tracking-tight md:text-lg">Lattice</span>
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-ink-subtle sm:block">
               Foundations → Core CS → AI/ML → Robotics
             </span>
           </div>
