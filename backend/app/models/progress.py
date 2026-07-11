@@ -21,6 +21,8 @@ class UserProgress(Base, TimestampMixin):
     topic_status = Column(JSON, nullable=False, default=dict)
     sr_meta = Column(JSON, nullable=False, default=dict)
     projects = Column(JSON, nullable=False, default=dict)
+    # Daily study-activity tally (YYYY-MM-DD -> count) for streaks + heatmap.
+    activity_log = Column(JSON, nullable=False, default=dict)
     last_subject_id = Column(String, nullable=True)
     # Monotonic change counter, bumped on every write (exposed to clients for a
     # future optimistic-concurrency check; not yet enforced server-side).

@@ -16,7 +16,8 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Open Graph / social. Replace the placeholder domain with your production URL. -->
+    <!-- Open Graph / social. __PUBLIC_SITE_URL__ is replaced at build time from
+         VITE_PUBLIC_SITE_URL (see vite.config.ts); defaults to the dev origin. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Lattice" />
     <meta property="og:title" content="Lattice — Structure your mastery" />
@@ -24,16 +25,16 @@
       property="og:description"
       content="A prerequisite-ordered path through CS, AI/ML, and Robotics, with progress tracking, an AI tutor, and cloud sync."
     />
-    <meta property="og:url" content="https://lattice.example.com/" />
-    <meta property="og:image" content="https://lattice.example.com/og-image.png" />
+    <meta property="og:url" content="__PUBLIC_SITE_URL__/" />
+    <meta property="og:image" content="__PUBLIC_SITE_URL__/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Lattice — Structure your mastery" />
     <meta
       name="twitter:description"
       content="A prerequisite-ordered path through CS, AI/ML, and Robotics, with progress tracking, an AI tutor, and cloud sync."
     />
-    <meta name="twitter:image" content="https://lattice.example.com/og-image.png" />
-    <link rel="canonical" href="https://lattice.example.com/" />
+    <meta name="twitter:image" content="__PUBLIC_SITE_URL__/og-image.png" />
+    <link rel="canonical" href="__PUBLIC_SITE_URL__/" />
 
     <!--
       No-FOUC theme bootstrap: runs synchronously before first paint so the correct

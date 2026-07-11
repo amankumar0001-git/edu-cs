@@ -62,7 +62,7 @@ export const Login: React.FC = () => {
       footer={
         <p>
           New here?{' '}
-          <Link to="/signup" className="font-bold text-accent hover:underline">
+          <Link to="/signup" className="font-semibold text-accent hover:underline">
             Create an account
           </Link>
         </p>
@@ -89,7 +89,7 @@ export const Login: React.FC = () => {
           id="login-password"
           label="Password"
           labelAction={
-            <Link to="/forgot-password" className="text-[11px] font-bold text-accent hover:underline">
+            <Link to="/forgot-password" className="text-[11px] font-semibold text-accent hover:underline">
               Forgot?
             </Link>
           }
@@ -105,7 +105,7 @@ export const Login: React.FC = () => {
         </Button>
       </form>
 
-      <div className="my-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-ink-subtle">
+      <div className="my-6 flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
         <div className="h-px flex-1 bg-subtle" />
         or
         <div className="h-px flex-1 bg-subtle" />

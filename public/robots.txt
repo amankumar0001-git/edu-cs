@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /app
-Disallow: /auth/callback
-
-# Replace the placeholder host with your production domain before launch.
-Sitemap: https://lattice.example.com/sitemap.xml

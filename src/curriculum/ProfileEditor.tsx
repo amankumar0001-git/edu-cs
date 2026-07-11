@@ -32,10 +32,10 @@ const Pills = <T extends string>({
         type="button"
         onClick={() => onChange(o.value)}
         aria-pressed={value === o.value}
-        className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
+        className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
           value === o.value
-            ? 'border-contrast bg-contrast text-contrast-fg'
-            : 'border-subtle bg-card text-ink-muted hover:border-accent/40 hover:text-accent'
+            ? 'border-accent/45 bg-accent-soft text-accent shadow-glow'
+            : 'border-subtle bg-card text-ink-muted hover:border-strong hover:text-ink'
         }`}
       >
         {o.label}
@@ -50,10 +50,10 @@ const Field: React.FC<{ icon: React.ReactNode; label: string; children: React.Re
   children,
 }) => (
   <div>
-    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-ink-subtle">
+    <div className="flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
       {icon} {label}
     </div>
-    <div className="mt-2">{children}</div>
+    <div className="mt-2.5">{children}</div>
   </div>
 );
 
@@ -64,8 +64,8 @@ export const ProfileEditor: React.FC<{
   const mode = profile.mode ?? 'steady';
 
   return (
-    <div className="rounded-2xl border border-subtle bg-card p-5">
-      <h2 className="text-sm font-black uppercase tracking-widest text-ink-subtle">Your study profile</h2>
+    <div className="rounded-2xl border border-subtle bg-card p-5 shadow-card">
+      <h2 className="font-mono text-[13px] font-medium uppercase tracking-[0.16em] text-ink-subtle">Your study profile</h2>
       <div className="mt-4 grid gap-5 sm:grid-cols-2">
         <Field icon={<Target className="h-3 w-3" />} label="Goal">
           <Pills value={profile.goal} options={GOALS} onChange={(goal) => onUpdate({ goal })} />
@@ -102,7 +102,7 @@ export const ProfileEditor: React.FC<{
                 type="date"
                 value={profile.examDate ?? ''}
                 onChange={(e) => onUpdate({ examDate: e.target.value || null })}
-                className="rounded-xl border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus:ring-2 focus:ring-accent/25"
+                className="rounded-xl border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none transition-all duration-200 hover:border-strong focus:border-accent focus:ring-4 focus:ring-accent/15"
                 aria-label="Exam date"
               />
             )}

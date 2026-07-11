@@ -36,25 +36,25 @@ export const ChapterList: React.FC<{
 
   return (
     <div className="space-y-3">
-      <h3 className="text-[11px] font-black uppercase tracking-widest text-ink-subtle">Chapters & topics</h3>
+      <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">Chapters & topics</h3>
       {chapters.length === 0 && <p className="text-sm text-ink-subtle">Detailed content coming soon.</p>}
       {chapters.map((ch) => {
         const isOpen = open[ch.id];
         const chDone = ch.topics.filter((t) => completed.has(topicKey(t.id))).length;
         return (
-          <div key={ch.id} className="overflow-hidden rounded-2xl border border-subtle bg-card">
+          <div key={ch.id} className="overflow-hidden rounded-2xl border border-subtle bg-card shadow-card">
             <button
               type="button"
               onClick={() => setOpen((p) => ({ ...p, [ch.id]: !p[ch.id] }))}
-              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+              className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/50"
               aria-expanded={Boolean(isOpen)}
             >
               <div className="min-w-0">
-                <p className="font-black tracking-tight">{ch.title}</p>
+                <p className="font-semibold tracking-tight text-ink">{ch.title}</p>
                 {ch.summary && <p className="mt-0.5 text-xs text-ink-muted">{ch.summary}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <span className="text-[10px] font-bold text-ink-subtle">
+                <span className="font-mono text-[10px] font-medium text-ink-subtle">
                   {chDone}/{ch.topics.length}
                 </span>
                 <ChevronDown className={`h-5 w-5 text-ink-subtle transition-transform ${isOpen ? 'rotate-180' : ''}`} />

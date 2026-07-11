@@ -4,9 +4,9 @@ import { cn } from './cn';
 /** The shared field-control styling (border + focus ring), exported for the rare
  *  bespoke control. Prefer <Input> / <Textarea>. */
 export const fieldControl =
-  'w-full rounded-xl border border-subtle bg-muted px-4 py-3 text-sm text-ink outline-none transition-shadow placeholder:text-ink-subtle focus:ring-2 focus:ring-accent/25 focus:border-accent/50';
+  'w-full rounded-xl border border-subtle bg-muted px-4 py-3 text-sm text-ink outline-none transition-all duration-200 placeholder:text-ink-subtle hover:border-strong focus:bg-card focus:border-accent focus:ring-4 focus:ring-accent/15';
 
-const labelClass = 'text-[11px] font-black uppercase tracking-widest text-ink-muted';
+const labelClass = 'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-subtle';
 
 type FieldExtras = {
   id: string;

@@ -15,7 +15,7 @@ export const AppLayout: React.FC = () => {
   const { tracks, tracksLoading, tracksError } = useCurriculum();
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface font-sans text-ink selection:bg-accent-soft selection:text-accent-soft-fg">
+    <div className="app-backdrop flex min-h-screen flex-col font-sans text-ink selection:bg-accent-soft selection:text-accent-soft-fg">
       <VerifyEmailBanner />
       <CurriculumUpdateBanner />
       <Header />

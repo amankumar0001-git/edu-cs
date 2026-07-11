@@ -14,9 +14,11 @@ from app.schemas.progress import (
 
 # How each field is reconciled by the PATCH merge / full save.
 _MAP_FIELDS = ("topic_status", "sr_meta", "projects", "notes", "quiz_scores")
+# Merged by MAX per key (day-count tallies must never lose a day across devices).
+_MAX_MERGE_FIELDS = ("activity_log",)
 _LIST_FIELDS = ("completed_item_ids", "weak_topic_ids")
 _REPLACE_FIELDS = ("profile", "last_subject_id")
-_ALL_WRITE_FIELDS = _MAP_FIELDS + _LIST_FIELDS + _REPLACE_FIELDS
+_ALL_WRITE_FIELDS = _MAP_FIELDS + _MAX_MERGE_FIELDS + _LIST_FIELDS + _REPLACE_FIELDS
 # Replace-fields that may legitimately be cleared to null via PATCH.
 _NULLABLE_REPLACE = frozenset({"last_subject_id"})
 
@@ -119,6 +121,12 @@ class CRUDProgress(CRUDBase[UserProgress, UserProgressCreate, UserProgressUpdate
         for field in _MAP_FIELDS:
             if data.get(field) is not None:
                 setattr(obj, field, {**(getattr(obj, field) or {}), **data[field]})
+        for field in _MAX_MERGE_FIELDS:
+            if data.get(field) is not None:
+                merged = dict(getattr(obj, field) or {})
+                for k, v in data[field].items():
+                    merged[k] = max(int(merged.get(k) or 0), int(v or 0))
+                setattr(obj, field, merged)
         for field in _LIST_FIELDS:
             if data.get(field) is not None:
                 setattr(

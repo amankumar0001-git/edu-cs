@@ -36,8 +36,13 @@ from .curriculum import (  # noqa
 from .admin import (  # noqa
     AdminSubjectRow,
     ChapterContentIn,
+    ChapterContentOut,
     ResourceContentIn,
+    ResourceContentOut,
     SubjectContentIn,
+    SubjectContentOut,
     SubtopicContentIn,
+    SubtopicContentOut,
     TopicContentIn,
+    TopicContentOut,
 )
