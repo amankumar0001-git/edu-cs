@@ -32,7 +32,7 @@ export const SubjectNotes: React.FC<{
 
   return (
     <div>
-      <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-ink-subtle">
+      <div className="flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
         <NotebookPen className="h-3 w-3" /> Your notes
       </div>
       <textarea
@@ -41,7 +41,7 @@ export const SubjectNotes: React.FC<{
         onBlur={() => draft !== note && onSetNote(draft)}
         placeholder="Jot down what to remember, questions, or where you left off…"
         rows={2}
-        className="mt-2 w-full resize-y rounded-2xl border border-subtle bg-card px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-accent/25"
+        className="mt-2.5 w-full resize-y rounded-2xl border border-subtle bg-card px-4 py-3 text-sm text-ink outline-none transition-all duration-200 placeholder:text-ink-subtle hover:border-strong focus:border-accent focus:ring-4 focus:ring-accent/15"
       />
     </div>
   );

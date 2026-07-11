@@ -42,8 +42,8 @@ export const TopicRow: React.FC<{
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`font-bold ${done ? 'text-ink-subtle' : ''}`}>{topic.title}</span>
-          <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${importanceStyle[topic.importance]}`}>
+          <span className={`font-semibold ${done ? 'text-ink-subtle' : 'text-ink'}`}>{topic.title}</span>
+          <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] ${importanceStyle[topic.importance]}`}>
             {topic.importance}
           </span>
         </div>
@@ -79,7 +79,7 @@ export const TopicRow: React.FC<{
         <button
           type="button"
           onClick={onToggleAi}
-          className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:underline"
+          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
         >
           <Sparkles className="h-3.5 w-3.5" />
           {aiOpen ? 'Hide AI tutor' : 'Ask the AI tutor'}

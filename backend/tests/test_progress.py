@@ -125,6 +125,23 @@ def test_patch_can_clear_last_subject_id(client):
     assert body["lastSubjectId"] is None
 
 
+def test_patch_merges_activity_log_by_max(client):
+    """Activity days must survive multi-device merge, taking the higher count."""
+    headers = _guest_headers(client)
+    client.patch(
+        "/api/v1/progress/me",
+        json={"activityLog": {"2026-07-06": 3, "2026-07-07": 1}},
+        headers=headers,
+    )
+    client.patch(
+        "/api/v1/progress/me",
+        json={"activityLog": {"2026-07-07": 5, "2026-07-08": 2}},
+        headers=headers,
+    )
+    body = client.get("/api/v1/progress/me", headers=headers).json()
+    assert body["activityLog"] == {"2026-07-06": 3, "2026-07-07": 5, "2026-07-08": 2}
+
+
 def test_patch_unions_weak_topics_and_bumps_version(client):
     headers = _guest_headers(client)
     client.post(

@@ -9,7 +9,7 @@ export type CardProps = React.HTMLAttributes<HTMLDivElement> & {
 /** The app's surface card (M2): rounded, hairline-bordered panel on --card. */
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ padding = 'p-6', className, children, ...rest }, ref) => (
-    <div ref={ref} className={cn('rounded-2xl border border-subtle bg-card', padding, className)} {...rest}>
+    <div ref={ref} className={cn('rounded-2xl border border-subtle bg-card shadow-card', padding, className)} {...rest}>
       {children}
     </div>
   ),

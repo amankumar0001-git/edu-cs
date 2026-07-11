@@ -89,6 +89,66 @@ def test_ai_prompt_length_capped(client, monkeypatch):
     assert r.status_code == 422
 
 
+def test_quiz_requires_auth(client):
+    assert client.post("/api/v1/ai/quiz", json={"subject": "Sorting"}).status_code == 401
+
+
+def test_quiz_validates_and_drops_malformed_questions(client, monkeypatch):
+    import json as _json
+
+    monkeypatch.setattr(ai_endpoint.settings, "GROQ_API_KEY", "test-key")
+    monkeypatch.setattr(ai_endpoint.settings, "AI_QUOTA_ENABLED", False)
+    payload = {
+        "questions": [
+            {"question": "Q1", "options": ["a", "b", "c", "d"], "correctIndex": 1, "explanation": "e1"},
+            {"question": "Q2", "options": ["a", "b", "c", "d"], "correctIndex": 0, "explanation": "e2"},
+            {"question": "bad-3-options", "options": ["a", "b", "c"], "correctIndex": 0, "explanation": "x"},
+            {"question": "bad-index", "options": ["a", "b", "c", "d"], "correctIndex": 9, "explanation": "x"},
+            {"question": "Q3", "options": ["a", "b", "c", "d"], "correctIndex": 3, "explanation": "e3"},
+        ]
+    }
+
+    async def fake_call(messages, *, model, max_tokens, **extra):
+        assert extra.get("response_format") == {"type": "json_object"}
+        assert model == ai_endpoint.settings.GROQ_QUIZ_MODEL  # quiz model resolved
+        # Wrapped in a markdown fence to exercise defensive extraction.
+        return {"choices": [{"message": {"content": "```json\n" + _json.dumps(payload) + "\n```"}}]}
+
+    monkeypatch.setattr(ai_endpoint, "call_groq_chat", fake_call)
+    r = client.post(
+        "/api/v1/ai/quiz",
+        json={"subject": "Sorting algorithms", "count": 3},
+        headers=_guest_headers(client),
+    )
+    assert r.status_code == 200
+    qs = r.json()["questions"]
+    assert len(qs) == 3  # the two malformed questions were dropped
+    assert all(len(q["options"]) == 4 and 0 <= q["correctIndex"] <= 3 for q in qs)
+
+
+def test_quiz_rejects_oversized_inputs(client, monkeypatch):
+    monkeypatch.setattr(ai_endpoint.settings, "GROQ_API_KEY", "test-key")
+    headers = _guest_headers(client)
+    # Per-topic cap (120), topics-list cap (20), and difficulty cap (100).
+    assert client.post("/api/v1/ai/quiz", json={"subject": "X", "topics": ["y" * 200]}, headers=headers).status_code == 422
+    assert client.post("/api/v1/ai/quiz", json={"subject": "X", "topics": [str(i) for i in range(25)]}, headers=headers).status_code == 422
+    assert client.post("/api/v1/ai/quiz", json={"subject": "X", "difficulty": "z" * 200}, headers=headers).status_code == 422
+
+
+def test_quiz_502_when_no_valid_questions(client, monkeypatch):
+    monkeypatch.setattr(ai_endpoint.settings, "GROQ_API_KEY", "test-key")
+    monkeypatch.setattr(ai_endpoint.settings, "AI_QUOTA_ENABLED", False)
+
+    async def fake_call(messages, *, model, max_tokens, **extra):
+        return {"choices": [{"message": {"content": "not json at all"}}]}
+
+    monkeypatch.setattr(ai_endpoint, "call_groq_chat", fake_call)
+    r = client.post(
+        "/api/v1/ai/quiz", json={"subject": "X"}, headers=_guest_headers(client)
+    )
+    assert r.status_code == 502
+
+
 def _stub_groq(monkeypatch, *, prompt_tokens=5, completion_tokens=7):
     monkeypatch.setattr(ai_endpoint.settings, "GROQ_API_KEY", "test-key")
     monkeypatch.setattr(ai_endpoint.settings, "AI_QUOTA_ENABLED", True)

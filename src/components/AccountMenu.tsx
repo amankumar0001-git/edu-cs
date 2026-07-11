@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { LogOut, User as UserIcon, ChevronDown, Sparkles, RotateCcw } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { LogOut, User as UserIcon, ChevronDown, Sparkles, RotateCcw, Shield } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { GuestUpgradeModal } from './GuestUpgradeModal';
 
@@ -57,7 +57,7 @@ export const AccountMenu: React.FC<{ onResetProgress?: () => void }> = ({ onRese
         <button
           type="button"
           onClick={() => setUpgradeOpen(true)}
-          className="hidden sm:inline-flex items-center gap-2 rounded-full bg-accent px-3.5 py-2 text-xs font-bold uppercase tracking-wide text-accent-fg transition-colors hover:bg-accent-hover"
+          className="hidden sm:inline-flex items-center gap-2 rounded-full bg-accent px-3.5 py-2 text-xs font-semibold text-accent-fg shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-glow"
         >
           <Sparkles className="w-3.5 h-3.5" />
           Save progress
@@ -72,32 +72,32 @@ export const AccountMenu: React.FC<{ onResetProgress?: () => void }> = ({ onRese
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={`Account menu: ${label}`}
-          className="inline-flex items-center gap-2 rounded-full border border-subtle bg-card py-1.5 pl-1.5 pr-3 transition-colors hover:border-strong"
+          className="inline-flex items-center gap-2 rounded-full border border-subtle bg-card py-1.5 pl-1.5 pr-3 shadow-card transition-colors hover:border-strong"
         >
           {user.avatar_url ? (
             <img src={user.avatar_url} alt="" className="w-7 h-7 rounded-full object-cover" />
           ) : (
             <span
-              className={`grid h-7 w-7 place-items-center rounded-full text-[11px] font-black text-contrast-fg ${
+              className={`grid h-7 w-7 place-items-center rounded-full text-[11px] font-semibold text-contrast-fg ${
                 isGuest ? 'bg-ink-subtle' : 'bg-contrast'
               }`}
             >
               {isGuest ? <UserIcon className="w-3.5 h-3.5" /> : initialsOf(user)}
             </span>
           )}
-          <span className="hidden md:block max-w-[10rem] truncate text-xs font-bold text-ink">
+          <span className="hidden md:block max-w-[10rem] truncate text-xs font-semibold text-ink">
             {label}
           </span>
           <ChevronDown className="w-3.5 h-3.5 text-ink-subtle" />
         </button>
 
         {open && (
-          <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-subtle bg-card p-2 shadow-xl">
+          <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-subtle bg-card p-2 shadow-pop">
             <div className="px-3 py-2">
-              <p className="text-[10px] font-black uppercase tracking-widest text-ink-subtle">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
                 {isGuest ? 'Guest session' : 'Signed in as'}
               </p>
-              <p className="mt-0.5 truncate text-sm font-bold text-ink">
+              <p className="mt-0.5 truncate text-sm font-semibold text-ink">
                 {isGuest ? 'Progress saved on this device' : user.email}
               </p>
             </div>
@@ -109,11 +109,22 @@ export const AccountMenu: React.FC<{ onResetProgress?: () => void }> = ({ onRese
                   setOpen(false);
                   setUpgradeOpen(true);
                 }}
-                className="mt-1 flex w-full items-center gap-2 rounded-xl bg-accent-soft px-3 py-2.5 text-sm font-bold text-accent-soft-fg hover:bg-accent-soft"
+                className="mt-1 flex w-full items-center gap-2 rounded-xl bg-accent-soft px-3 py-2.5 text-sm font-semibold text-accent ring-1 ring-accent/15 transition-colors hover:bg-accent hover:text-accent-fg"
               >
                 <Sparkles className="w-4 h-4" />
                 Create an account
               </button>
+            )}
+
+            {user.is_superuser && (
+              <Link
+                to="/app/admin"
+                onClick={() => setOpen(false)}
+                className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-muted hover:bg-muted hover:text-accent"
+              >
+                <Shield className="h-4 w-4" />
+                Content admin
+              </Link>
             )}
 
             {onResetProgress && (

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Loader2,
   CheckCircle2,
@@ -7,7 +7,8 @@ import {
   BookOpen,
   Lightbulb,
   AlertTriangle,
-  Rocket,
+  Brain,
+  Target,
   Sparkles,
   Lock,
 } from 'lucide-react';
@@ -21,6 +22,8 @@ import { SubjectNotes } from './subject/SubjectNotes';
 import { SubjectChips } from './subject/SubjectChips';
 import { ChapterList } from './subject/ChapterList';
 import { ResourceList } from './subject/ResourceRow';
+import { SubjectProjects } from './ProjectTracker';
+import { QuizSession } from './QuizSession';
 
 /**
  * Slide-over subject detail (M1). This component owns the load + overlay/motion +
@@ -59,9 +62,11 @@ export const SubjectDrawer: React.FC<{
 }) => {
   const [subject, setSubject] = useState<SubjectDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [quizOpen, setQuizOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  useModalA11y(panelRef, onClose);
+  // Yield Escape/focus-trap to the quiz overlay while it's open (nested modal).
+  useModalA11y(panelRef, onClose, !quizOpen);
 
   useEffect(() => {
     let active = true;
@@ -133,10 +138,10 @@ export const SubjectDrawer: React.FC<{
 
             <div className="space-y-6 p-5 md:p-6">
               {locked && (
-                <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400">
+                <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 shadow-card dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0" />
                   <div>
-                    <p className="font-bold">Recommended prerequisites</p>
+                    <p className="font-semibold">Recommended prerequisites</p>
                     <p className="mt-0.5">
                       For the smoothest path, finish {missing.join(', ')} first — but you can still study this now.
                     </p>
@@ -148,20 +153,29 @@ export const SubjectDrawer: React.FC<{
                 <p className="text-sm leading-relaxed text-ink-muted">{subject.description}</p>
               )}
 
-              {allTopicIds.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {allTopicIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onSetAllTopics(allTopicIds, !allDone)}
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold shadow-card transition-all duration-200 hover:-translate-y-0.5 ${
+                      allDone
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        : 'bg-contrast text-contrast-fg hover:bg-accent hover:text-accent-fg hover:shadow-glow'
+                    }`}
+                  >
+                    {allDone ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
+                    {allDone ? 'Completed — mark unfinished' : 'Mark all topics complete'}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => onSetAllTopics(allTopicIds, !allDone)}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors ${
-                    allDone
-                      ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                      : 'bg-contrast text-contrast-fg hover:bg-accent hover:text-accent-fg'
-                  }`}
+                  onClick={() => setQuizOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft px-4 py-2 text-sm font-semibold text-accent shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-fg"
                 >
-                  {allDone ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
-                  {allDone ? 'Completed — mark unfinished' : 'Mark all topics complete'}
+                  <Brain className="h-4 w-4" /> Quiz me
                 </button>
-              )}
+              </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
                 <SubjectChips title="Key concepts" icon={<Sparkles className="h-3 w-3" />} items={subject.concepts} tone="bg-accent-soft border-accent-soft text-accent-soft-fg" />
@@ -184,7 +198,8 @@ export const SubjectDrawer: React.FC<{
 
               <div className="space-y-5">
                 <ResourceList resources={subject.resources} />
-                <SubjectChips title="Project ideas" icon={<Rocket className="h-3 w-3" />} items={subject.projectIdeas} tone="bg-amber-50 dark:bg-amber-500/10 border-amber-100 dark:border-amber-500/20 text-amber-800 dark:text-amber-400" />
+                <SubjectProjects subjectSlug={slug} ideas={subject.projectIdeas} />
+                <SubjectChips title="Practice focus" icon={<Target className="h-3 w-3" />} items={subject.practiceFocus} tone="bg-blue-50 dark:bg-blue-500/10 border-blue-100 dark:border-blue-500/20 text-blue-700 dark:text-blue-300" />
                 <SubjectChips title="Common pitfalls" icon={<AlertTriangle className="h-3 w-3" />} items={subject.pitfalls} tone="bg-red-50 dark:bg-red-500/10 border-red-100 dark:border-red-500/20 text-red-700 dark:text-red-300" />
                 <SubjectChips title="AI-world connection" icon={<Lightbulb className="h-3 w-3" />} items={subject.aiWorldConnection} tone="bg-accent-soft border-accent-soft text-accent-soft-fg" />
                 <SubjectChips title="Textbooks" icon={<BookOpen className="h-3 w-3" />} items={subject.textbooks} />
@@ -193,6 +208,17 @@ export const SubjectDrawer: React.FC<{
           </>
         )}
       </motion.div>
+
+      <AnimatePresence>
+        {quizOpen && subject && (
+          <QuizSession
+            subjectSlug={subject.slug}
+            subjectTitle={subject.title}
+            topicIds={allTopicIds}
+            onClose={() => setQuizOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };

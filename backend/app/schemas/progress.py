@@ -40,6 +40,9 @@ class SRMeta(CamelModel):
 
 class ProjectEntry(CamelModel):
     status: str  # 'idea' | 'building' | 'shipped'
+    # Denormalised project-idea text so the Projects page renders without an extra
+    # per-subject detail fetch. Bounded to keep the JSON payload sane.
+    title: Optional[str] = Field(default=None, max_length=500)
     note: Optional[str] = None
     updated_at: Optional[str] = None
 
@@ -62,6 +65,9 @@ class UserProgressBase(CamelModel):
     topic_status: Dict[str, str] = {}  # topicKey -> 'learning'|'revised'|'mastered'
     sr_meta: Dict[str, SRMeta] = {}
     projects: Dict[str, ProjectEntry] = {}
+    # Daily study-activity tally (YYYY-MM-DD -> number of actions) powering the
+    # streak + activity heatmap. Bounded so the map can't grow without limit.
+    activity_log: Annotated[Dict[str, int], Field(max_length=1200)] = {}
     last_subject_id: Optional[str] = None
     version: int = 0
 
@@ -87,6 +93,7 @@ class UserProgressPatch(CamelModel):
     topic_status: Optional[Dict[str, str]] = None
     sr_meta: Optional[Dict[str, SRMeta]] = None
     projects: Optional[Dict[str, ProjectEntry]] = None
+    activity_log: Optional[Annotated[Dict[str, int], Field(max_length=1200)]] = None
     last_subject_id: Optional[str] = None
 
 

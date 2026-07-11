@@ -6,7 +6,11 @@ export type SkeletonProps = React.HTMLAttributes<HTMLDivElement>;
 /** Shimmering placeholder block (M3). Size it with width/height utilities via
  *  className, e.g. <Skeleton className="h-4 w-24" />. Decorative → aria-hidden. */
 export const Skeleton: React.FC<SkeletonProps> = ({ className, ...rest }) => (
-  <div aria-hidden="true" className={cn('animate-pulse rounded-md bg-muted', className)} {...rest} />
+  <div
+    aria-hidden="true"
+    className={cn('relative overflow-hidden rounded-lg bg-muted animate-shimmer', className)}
+    {...rest}
+  />
 );
 
 /** A few stacked skeleton lines (last line shorter), for text placeholders. */

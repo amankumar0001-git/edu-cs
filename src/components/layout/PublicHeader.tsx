@@ -18,7 +18,7 @@ export const PublicHeader: React.FC = () => {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-subtle bg-elevated/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-subtle bg-elevated/70 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-12 md:py-4">
         <Link to="/" className="inline-flex items-center gap-2 text-ink" aria-label="Lattice — home">
           <Logo size={30} variant="full" />
@@ -30,7 +30,7 @@ export const PublicHeader: React.FC = () => {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `rounded-full px-3.5 py-2 text-sm font-bold transition-colors ${
+                `rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
                   isActive ? 'text-ink' : 'text-ink-muted hover:text-ink'
                 }`
               }
@@ -45,7 +45,7 @@ export const PublicHeader: React.FC = () => {
           {authed ? (
             <Link
               to="/app/dashboard"
-              className="inline-flex items-center rounded-full bg-contrast px-4 py-2 text-sm font-bold text-contrast-fg transition-colors hover:bg-accent hover:text-accent-fg"
+              className="inline-flex items-center rounded-full bg-contrast px-4 py-2 text-sm font-semibold text-contrast-fg shadow-card transition-all duration-200 hover:bg-accent hover:text-accent-fg hover:shadow-glow"
             >
               Open app
             </Link>
@@ -53,13 +53,13 @@ export const PublicHeader: React.FC = () => {
             <>
               <Link
                 to="/login"
-                className="hidden rounded-full px-3.5 py-2 text-sm font-bold text-ink-muted transition-colors hover:text-ink sm:inline-flex"
+                className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-ink-muted transition-colors hover:text-ink sm:inline-flex"
               >
                 Sign in
               </Link>
               <Link
                 to="/signup"
-                className="hidden items-center rounded-full bg-contrast px-4 py-2 text-sm font-bold text-contrast-fg transition-colors hover:bg-accent hover:text-accent-fg sm:inline-flex"
+                className="hidden items-center rounded-full bg-contrast px-4 py-2 text-sm font-semibold text-contrast-fg shadow-card transition-all duration-200 hover:bg-accent hover:text-accent-fg hover:shadow-glow sm:inline-flex"
               >
                 Get started
               </Link>
@@ -88,7 +88,7 @@ export const PublicHeader: React.FC = () => {
                 to={item.to}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `rounded-xl px-3 py-2.5 text-sm font-bold transition-colors ${
+                  `rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
                     isActive ? 'bg-muted text-ink' : 'text-ink-muted hover:bg-muted hover:text-ink'
                   }`
                 }
@@ -101,7 +101,7 @@ export const PublicHeader: React.FC = () => {
               <Link
                 to="/app/dashboard"
                 onClick={() => setOpen(false)}
-                className="rounded-xl bg-contrast px-3 py-2.5 text-center text-sm font-bold text-contrast-fg"
+                className="rounded-xl bg-contrast px-3 py-2.5 text-center text-sm font-semibold text-contrast-fg"
               >
                 Open app
               </Link>
@@ -110,14 +110,14 @@ export const PublicHeader: React.FC = () => {
                 <Link
                   to="/login"
                   onClick={() => setOpen(false)}
-                  className="rounded-xl px-3 py-2.5 text-sm font-bold text-ink-muted hover:bg-muted hover:text-ink"
+                  className="rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-muted hover:bg-muted hover:text-ink"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/signup"
                   onClick={() => setOpen(false)}
-                  className="rounded-xl bg-contrast px-3 py-2.5 text-center text-sm font-bold text-contrast-fg"
+                  className="rounded-xl bg-contrast px-3 py-2.5 text-center text-sm font-semibold text-contrast-fg"
                 >
                   Get started
                 </Link>
