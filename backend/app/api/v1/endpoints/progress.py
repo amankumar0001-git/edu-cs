@@ -37,6 +37,7 @@ DEFAULT_PROGRESS = {
     "topicStatus": {},
     "srMeta": {},
     "projects": {},
+    "activityLog": {},
     "lastSubjectId": None,
     "version": 0,
 }

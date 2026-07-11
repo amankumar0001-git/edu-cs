@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 
 // Structural pieces needed immediately for routing decisions stay eager.
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { AdminRoute } from './components/AdminRoute';
 import { AppDataProvider } from './context/AppDataContext';
 import { useAuth } from './context/AuthContext';
 import { PageSkeleton } from './components/PageSkeleton';
@@ -39,6 +40,15 @@ const SubjectDrawerRoute = lazy(() =>
   import('./pages/app/SubjectDrawerRoute').then((m) => ({ default: m.SubjectDrawerRoute })),
 );
 const PlanPage = lazy(() => import('./pages/app/PlanPage').then((m) => ({ default: m.PlanPage })));
+const RevisePage = lazy(() => import('./pages/app/RevisePage').then((m) => ({ default: m.RevisePage })));
+const ProjectsPage = lazy(() => import('./pages/app/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
+const InsightsPage = lazy(() => import('./pages/app/InsightsPage').then((m) => ({ default: m.InsightsPage })));
+const AdminSubjectsPage = lazy(() =>
+  import('./pages/admin/AdminSubjectsPage').then((m) => ({ default: m.AdminSubjectsPage })),
+);
+const AdminSubjectEditPage = lazy(() =>
+  import('./pages/admin/AdminSubjectEditPage').then((m) => ({ default: m.AdminSubjectEditPage })),
+);
 
 const Login = lazy(() => import('./pages/auth/Login').then((m) => ({ default: m.Login })));
 const Signup = lazy(() => import('./pages/auth/Signup').then((m) => ({ default: m.Signup })));
@@ -113,6 +123,25 @@ export const AppRoutes: React.FC = () => (
       <Route index element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<DashboardPage />} />
       <Route path="plan" element={<PlanPage />} />
+      <Route path="revise" element={<RevisePage />} />
+      <Route path="projects" element={<ProjectsPage />} />
+      <Route path="insights" element={<InsightsPage />} />
+      <Route
+        path="admin"
+        element={
+          <AdminRoute>
+            <AdminSubjectsPage />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="admin/subjects/:slug"
+        element={
+          <AdminRoute>
+            <AdminSubjectEditPage />
+          </AdminRoute>
+        }
+      />
       <Route path="curriculum" element={<CurriculumPage />}>
         <Route path=":slug" element={<SubjectDrawerRoute />} />
       </Route>

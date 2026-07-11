@@ -11,10 +11,10 @@ export const SubjectChips: React.FC<{
   if (!items?.length) return null;
   return (
     <div>
-      <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-ink-subtle">
+      <div className="flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
         {icon} {title}
       </div>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-2.5 flex flex-wrap gap-2">
         {items.map((it, i) => (
           <span key={i} className={`rounded-full border px-3 py-1 text-xs font-medium ${tone}`}>
             {it}

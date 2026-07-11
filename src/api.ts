@@ -1,3 +1,5 @@
+import type { AdminSubjectRow, SubjectContent } from './admin/types';
+
 export type QuizScorePayload = {
   correct: number;
   total: number;
@@ -15,6 +17,7 @@ export type SRMetaPayload = {
 
 export type ProjectPayload = {
   status: 'idea' | 'building' | 'shipped';
+  title?: string | null;
   note?: string | null;
   updatedAt?: string | null;
 };
@@ -36,6 +39,7 @@ export type UserProgressPayload = {
   topicStatus?: Record<string, TopicStatus>;
   srMeta?: Record<string, SRMetaPayload>;
   projects?: Record<string, ProjectPayload>;
+  activityLog?: Record<string, number>;
   lastSubjectId: string | null;
   version?: number;
 };
@@ -346,4 +350,50 @@ export const generateAIResponse = async (prompt: string): Promise<string> => {
     body: JSON.stringify({ prompt }),
   });
   return data.response;
+};
+
+export type QuizQuestion = {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+};
+
+/** Generate an AI quiz for a subject. The server validates every question's shape
+ *  (exactly 4 options, correctIndex in range) before returning it. */
+export const generateQuiz = async (params: {
+  subject: string;
+  topics?: string[];
+  count?: number;
+  difficulty?: string;
+}): Promise<QuizQuestion[]> => {
+  const data = await authFetch<{ questions: QuizQuestion[] }>(`${apiUrl}/ai/quiz`, {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+  return data.questions;
+};
+
+// ---------------------------------------------------------------------------
+// Admin content CMS (superuser-only; 403s for everyone else)
+// ---------------------------------------------------------------------------
+
+export const fetchAdminSubjects = (): Promise<AdminSubjectRow[]> =>
+  authFetch<AdminSubjectRow[]>(`${apiUrl}/admin/subjects`, { method: 'GET' });
+
+export const fetchAdminSubjectContent = (slug: string): Promise<SubjectContent> =>
+  authFetch<SubjectContent>(`${apiUrl}/admin/subjects/${slug}/content`, { method: 'GET' });
+
+export const saveAdminSubjectContent = (
+  slug: string,
+  content: SubjectContent,
+  expectedVersion?: number,
+): Promise<{ contentVersion: number }> => {
+  // Optimistic concurrency: the server rejects with 409 (ApiError) if the subject
+  // was edited elsewhere since expectedVersion was loaded.
+  const query = expectedVersion != null ? `?expected_version=${expectedVersion}` : '';
+  return authFetch<{ contentVersion: number }>(`${apiUrl}/admin/subjects/${slug}/content${query}`, {
+    method: 'PUT',
+    body: JSON.stringify(content),
+  });
 };

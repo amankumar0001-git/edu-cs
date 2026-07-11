@@ -1,80 +1,108 @@
-/* Fonts are self-hosted via @fontsource-variable/* (imported in main.tsx) — no
- * external Google Fonts request (M5). Family names below reference the variable
- * faces, falling back to any system copy then the stack. */
+/* ─────────────────────────────────────────────────────────────────────────
+ * Lattice — "Technical Luxe" design system.
+ *
+ * Deep graphite surfaces, an electric-indigo accent, a geometric display face
+ * (Sora) over a clean neutral body (Geist), fine grid texture and soft glow.
+ * Fonts are self-hosted via @fontsource-variable/* (imported in main.tsx) — no
+ * external Google Fonts request (M5).
+ *
+ * Token names are unchanged from the previous system, so every existing
+ * consumer (bg-surface, text-ink, bg-accent-soft, bg-panel, …) keeps working;
+ * only the *values* changed, plus a few additive tokens (--font-display,
+ * --accent-2, elevation + texture vars).
+ * ───────────────────────────────────────────────────────────────────────── */
 @import "tailwindcss";
 
 /* Enable class-based dark mode (Tailwind v4 CSS-first). Toggled via `.dark` on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * Semantic design tokens. Light values equal the app's original colors, so a
- * half-migrated file stays pixel-identical in light mode. `.dark` overrides the
- * same names; `@theme inline` bridges them into Tailwind's color namespace so
- * `bg-surface`, `text-ink`, `border-subtle`, … generate and pick up the override.
- */
 :root {
   color-scheme: light;
 
-  /* surfaces */
-  --surface: #f8f9fa;   /* app background */
+  /* surfaces — cool porcelain, never pure white */
+  --surface: #f5f6f9;   /* app background */
   --card: #ffffff;      /* cards, drawers, menus */
-  --elevated: #ffffff;  /* header/nav (used with /90 blur) */
-  --muted: #f1f3f5;     /* subtle fills, progress tracks, hover rows */
+  --elevated: #ffffff;  /* header/nav (used with /85 blur) */
+  --muted: #eceef3;     /* subtle fills, progress tracks, hover rows */
 
   /* ink / text */
-  --ink: #1a1a1a;       /* primary text */
-  --ink-muted: #6b7280; /* secondary (gray-500/600) */
-  --ink-subtle: #9ca3af;/* tertiary / icons (gray-400) */
+  --ink: #15171d;       /* primary text */
+  --ink-muted: #565d6b; /* secondary */
+  --ink-subtle: #8b93a1;/* tertiary / icons */
 
   /* borders */
-  --subtle: #e5e7eb;    /* default hairline (gray-200) */
-  --strong: #d1d5db;    /* hover/emphasis (gray-300) */
+  --subtle: #e6e8ee;    /* default hairline */
+  --strong: #d3d7e0;    /* hover / emphasis */
 
-  /* accent (brand blue) */
-  --accent: #2563eb;        /* blue-600 */
-  --accent-hover: #1d4ed8;  /* blue-700 */
+  /* accent — electric indigo, deepened for AA on white */
+  --accent: #5b57f0;
+  --accent-hover: #4a46d6;
   --accent-fg: #ffffff;
-  --accent-soft: #eff6ff;   /* blue-50 chip bg */
-  --accent-soft-fg: #1d4ed8;/* blue-700 chip text */
+  --accent-soft: #ecebff;
+  --accent-soft-fg: #4b46cf;
 
-  /* inverse interactive (primary buttons, active pills — old #1A1A1A) */
-  --contrast: #1a1a1a;
+  /* second accent — violet; drives glows + gradient meshes only */
+  --accent-2: #8b5cf6;
+
+  /* inverse interactive (primary buttons, active pills) — near-black */
+  --contrast: #15171d;
   --contrast-fg: #ffffff;
 
-  /* decorative dark showcase panel — stays dark in both themes */
-  --panel: #1a1a1a;
+  /* decorative dark showcase panel — stays graphite in BOTH themes */
+  --panel: #0d0f15;
 
   /* focus ring */
-  --ring: rgba(37, 99, 235, 0.35);
+  --ring: rgba(91, 87, 240, 0.4);
+
+  /* atmosphere — grid dots + corner glows */
+  --grid-dot: rgba(30, 35, 80, 0.05);
+  --glow-a: rgba(91, 87, 240, 0.10);
+  --glow-b: rgba(139, 92, 246, 0.07);
+
+  /* elevation — soft, cool-tinted, layered */
+  --shadow-card: 0 1px 2px rgba(16, 18, 28, 0.05), 0 8px 24px -12px rgba(16, 18, 28, 0.14);
+  --shadow-pop: 0 2px 6px rgba(16, 18, 28, 0.06), 0 18px 48px -14px rgba(16, 18, 28, 0.22);
+  --shadow-glow: 0 0 0 1px rgba(91, 87, 240, 0.14), 0 14px 40px -12px rgba(91, 87, 240, 0.30);
 }
 
 .dark {
   color-scheme: dark;
 
-  --surface: #0b0d10;
-  --card: #14171c;
-  --elevated: #14171c;
-  --muted: #1b1f26;
+  --surface: #08090c;
+  --card: #101218;
+  --elevated: #14161d;
+  --muted: #1a1d26;
 
-  --ink: #e7e9ea;
-  --ink-muted: #9ba3ae;
-  --ink-subtle: #6b7480;
+  --ink: #edeff3;
+  --ink-muted: #9299a8;
+  --ink-subtle: #626a79;
 
-  --subtle: #262b33;
-  --strong: #363c45;
+  --subtle: #21242e;
+  --strong: #2f3441;
 
-  --accent: #3b82f6;        /* blue-500 reads better on dark */
-  --accent-hover: #60a5fa;
-  --accent-fg: #0b0d10;
-  --accent-soft: rgba(59, 130, 246, 0.12);
-  --accent-soft-fg: #93c5fd;
+  /* electric indigo — light enough to read on graphite, carries dark fg */
+  --accent: #7d7bff;
+  --accent-hover: #9a98ff;
+  --accent-fg: #0a0b0e;      /* near-black text on the accent fill */
+  --accent-soft: rgba(125, 123, 255, 0.15);
+  --accent-soft-fg: #bbb9ff;
 
-  --contrast: #f3f4f6;      /* inverts to near-white */
-  --contrast-fg: #0b0d10;
+  --accent-2: #a06bff;
 
-  --panel: #14171c;         /* lifts off the darker page bg */
+  --contrast: #f2f3f7;       /* inverts to near-white */
+  --contrast-fg: #0a0b0e;
 
-  --ring: rgba(96, 165, 250, 0.45);
+  --panel: #0c0e14;          /* lifts off the darker page bg via glow, not tone */
+
+  --ring: rgba(125, 123, 255, 0.5);
+
+  --grid-dot: rgba(150, 160, 255, 0.05);
+  --glow-a: rgba(125, 123, 255, 0.14);
+  --glow-b: rgba(160, 107, 255, 0.10);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 28px -12px rgba(0, 0, 0, 0.7);
+  --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.5), 0 24px 60px -16px rgba(0, 0, 0, 0.8);
+  --shadow-glow: 0 0 0 1px rgba(125, 123, 255, 0.22), 0 18px 50px -14px rgba(125, 123, 255, 0.35);
 }
 
 @theme inline {
@@ -92,13 +120,15 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-accent-2: var(--accent-2);
   --color-contrast: var(--contrast);
   --color-contrast-fg: var(--contrast-fg);
   --color-panel: var(--panel);
 }
 
 @theme {
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -106,10 +136,40 @@
   html {
     background-color: var(--surface);
     color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-feature-settings: "cv01", "ss01";
+  }
+  /* Display face gets tighter tracking + optical sizing for headline weight. */
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
   :focus-visible {
-    outline: 3px solid var(--ring);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* Refined, unobtrusive scrollbars that match the graphite theme. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--strong) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-subtle);
+    background-clip: content-box;
   }
 }
 
@@ -120,5 +180,90 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Atmospheric app background: two corner glows + a fine dot grid, anchored so
+   * the light stays put while content scrolls past it. */
+  .app-backdrop {
+    background-color: var(--surface);
+    background-image:
+      radial-gradient(60% 44% at 50% -8%, var(--glow-a), transparent 62%),
+      radial-gradient(46% 40% at 100% 2%, var(--glow-b), transparent 58%),
+      radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0);
+    background-size: auto, auto, 26px 26px;
+    background-position: center top, right top, 0 0;
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-attachment: fixed, fixed, fixed;
+  }
+
+  /* Elevation utilities (kept out of Tailwind's shadow-* scale to avoid
+   * clobbering existing shadow-sm/lg usages). */
+  .shadow-card { box-shadow: var(--shadow-card); }
+  .shadow-pop { box-shadow: var(--shadow-pop); }
+  .shadow-glow { box-shadow: var(--shadow-glow); }
+
+  /* Premium heading treatment — a subtle vertical ink gradient. */
+  .text-gradient {
+    background-image: linear-gradient(
+      180deg,
+      var(--ink) 0%,
+      color-mix(in oklab, var(--ink) 62%, var(--ink-muted)) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Accent gradient — for hero metrics. */
+  .text-accent-gradient {
+    background-image: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Hairline gradient divider. */
+  .rule-fade {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--subtle) 20%, var(--subtle) 80%, transparent);
+  }
+
+  /* Staggered entrance for content that isn't driven by the Motion library. */
+  .animate-rise {
+    animation: lux-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--ink) 8%, transparent),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: lux-shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes lux-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lux-shimmer {
+  100% { transform: translateX(100%); }
+}
+@keyframes lux-glow-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-shimmer::after {
+    animation: none;
+  }
+  .app-backdrop {
+    background-attachment: scroll;
   }
 }

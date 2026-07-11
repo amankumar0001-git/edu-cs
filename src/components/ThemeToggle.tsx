@@ -11,7 +11,7 @@ export const ThemeToggle: React.FC<{ className?: string }> = ({ className }) => 
       onClick={toggleTheme}
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
       title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-subtle bg-card text-ink-muted transition-colors hover:border-strong hover:text-ink ${className ?? ''}`}
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-subtle bg-card text-ink-muted transition-colors hover:border-accent/40 hover:text-accent ${className ?? ''}`}
     >
       {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>

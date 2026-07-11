@@ -24,6 +24,8 @@ import { useAuth } from './AuthContext';
 import { fetchGraph, fetchTracks } from '../curriculum/api';
 import type { CurriculumGraph, SubjectSummary, Track } from '../curriculum/types';
 import { topicKey } from '../curriculum/progress';
+import { schedule, type ReviewGrade } from '../curriculum/spacedRepetition';
+import { localDayKey } from '../curriculum/insights';
 import { STORAGE_PREFIX, usePersistentState } from '../hooks/usePersistentState';
 import { promptInstall, subscribeToInstallPrompt, type BeforeInstallPromptEvent } from '../pwa/installPrompt';
 
@@ -57,6 +59,16 @@ const mergeQuizScores = (
   return out;
 };
 
+/** Merge two day-count activity maps, keeping the higher count per day. */
+const mergeActivity = (
+  a: Record<string, number>,
+  b: Record<string, number>,
+): Record<string, number> => {
+  const out: Record<string, number> = { ...a };
+  for (const [k, v] of Object.entries(b)) out[k] = Math.max(out[k] ?? 0, v);
+  return out;
+};
+
 /** Shallow object equality for useProgressSelector selections that return objects. */
 export const shallowEqual = (a: unknown, b: unknown): boolean => {
   if (Object.is(a, b)) return true;
@@ -78,6 +90,7 @@ export type ProgressSnapshot = {
   quizScores: Record<string, QuizScorePayload>;
   srMeta: Record<string, SRMetaPayload>;
   projects: Record<string, ProjectPayload>;
+  activityLog: Record<string, number>;
   lastSubjectId: string | null;
   completed: Set<string>;
   weak: Set<string>;
@@ -93,8 +106,13 @@ export type ProgressActions = {
   toggleWeak: (id: number) => void;
   setNote: (slug: string, text: string) => void;
   updateProfile: (patch: Partial<LearnerProfile>) => void;
-  setProjectStatus: (key: string, status: ProjectStatus) => void;
-  setSrMeta: React.Dispatch<React.SetStateAction<Record<string, SRMetaPayload>>>;
+  setProjectStatus: (key: string, status: ProjectStatus, title?: string) => void;
+  /** Record a quiz result for a subject/topic key (used by quiz mode). */
+  recordQuiz: (key: string, correct: number, total: number) => void;
+  /** Flag topics as weak (e.g. quiz answers the learner got wrong). */
+  addWeakTopics: (ids: number[]) => void;
+  /** Grade a spaced-repetition review: reschedules the card and promotes/demotes status. */
+  gradeReview: (id: number, grade: ReviewGrade) => void;
   openSubject: (slug: string) => void;
 };
 
@@ -161,6 +179,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [quizScores, setQuizScores] = usePersistentState<Record<string, QuizScorePayload>>(scope, 'quiz', {});
   const [srMeta, setSrMeta] = usePersistentState<Record<string, SRMetaPayload>>(scope, 'sr-meta', {});
   const [projects, setProjects] = usePersistentState<Record<string, ProjectPayload>>(scope, 'projects', {});
+  const [activityLog, setActivityLog] = usePersistentState<Record<string, number>>(scope, 'activity', {});
   const [lastSubjectId, setLastSubjectId] = usePersistentState<string | null>(scope, 'last-subject', null);
 
   // Cloud saving is enabled ONLY after a definitive read of the server's state
@@ -178,9 +197,29 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // True when there's an edit not yet flushed to the cloud — drives the
   // tab-hide flush (M20) so a last-second change isn't stranded until next hydrate.
   const dirtyRef = useRef(false);
-  const markTouched = useCallback(() => {
+  // Touch-only: marks local edits so a later hydrate MERGES instead of clobbering,
+  // WITHOUT counting as study. Used for pure navigation / profile edits / the
+  // one-time legacy migration, so they don't inflate the streak.
+  const markTouchedOnly = useCallback(() => {
     touchedRef.current = true;
   }, []);
+
+  // Cap the activity map so it can't grow unbounded (and eventually breach the
+  // server-side size cap); the heatmap only needs ~16 weeks of history.
+  const ACTIVITY_RETENTION_DAYS = 400;
+
+  // A genuine study action: marks touched AND tallies today (local day) for the
+  // streak/heatmap, pruning history beyond the retention window.
+  const markTouched = useCallback(() => {
+    touchedRef.current = true;
+    const today = localDayKey(new Date());
+    const cutoff = localDayKey(new Date(Date.now() - ACTIVITY_RETENTION_DAYS * 86400000));
+    setActivityLog((prev) => {
+      const next: Record<string, number> = { [today]: (prev[today] ?? 0) + 1 };
+      for (const [k, v] of Object.entries(prev)) if (k >= cutoff && k !== today) next[k] = v;
+      return next;
+    });
+  }, [setActivityLog]);
 
   const completedItemIds = useMemo(
     () => Object.entries(topicStatus).filter(([, s]) => DONE_STATUSES.has(s)).map(([k]) => k),
@@ -261,23 +300,74 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const setProjectStatus = useCallback(
-    (key: string, status: ProjectStatus) => {
+    (key: string, status: ProjectStatus, title?: string) => {
       markTouched();
       setProjects((prev) => ({
         ...prev,
-        [key]: { ...(prev[key] ?? {}), status, updatedAt: new Date().toISOString() },
+        [key]: {
+          ...(prev[key] ?? {}),
+          status,
+          ...(title ? { title } : {}),
+          updatedAt: new Date().toISOString(),
+        },
       }));
     },
     [setProjects, markTouched],
   );
 
+  const recordQuiz = useCallback(
+    (key: string, correct: number, total: number) => {
+      markTouched();
+      setQuizScores((prev) => ({
+        ...prev,
+        [key]: { correct, total, updatedAt: new Date().toISOString() },
+      }));
+    },
+    [setQuizScores, markTouched],
+  );
+
+  const addWeakTopics = useCallback(
+    (ids: number[]) => {
+      if (!ids.length) return;
+      markTouched();
+      const keys = ids.map(topicKey);
+      setWeakTopicIds((prev) => Array.from(new Set([...prev, ...keys])));
+    },
+    [setWeakTopicIds, markTouched],
+  );
+
+  const gradeReview = useCallback(
+    (id: number, grade: ReviewGrade) => {
+      markTouched();
+      const key = topicKey(id);
+      const now = new Date();
+      setSrMeta((prev) => ({ ...prev, [key]: schedule(prev[key], grade, now) }));
+      if (grade === 'again') {
+        // Struggled: flag weak and step mastery back down from 'mastered'.
+        setWeakTopicIds((prev) => (prev.includes(key) ? prev : [...prev, key]));
+        setTopicStatusMap((prev) => ({
+          ...prev,
+          [key]: prev[key] === 'mastered' ? 'revised' : (prev[key] ?? 'learning'),
+        }));
+      } else {
+        // Recalled: promote (easy => mastered, else at least revised) and clear weak.
+        setTopicStatusMap((prev) => ({
+          ...prev,
+          [key]: grade === 'easy' || prev[key] === 'mastered' ? 'mastered' : 'revised',
+        }));
+        setWeakTopicIds((prev) => prev.filter((k) => k !== key));
+      }
+    },
+    [setSrMeta, setTopicStatusMap, setWeakTopicIds, markTouched],
+  );
+
   const openSubject = useCallback(
     (slug: string) => {
-      markTouched();
+      markTouchedOnly();
       setLastSubjectId(slug);
       navigate(`/app/curriculum/${slug}`);
     },
-    [setLastSubjectId, navigate, markTouched],
+    [setLastSubjectId, navigate, markTouchedOnly],
   );
 
   const setNote = useCallback(
@@ -296,10 +386,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const updateProfile = useCallback(
     (patch: Partial<LearnerProfile>) => {
       profileTouchedRef.current = true;
-      markTouched();
+      markTouchedOnly();
       setProfile((prev) => ({ ...prev, ...patch }));
     },
-    [setProfile, markTouched],
+    [setProfile, markTouchedOnly],
   );
 
   // One-time local migration: a legacy `completed` array (pre-lifecycle) becomes
@@ -315,8 +405,9 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (legacy.length) {
         setTopicStatusMap(Object.fromEntries(legacy.map((k) => [k, 'mastered' as TopicStatus])));
         // Mark touched so a later hydrate MERGES (rather than overwrites) — an
-        // empty/absent cloud row must not wipe just-migrated local progress.
-        markTouched();
+        // empty/absent cloud row must not wipe just-migrated local progress. Not a
+        // study action, so it must not tally activity (would inflate the streak on load).
+        markTouchedOnly();
       }
     } catch {
       /* ignore */
@@ -358,6 +449,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setQuizScores((local) => mergeQuizScores(p.quizScores ?? {}, local));
         setSrMeta((local) => ({ ...(p.srMeta ?? {}), ...local }));
         setProjects((local) => ({ ...(p.projects ?? {}), ...local }));
+        setActivityLog((local) => mergeActivity(p.activityLog ?? {}, local));
         setLastSubjectId((local) => local ?? p.lastSubjectId ?? null);
       } else {
         // Untouched: apply cloud verbatim so deletions on other devices propagate.
@@ -367,6 +459,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setQuizScores(p.quizScores ?? {});
         setSrMeta(p.srMeta ?? {});
         setProjects(p.projects ?? {});
+        // Activity is monotonic (days are only ever added), so ALWAYS max-merge —
+        // even when "untouched" — so offline-recorded days from a prior session
+        // aren't clobbered by an emptier cloud snapshot.
+        setActivityLog((local) => mergeActivity(p.activityLog ?? {}, local));
         setLastSubjectId(p.lastSubjectId ?? null);
       }
       // Profile has its own touch flag (edited only via updateProfile).
@@ -378,7 +474,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     } catch {
       return false;
     }
-  }, [setTopicStatusMap, setWeakTopicIds, setNotes, setQuizScores, setSrMeta, setProjects, setLastSubjectId, setProfile]);
+  }, [setTopicStatusMap, setWeakTopicIds, setNotes, setQuizScores, setSrMeta, setProjects, setActivityLog, setLastSubjectId, setProfile]);
 
   // Hydrate on mount with retries. Only enables saving after a DEFINITIVE read
   // (success — including empty-cloud); a failed hydrate leaves saving disabled so
@@ -411,6 +507,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
           topicStatus,
           srMeta,
           projects,
+          activityLog,
           lastSubjectId,
         },
         versionRef.current,
@@ -429,7 +526,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setSync('offline');
       return false;
     }
-  }, [profile, completedItemIds, weakTopicIds, notes, quizScores, topicStatus, srMeta, projects, lastSubjectId, hydrateOnce]);
+  }, [profile, completedItemIds, weakTopicIds, notes, quizScores, topicStatus, srMeta, projects, activityLog, lastSubjectId, hydrateOnce]);
 
   // Debounced save on change (only once saving is enabled by a successful hydrate).
   useEffect(() => {
@@ -488,6 +585,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setQuizScores({});
     setSrMeta({});
     setProjects({});
+    setActivityLog({});
     setLastSubjectId(null);
     try {
       const fresh = await resetProgress();
@@ -519,12 +617,13 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       quizScores,
       srMeta,
       projects,
+      activityLog,
       lastSubjectId,
       completed,
       weak,
       completedItemIds,
     }),
-    [profile, topicStatus, weakTopicIds, notes, quizScores, srMeta, projects, lastSubjectId, completed, weak, completedItemIds],
+    [profile, topicStatus, weakTopicIds, notes, quizScores, srMeta, projects, activityLog, lastSubjectId, completed, weak, completedItemIds],
   );
 
   const progressActions = useMemo<ProgressActions>(
@@ -537,10 +636,12 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setNote,
       updateProfile,
       setProjectStatus,
-      setSrMeta,
+      recordQuiz,
+      addWeakTopics,
+      gradeReview,
       openSubject,
     }),
-    [toggleTopic, setTopicsDone, setTopicStatus, cycleTopicStatus, toggleWeak, setNote, updateProfile, setProjectStatus, setSrMeta, openSubject],
+    [toggleTopic, setTopicsDone, setTopicStatus, cycleTopicStatus, toggleWeak, setNote, updateProfile, setProjectStatus, recordQuiz, addWeakTopics, gradeReview, openSubject],
   );
 
   // Progress store for selective subscriptions. getSnapshot is kept current via a

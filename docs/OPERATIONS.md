@@ -138,3 +138,36 @@ and deploy. Every user re-authenticates — acceptable cost to burn a leaked key
 > The dual-secret verification path is not yet implemented (single-key today). Wire
 > `SECRET_KEY_OLD` into `app/core/security.decode_access_token` before the first
 > zero-downtime rotation. Tracked as M21.
+
+## 5. First deploy & environment checklist
+
+The whole stack (db + redis + backend + frontend) is one command:
+
+```bash
+docker compose up --build            # frontend :3002 → nginx, backend :8010, Postgres :5434
+```
+
+The backend runs `alembic upgrade head` on start and (with `SEED_ON_START=true`,
+the default) seeds the curriculum idempotently. Before pointing DNS at it, confirm:
+
+**Required in production** (the backend fail-closes without the first two):
+
+- [ ] `ENVIRONMENT=production` — turns on secure cookies and the secret check.
+- [ ] `SECRET_KEY` and `SESSION_SECRET_KEY` — stable, high-entropy, **distinct** values
+      (`python -c "import secrets; print(secrets.token_urlsafe(48))"`). Never the dev defaults.
+- [ ] `POSTGRES_PASSWORD` (or `DATABASE_URL`) — a real managed-Postgres URL is accepted
+      (`postgres://…`, portless) and normalized automatically.
+- [ ] `VITE_PUBLIC_SITE_URL=https://your-domain` — baked into OG/canonical/sitemap at build.
+- [ ] `BACKEND_CORS_ORIGINS` + `FRONTEND_URL` = your public origin(s).
+
+**Recommended:**
+
+- [ ] `REDIS_URL` — shared rate-limit store (in-memory limits are per-worker without it).
+- [ ] `GROQ_API_KEY` — enables the AI tutor + quiz (both 503 gracefully when unset).
+- [ ] `SENTRY_DSN` — error monitoring (off when blank).
+- [ ] `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` — Google sign-in.
+- [ ] Email (`EMAIL_HOST`, …) — password reset + verification send real mail (else logged only).
+- [ ] Enable nightly backups (§1) and **run the restore drill (§3) at least once**.
+
+**Post-deploy smoke test:** `GET /health` (liveness), `GET /readyz` (DB ping + AI/redis
+config), then load the SPA and confirm sign-in + progress sync.

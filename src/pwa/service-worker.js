@@ -1,4 +1,8 @@
-const CACHE_NAME = 'lattice-v1';
+// Service worker TEMPLATE. `__CACHE_VERSION__` is replaced at build time (and in
+// dev) by the Vite `lattice-assets` plugin with a per-build id, so each deploy
+// activates a fresh cache and evicts the previous shell. This file is NOT in
+// public/ — it is emitted to /service-worker.js by the build. Edit here.
+const CACHE_NAME = 'lattice-__CACHE_VERSION__';
 const APP_SHELL = [
   '/',
   '/index.html',

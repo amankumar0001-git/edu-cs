@@ -29,8 +29,8 @@ export const CookieConsent: React.FC = () => {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 px-4 pb-4" role="dialog" aria-label="Cookie notice">
-      <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-subtle bg-card p-4 shadow-xl sm:flex-row sm:items-center">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-soft-fg">
+      <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-subtle bg-card p-4 shadow-pop sm:flex-row sm:items-center">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent ring-1 ring-accent/20">
           <Cookie className="h-4 w-4" />
         </span>
         <p className="flex-1 text-sm text-ink-muted">
@@ -44,7 +44,7 @@ export const CookieConsent: React.FC = () => {
           <button
             type="button"
             onClick={() => dismiss('accepted')}
-            className="inline-flex items-center rounded-full bg-contrast px-4 py-2 text-xs font-bold text-contrast-fg transition-colors hover:bg-accent hover:text-accent-fg"
+            className="inline-flex items-center rounded-full bg-contrast px-4 py-2 text-xs font-semibold text-contrast-fg shadow-card transition-all duration-200 hover:bg-accent hover:text-accent-fg hover:shadow-glow"
           >
             Got it
           </button>

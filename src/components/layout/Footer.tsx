@@ -69,7 +69,7 @@ export const Footer: React.FC = () => (
 
       {COLUMNS.map((col) => (
         <div key={col.heading}>
-          <h3 className="text-[11px] font-black uppercase tracking-widest text-ink-subtle">{col.heading}</h3>
+          <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">{col.heading}</h3>
           <ul className="mt-4 space-y-2.5">
             {col.links.map((link) => (
               <li key={link.label}>
