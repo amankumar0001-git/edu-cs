@@ -1,11 +1,14 @@
 import React, { useMemo } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { Compass, Layers, Brain, Bot, ArrowRight, Trophy, PlayCircle, Flame } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Compass, Layers, Brain, Bot, ArrowRight, Trophy, PlayCircle, Flame, Sparkles } from 'lucide-react';
 import type { SubjectSummary, Track } from './types';
 import { isSubjectComplete, prereqsMet, subjectProgress } from './progress';
 import { RecommendationsCard } from './RecommendationsCard';
 import type { Recommendation } from './recommend';
 import { Button } from '../ui';
+import { pickEncouragement } from '../content/voice';
+import { WelcomeCard } from '../components/WelcomeCard';
+import { useUiPref } from '../hooks/useUiPref';
 
 const TRACK_ICON: Record<string, React.ReactNode> = {
   foundation: <Compass className="h-4 w-4" />,
@@ -29,10 +32,22 @@ export const Dashboard: React.FC<{
   lastSubjectId: string | null;
   recommendations: Recommendation[];
   streak: number;
+  /** Whole days since the learner last did anything; null = never active. */
+  daysSinceLastActive: number | null;
   onOpenSubject: (slug: string) => void;
   onGoToCurriculum: () => void;
-}> = ({ tracks, completed, lastSubjectId, recommendations, streak, onOpenSubject, onGoToCurriculum }) => {
+}> = ({
+  tracks,
+  completed,
+  lastSubjectId,
+  recommendations,
+  streak,
+  daysSinceLastActive,
+  onOpenSubject,
+  onGoToCurriculum,
+}) => {
   const reduce = useReducedMotion();
+  const [welcomeDismissed, setWelcomeDismissed] = useUiPref('welcome-dismissed', false);
 
   const bySlug = useMemo(() => {
     const m = new Map<string, SubjectSummary>();
@@ -61,6 +76,15 @@ export const Dashboard: React.FC<{
   const lastProg = lastSubject ? subjectProgress(lastSubject.topicIds, completed) : undefined;
   const showContinue = lastSubject && lastProg && lastProg.started && !lastProg.complete;
 
+  const enc = pickEncouragement({
+    topicsDone,
+    subjectsMastered,
+    totalSubjects: allSubjects.length,
+    streakDays: streak,
+    daysSinceLastActive,
+  });
+  const showWelcome = topicsDone === 0 && !welcomeDismissed;
+
   // Motion — one orchestrated page-load with a staggered reveal (honors reduced-motion).
   const container = {
     hidden: {},
@@ -78,7 +102,19 @@ export const Dashboard: React.FC<{
   };
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+    <div className="space-y-6">
+      <AnimatePresence initial={!reduce}>
+        {showWelcome && (
+          <WelcomeCard
+            key="welcome"
+            firstSubjectTitle={nextUp?.title}
+            onStart={nextUp ? () => onOpenSubject(nextUp.slug) : undefined}
+            onDismiss={() => setWelcomeDismissed(true)}
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Hero — a graphite showcase panel with an indigo→violet glow mesh. */}
         <motion.div
@@ -112,9 +148,14 @@ export const Dashboard: React.FC<{
             </span>
             <span className="mb-1.5 text-sm text-white/50">complete</span>
           </div>
-          <p className="relative mt-2 text-sm text-white/55">
-            {subjectsMastered} of {allSubjects.length} subjects mastered · {topicsDone}/{allTopicIds.length} topics done
+          <p className="relative mt-2 max-w-md text-sm leading-relaxed text-white/60">
+            {enc.body}
           </p>
+          {enc.milestone && (
+            <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-indigo-100/85">
+              <Sparkles className="h-3 w-3" /> {enc.milestone}
+            </p>
+          )}
 
           <div className="relative mt-6 h-2.5 w-full overflow-hidden rounded-full bg-white/10 ring-1 ring-inset ring-white/10">
             <motion.div
@@ -213,6 +254,7 @@ export const Dashboard: React.FC<{
           })}
         </motion.div>
       </motion.div>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 };

@@ -46,18 +46,18 @@ const TRACKS = [
 const STEPS = [
   {
     n: '01',
-    title: 'Follow the graph',
-    desc: 'Subjects are arranged in a prerequisite lattice, so the right next step is always obvious.',
+    title: 'Always know your next step',
+    desc: 'Every subject sits in order, so you never have to wonder what to learn next — the path is laid out for you.',
   },
   {
     n: '02',
-    title: 'Unlock as you master',
-    desc: 'Advanced subjects stay locked until their prerequisites are complete — no shaky foundations.',
+    title: 'Grow into the hard parts',
+    desc: "Advanced subjects open up as you're ready for them, so you're always building on solid ground — never in over your head.",
   },
   {
     n: '03',
-    title: 'Track every topic',
-    desc: 'Mark topics complete, keep notes, and watch your progress sync across all your devices.',
+    title: 'Your progress, remembered',
+    desc: "Mark what you've learned, keep your notes, and pick up right where you left off — on any device.",
   },
 ];
 
@@ -85,8 +85,8 @@ export const Landing: React.FC = () => {
             <span className="bg-gradient-to-br from-accent to-accent-2 bg-clip-text text-transparent">in the right order.</span>
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-muted">
-            Lattice is a prerequisite-ordered path through Computer Science, AI/ML, and Robotics. Learn deeply,
-            in sequence, with progress tracking and an AI tutor on every subject.
+            Lattice lays out Computer Science, AI/ML, and Robotics as one clear path — so you learn deeply, in the
+            right order, with a patient AI tutor on every subject and your progress always saved.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link

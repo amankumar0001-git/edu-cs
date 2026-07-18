@@ -70,6 +70,9 @@ services:
       EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
       WEB_CONCURRENCY: "2"
       SEED_ON_START: ${SEED_ON_START:-true}
+      # Background maintenance jobs (token/guest purge, GDPR hard-purge). Safe with
+      # multiple workers — each tick is guarded by a Postgres advisory lock.
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
     ports:
       - "8010:8010"
 

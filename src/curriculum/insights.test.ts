@@ -1,11 +1,26 @@
 import { describe, it, expect } from 'vitest';
-import { computeStreak, heatmapWeeks, computeInsights, localDayKey } from './insights';
+import { computeStreak, heatmapWeeks, computeInsights, daysSinceActive, localDayKey } from './insights';
 import type { Track } from './types';
 
 const TODAY = new Date('2026-07-07T09:00:00.000Z');
 // Key days in the SAME local frame the implementation uses (localDayKey), so the
 // tests are timezone-independent.
 const key = (offsetDays: number) => localDayKey(new Date(TODAY.getTime() - offsetDays * 86400000));
+
+describe('daysSinceActive', () => {
+  it('returns null when the learner has never been active', () => {
+    expect(daysSinceActive({}, TODAY)).toBeNull();
+    expect(daysSinceActive({ [key(2)]: 0 }, TODAY)).toBeNull();
+  });
+
+  it('returns 0 when active today', () => {
+    expect(daysSinceActive({ [key(0)]: 1 }, TODAY)).toBe(0);
+  });
+
+  it('measures whole days since the most recent active day', () => {
+    expect(daysSinceActive({ [key(9)]: 1, [key(4)]: 2 }, TODAY)).toBe(4);
+  });
+});
 
 describe('computeStreak', () => {
   it('returns zero for no activity', () => {

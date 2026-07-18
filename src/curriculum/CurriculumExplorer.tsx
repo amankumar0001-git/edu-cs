@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Lock, CheckCircle2, ArrowRight, Layers, Compass, Brain, Bot, Search, PlayCircle } from 'lucide-react';
 import type { SubjectSummary, Track } from './types';
 import { missingPrereqs, subjectProgress } from './progress';
+import { lockedSubjectHint } from '../content/voice';
 
 const TRACK_ICON: Record<string, React.ReactNode> = {
   foundation: <Compass className="w-4 h-4" />,
@@ -140,7 +141,7 @@ export const CurriculumExplorer: React.FC<{
                   </div>
 
                   {locked ? (
-                    <p className="mt-2 text-[11px] font-semibold text-amber-700 dark:text-amber-400">Needs: {missing.join(', ')}</p>
+                    <p className="mt-2 text-[11px] font-medium text-amber-700 dark:text-amber-400">{lockedSubjectHint(missing)}</p>
                   ) : (
                     prog.total > 0 && (
                       <div className="mt-3">
