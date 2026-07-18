@@ -1,5 +1,6 @@
 from typing import List, Optional
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.curriculum import (  # noqa: F401
@@ -88,6 +89,24 @@ def subject_detail(subject: Subject) -> SubjectDetail:
 
 
 class CRUDCurriculum:
+    def collection_version(self, db: Session) -> str:
+        """A cheap fingerprint of the whole curriculum for ETag/caching. Changes
+        whenever any subject's content_version bumps (admin edits, via the content
+        service) or a subject is added/removed. content_version only increments, so
+        the sum is monotonic — a stable, collision-resistant cache key computed in
+        one aggregate query (far cheaper than serializing the full tree)."""
+        count, total, latest = db.query(
+            func.count(Subject.id),
+            func.coalesce(func.sum(Subject.content_version), 0),
+            func.coalesce(func.max(Subject.content_version), 0),
+        ).one()
+        return f"{count}-{int(total)}-{int(latest)}"
+
+    def subject_version(self, db: Session, *, slug: str) -> Optional[int]:
+        """The content_version for one subject, or None if the slug doesn't exist —
+        lets the endpoint answer a conditional request without loading the tree."""
+        return db.query(Subject.content_version).filter(Subject.slug == slug).scalar()
+
     def get_tracks(self, db: Session) -> List[TrackOut]:
         tracks = (
             db.query(Track)

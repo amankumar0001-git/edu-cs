@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Rocket, Hammer, Lightbulb, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Rocket, Hammer, Lightbulb, CheckCircle2 } from 'lucide-react';
 import { useCurriculum, useProgressActions, useProgressSelector, shallowEqual } from '../../context/AppDataContext';
 import { ProjectStatusControl, PROJECT_STATUSES, type ProjectStatus } from '../../curriculum/ProjectTracker';
 import { usePageTitle } from '../../hooks/usePageTitle';
+import { EmptyState } from '../../ui';
+import { EMPTY_STATES } from '../../content/voice';
 
 type TrackedProject = { key: string; slug: string; title: string; status: ProjectStatus };
 
@@ -70,21 +72,13 @@ export const ProjectsPage: React.FC = () => {
       </header>
 
       {total === 0 ? (
-        <div className="mt-10 rounded-3xl border border-dashed border-strong bg-card px-6 py-14 text-center shadow-card">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-accent ring-1 ring-accent/20">
-            <Rocket className="h-6 w-6" />
-          </div>
-          <p className="mt-3 font-display text-lg font-semibold text-ink">No projects tracked yet</p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">
-            Open any subject and pick a <span className="font-semibold text-ink">project idea</span> to start tracking it here.
-          </p>
-          <Link
-            to="/app/curriculum"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-contrast px-5 py-2.5 text-sm font-semibold text-contrast-fg shadow-card transition-all duration-200 hover:bg-accent hover:text-accent-fg hover:shadow-glow"
-          >
-            Browse subjects <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+        <EmptyState
+          className="mt-10"
+          icon={<Rocket className="h-6 w-6" />}
+          heading={EMPTY_STATES.projects.heading}
+          body={EMPTY_STATES.projects.body}
+          cta={{ label: EMPTY_STATES.projects.cta, to: '/app/curriculum' }}
+        />
       ) : (
         <div className="mt-8 space-y-8">
           {GROUPS.map((group) => {

@@ -182,6 +182,10 @@ class Settings(BaseSettings):
 
     # Rate limits (slowapi limit strings). Auth is keyed per-IP; AI is keyed per-user.
     RATE_LIMIT_ENABLED: bool = True
+    # Allow the in-memory (per-worker) store in production instead of failing
+    # closed. Only safe for a single-worker deploy; leave False when running
+    # multiple gunicorn workers/replicas (set REDIS_URL instead).
+    RATE_LIMIT_ALLOW_INMEMORY: bool = False
     RATE_LIMIT_AUTH: str = "10/minute"
     RATE_LIMIT_GUEST: str = "20/hour"
     RATE_LIMIT_AI: str = "20/minute"
@@ -290,6 +294,22 @@ class Settings(BaseSettings):
     # Single-use token lifetimes.
     PASSWORD_RESET_TOKEN_TTL_MINUTES: int = 60
     EMAIL_VERIFY_TOKEN_TTL_MINUTES: int = 60 * 24  # 24h
+
+    # Curriculum reads are public + near-static: cache them (browser/CDN) and serve
+    # ETag revalidation. Correctness is via the content_version-derived ETag; this
+    # only bounds how long a client may skip revalidating.
+    CURRICULUM_CACHE_MAX_AGE: int = 300
+
+    # Background maintenance jobs (token/guest purge, GDPR hard-purge). Runs
+    # in-process via APScheduler when SCHEDULER_ENABLED=true (set in the compose
+    # deploy); off by default so tests/dev don't spawn a background thread. The
+    # same logic is runnable as a one-shot cron target: `python -m app.services.maintenance`.
+    SCHEDULER_ENABLED: bool = False
+    MAINTENANCE_INTERVAL_MINUTES: int = 360  # every 6 hours
+    # Guest accounts with no activity for this long are garbage-collected.
+    GUEST_RETENTION_DAYS: int = 30
+    # Soft-deleted accounts (C4) are hard-purged this long after the delete request.
+    DELETED_USER_GRACE_DAYS: int = 30
 
     @property
     def email_enabled(self) -> bool:

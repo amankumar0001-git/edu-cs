@@ -5,6 +5,8 @@ import { useCurriculum, useProgress } from '../../context/AppDataContext';
 import { computeInsights } from '../../curriculum/insights';
 import { ActivityHeatmap } from '../../curriculum/ActivityHeatmap';
 import { usePageTitle } from '../../hooks/usePageTitle';
+import { EmptyState } from '../../ui';
+import { EMPTY_STATES } from '../../content/voice';
 
 const StatTile: React.FC<{ icon: React.ReactNode; label: string; value: string; sub?: string; tone?: string }> = ({
   icon,
@@ -40,6 +42,11 @@ export const InsightsPage: React.FC = () => {
   );
 
   const { streak, statusCounts, totalTopics } = insights;
+  const isFresh =
+    insights.activeDays === 0 &&
+    statusCounts.mastered + statusCounts.learning + statusCounts.revised === 0 &&
+    insights.quiz.attempts === 0 &&
+    insights.projects.total === 0;
 
   const reduce = useReducedMotion();
   const container = {
@@ -70,6 +77,17 @@ export const InsightsPage: React.FC = () => {
         </div>
       </motion.header>
 
+      {isFresh ? (
+        <motion.div variants={rise} className="mt-8">
+          <EmptyState
+            icon={<BarChart3 className="h-6 w-6" />}
+            heading={EMPTY_STATES.insights.heading}
+            body={EMPTY_STATES.insights.body}
+            cta={{ label: EMPTY_STATES.insights.cta, to: '/app/curriculum' }}
+          />
+        </motion.div>
+      ) : (
+      <>
       {/* Headline stats */}
       <motion.div variants={rise} className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile
@@ -178,6 +196,8 @@ export const InsightsPage: React.FC = () => {
           )}
         </div>
       </motion.div>
+      </>
+      )}
     </motion.div>
   );
 };

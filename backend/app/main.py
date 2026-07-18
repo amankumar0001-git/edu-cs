@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 import structlog
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -42,9 +44,24 @@ def _init_sentry() -> None:
 # Initialize before the app is built so startup errors are captured too.
 _init_sentry()
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Start/stop the background maintenance scheduler around the app's lifetime.
+    A no-op unless SCHEDULER_ENABLED (so tests/dev never spawn a thread)."""
+    from app.services.scheduler import start_scheduler, stop_scheduler
+
+    start_scheduler()
+    try:
+        yield
+    finally:
+        stop_scheduler()
+
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    lifespan=lifespan,
 )
 
 # Rate limiting (slowapi): per-route decorators live on the endpoints; here we
@@ -117,6 +134,7 @@ def readiness_check():
         "database": "ok" if db_ok else "error",
         "ai_configured": bool(settings.GROQ_API_KEY),
         "rate_limit_store": "redis" if settings.RATE_LIMIT_STORAGE_URI else "memory",
+        "proxy_trusted": settings.TRUST_PROXY_HEADERS,
     }
     if not db_ok:
         return JSONResponse(status_code=503, content=payload)
