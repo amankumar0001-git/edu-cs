@@ -39,8 +39,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      redis:
-        condition: service_healthy
+      # redis:                    # Temporarily disabled along with REDIS_URL
+      #   condition: service_healthy
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-development}
       # Required in production (fail-closed); auto-generated in development.
@@ -51,7 +51,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: roadmap
-      REDIS_URL: redis://redis:6379/0
+      # REDIS_URL: redis://redis:6379/0  # Temporarily disabled — redis Python pkg missing from cached image; in-memory limiter used instead
       TRUST_PROXY_HEADERS: "true"
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:3002}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3002}

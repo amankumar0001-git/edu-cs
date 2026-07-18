@@ -63,12 +63,8 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
             role="dialog"
             aria-modal="true"
             aria-labelledby="guest-upgrade-title"
-<<<<<<< HEAD
-            className="w-full max-w-md max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-3xl bg-card p-6 shadow-2xl md:p-8"
-=======
-            className="w-full max-w-md rounded-3xl border border-subtle bg-card p-6 md:p-8 shadow-pop"
->>>>>>> 9a9e1f919f4ee6ac084c1197eb94f143f7150aee
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+
+            className="w-full max-w-md rounded-3xl border border-subtle bg-card p-6 md:p-8 shadow-pop"            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             onClick={(e) => e.stopPropagation()}
