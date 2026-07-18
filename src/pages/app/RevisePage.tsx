@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Loader2, RotateCcw, CheckCircle2 } from 'lucide-react';
 import { useCurriculum, useProgress, useProgressActions } from '../../context/AppDataContext';
 import { fetchSubjectDetail } from '../../curriculum/api';
@@ -7,6 +7,8 @@ import { topicKey } from '../../curriculum/progress';
 import { dueTopicKeys } from '../../curriculum/spacedRepetition';
 import { RevisionSession, type ReviewCard } from '../../curriculum/RevisionSession';
 import { usePageTitle } from '../../hooks/usePageTitle';
+import { EmptyState } from '../../ui';
+import { EMPTY_STATES } from '../../content/voice';
 
 const SESSION_CAP = 20;
 
@@ -116,22 +118,13 @@ export const RevisePage: React.FC = () => {
         )}
 
         {state === 'empty' && (
-          <div className="rounded-3xl border border-dashed border-strong bg-card px-6 py-14 text-center shadow-card">
-            <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-500 ring-1 ring-emerald-500/20 dark:bg-emerald-500/10">
-              <CheckCircle2 className="h-6 w-6" />
-            </div>
-            <p className="mt-3 font-display text-lg font-semibold text-ink">Nothing due right now</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">
-              Flag topics as <span className="font-semibold text-ink">weak</span> in a subject, or take a quiz — they'll
-              show up here for spaced review.
-            </p>
-            <Link
-              to="/app/curriculum"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-contrast px-5 py-2.5 text-sm font-semibold text-contrast-fg shadow-card transition-all duration-200 hover:bg-accent hover:text-accent-fg hover:shadow-glow"
-            >
-              Browse subjects
-            </Link>
-          </div>
+          <EmptyState
+            tone="emerald"
+            icon={<CheckCircle2 className="h-6 w-6" />}
+            heading={EMPTY_STATES.revise.heading}
+            body={EMPTY_STATES.revise.body}
+            cta={{ label: EMPTY_STATES.revise.cta, to: '/app/curriculum' }}
+          />
         )}
 
         {state === 'ready' && (

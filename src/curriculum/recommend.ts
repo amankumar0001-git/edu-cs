@@ -135,7 +135,7 @@ export function nextActions(input: {
         id: `start-${next.slug}`,
         kind: 'start',
         title: `Start ${next.title}`,
-        detail: `Difficulty ${next.difficulty}/5${next.estHours ? ` · ~${next.estHours}h` : ''} — it's unlocked and next in order.`,
+        detail: `Difficulty ${next.difficulty}/5${next.estHours ? ` · ~${next.estHours}h` : ''} — it's open and a natural next step.`,
         action: { label: 'Start studying', type: 'open-subject', slug: next.slug },
       });
     }

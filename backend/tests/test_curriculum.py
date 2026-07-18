@@ -45,3 +45,56 @@ def test_health_and_readyz(client):
     ready = client.get("/readyz")
     assert ready.status_code == 200
     assert ready.json()["database"] == "ok"
+
+
+def test_curriculum_reads_send_cache_headers(client):
+    for path in ("/api/v1/curriculum/tracks", "/api/v1/curriculum/subjects",
+                 "/api/v1/curriculum/graph"):
+        r = client.get(path)
+        assert r.status_code == 200
+        assert r.headers.get("ETag")
+        assert "max-age" in r.headers.get("Cache-Control", "")
+
+
+def test_matching_etag_returns_304(client):
+    first = client.get("/api/v1/curriculum/tracks")
+    etag = first.headers["ETag"]
+    second = client.get("/api/v1/curriculum/tracks", headers={"If-None-Match": etag})
+    assert second.status_code == 304
+    assert second.headers["ETag"] == etag
+    assert second.content == b""
+
+
+def test_stale_etag_returns_full_body(client):
+    r = client.get("/api/v1/curriculum/tracks", headers={"If-None-Match": '"stale"'})
+    assert r.status_code == 200
+    assert r.json()
+
+
+def test_subject_detail_etag_is_slug_scoped(client):
+    subjects = client.get("/api/v1/curriculum/subjects").json()
+    slug = subjects[0]["slug"]
+    r = client.get(f"/api/v1/curriculum/subjects/{slug}")
+    etag = r.headers["ETag"]
+    # Same subject → 304; a different subject's ETag must not satisfy this one.
+    assert client.get(
+        f"/api/v1/curriculum/subjects/{slug}", headers={"If-None-Match": etag}
+    ).status_code == 304
+    if len(subjects) > 1:
+        other = client.get(f"/api/v1/curriculum/subjects/{subjects[1]['slug']}")
+        assert other.headers["ETag"] != etag
+
+
+def test_subjects_etag_varies_by_track_filter(client):
+    subjects = client.get("/api/v1/curriculum/subjects").json()
+    track_slug = subjects[0]["trackSlug"]
+    unfiltered = client.get("/api/v1/curriculum/subjects").headers["ETag"]
+    filtered = client.get(
+        f"/api/v1/curriculum/subjects?track={track_slug}"
+    ).headers["ETag"]
+    assert unfiltered != filtered
+    # A filtered request must not be satisfied by the unfiltered ETag.
+    assert client.get(
+        f"/api/v1/curriculum/subjects?track={track_slug}",
+        headers={"If-None-Match": unfiltered},
+    ).status_code == 200
