@@ -16,6 +16,7 @@ import { fetchSubjectDetail } from './api';
 import type { SubjectDetail } from './types';
 import type { TopicStatus } from '../api';
 import { topicKey } from './progress';
+import { humanList } from '../content/voice';
 import { useModalA11y } from '../components/useModalA11y';
 import { SubjectDrawerHeader } from './subject/SubjectDrawerHeader';
 import { SubjectNotes } from './subject/SubjectNotes';
@@ -141,9 +142,10 @@ export const SubjectDrawer: React.FC<{
                 <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 shadow-card dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0" />
                   <div>
-                    <p className="font-semibold">Recommended prerequisites</p>
+                    <p className="font-semibold">Smoother with a little groundwork</p>
                     <p className="mt-0.5">
-                      For the smoothest path, finish {missing.join(', ')} first — but you can still study this now.
+                      This tends to click best after {humanList(missing)} — but you’re welcome to explore it now and
+                      come back when you’re ready.
                     </p>
                   </div>
                 </div>

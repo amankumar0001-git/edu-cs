@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
+from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.core import security
@@ -71,6 +72,17 @@ class CRUDRefreshToken:
             RefreshToken.family_id == family_id, RefreshToken.revoked.is_(False)
         ).update({RefreshToken.revoked: True}, synchronize_session=False)
         db.commit()
+
+    def purge_expired(self, db: Session) -> int:
+        """Delete tokens past their expiry. Revoked-but-unexpired tokens are kept so
+        reuse of a rotated token can still be detected until it expires naturally."""
+        result = db.execute(
+            delete(RefreshToken).where(
+                RefreshToken.expires_at < datetime.now(timezone.utc)
+            )
+        )
+        db.commit()
+        return result.rowcount or 0
 
 
 refresh_token = CRUDRefreshToken()

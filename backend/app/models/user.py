@@ -27,7 +27,12 @@ class User(Base, TimestampMixin):
     oauth_provider = Column(String, nullable=True)
     oauth_sub = Column(String, nullable=True)
 
-    progress = relationship("UserProgress", back_populates="user", uselist=False)
+    progress = relationship(
+        "UserProgress",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
     refresh_tokens = relationship(
         "RefreshToken", back_populates="user", cascade="all, delete-orphan"
     )

@@ -56,6 +56,24 @@ export const computeStreak = (
   return { current, longest };
 };
 
+/**
+ * Whole days since the learner last did anything (0 = active today), or null if
+ * they have never been active. Used to decide when to greet a returning learner.
+ * Pure given `today`.
+ */
+export const daysSinceActive = (
+  activityLog: Record<string, number>,
+  today: Date,
+): number | null => {
+  const days = Object.entries(activityLog)
+    .filter(([, c]) => c > 0)
+    .map(([d]) => d);
+  if (days.length === 0) return null;
+  const last = days.sort().at(-1)!;
+  const diff = utcDay(localDayKey(today)).getTime() - utcDay(last).getTime();
+  return Math.max(0, Math.round(diff / DAY));
+};
+
 export type HeatCell = { date: string; count: number };
 
 /**
