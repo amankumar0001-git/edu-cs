@@ -32,7 +32,7 @@ export const SubjectNotes: React.FC<{
 
   return (
     <div>
-      <div className="flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
+      <div className="flex items-center gap-2 text-sm font-semibold text-ink">
         <NotebookPen className="h-3 w-3" /> Your notes
       </div>
       <textarea

@@ -9,10 +9,10 @@ export const StudyPlanner: React.FC<{
   return (
     <div className="rounded-2xl border border-subtle bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-mono text-[13px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
           <CalendarRange className="h-4 w-4" /> This week's plan
         </h2>
-        <div className="flex items-center gap-2 font-mono text-xs font-medium">
+        <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
           <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-3 py-1 text-accent-soft-fg ring-1 ring-accent/15">
             <Clock className="h-3 w-3" /> {plan.totalPlannedHours}/{plan.weeklyHours}h planned
           </span>
@@ -44,7 +44,7 @@ export const StudyPlanner: React.FC<{
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold tracking-tight text-ink">{b.subjectTitle}</span>
-                    <span className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-ink-subtle">
+                  <span className="text-xs font-medium text-ink-subtle">
                       {b.trackTitle}
                     </span>
                   </span>
@@ -52,7 +52,7 @@ export const StudyPlanner: React.FC<{
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="block font-display text-sm font-semibold text-accent">~{b.hours}h</span>
-                  <span className="block font-mono text-[10px] font-medium uppercase text-ink-subtle">
+                  <span className="block text-xs font-medium text-ink-subtle">
                     {b.topicsThisWeek} {b.topicsThisWeek === 1 ? 'topic' : 'topics'}
                   </span>
                 </span>

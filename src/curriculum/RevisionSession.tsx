@@ -70,22 +70,23 @@ export const RevisionSession: React.FC<{
         />
       </div>
 
-      <div className="mt-4 rounded-3xl border border-subtle bg-card p-6 shadow-card">
+      <div className="mt-4 grid gap-6 xl:grid-cols-2 xl:items-start">
+      <div className="rounded-3xl border border-subtle bg-card p-6 shadow-card">
         <div className="flex flex-wrap items-center gap-2">
-          <Link to={`/app/curriculum/${card.subjectSlug}`} className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-accent hover:underline">
+          <Link to={`/app/curriculum/${card.subjectSlug}`} className="text-sm font-semibold text-accent hover:underline">
             {card.subjectTitle}
           </Link>
           {card.isWeak && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
-              <AlertTriangle className="h-3 w-3" /> Weak
+            <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
+              <AlertTriangle className="h-3 w-3" /> Weak area
             </span>
           )}
         </div>
-        <h2 className="mt-2 font-display text-xl font-semibold tracking-tight text-ink">{card.title}</h2>
+        <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink">{card.title}</h2>
 
         {!revealed ? (
-          <div className="mt-6 text-center">
-            <p className="text-sm text-ink-muted">Try to recall this before revealing.</p>
+          <div className="mt-10 flex min-h-32 flex-col items-center justify-center text-center">
+            <p className="text-[15px] text-ink-muted">Try to recall this before revealing.</p>
             {card.notes ? (
               <button
                 type="button"
@@ -104,26 +105,26 @@ export const RevisionSession: React.FC<{
             )}
           </div>
         ) : (
-          <Markdown text={card.notes ?? ''} className="mt-4 text-sm leading-relaxed text-ink-muted" />
+          <Markdown text={card.notes ?? ''} className="mt-5 text-[15px] leading-relaxed text-ink-muted" />
         )}
       </div>
 
-      <div className="mt-4">
-        <p className="text-center font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
-          How well did you recall it?
-        </p>
-        <div className="mt-2.5 grid grid-cols-4 gap-2">
+      <div className="rounded-2xl border border-subtle bg-card p-5 shadow-card xl:sticky xl:top-28">
+        <p className="text-sm font-semibold text-ink">How well did you recall it?</p>
+        <p className="mt-1 text-sm leading-relaxed text-ink-muted">Choose a rating to schedule this topic for the right time.</p>
+        <div className="mt-4 grid grid-cols-2 gap-2">
           {GRADES.map((g) => (
             <button
               key={g.grade}
               type="button"
               onClick={() => grade(g.grade)}
-              className={`rounded-xl py-2.5 text-sm font-semibold shadow-card transition-all duration-200 hover:-translate-y-0.5 ${g.cls}`}
+              className={`rounded-xl py-3 text-sm font-semibold shadow-card transition-all duration-200 hover:-translate-y-0.5 ${g.cls}`}
             >
               {g.label}
             </button>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );

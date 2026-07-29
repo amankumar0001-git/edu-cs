@@ -18,7 +18,7 @@ const StatTile: React.FC<{ icon: React.ReactNode; label: string; value: string; 
   <div className="rounded-2xl border border-subtle bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-pop">
     <div className={`inline-grid h-9 w-9 place-items-center rounded-xl ring-1 ${tone}`}>{icon}</div>
     <p className="mt-3 font-display text-2xl font-semibold tracking-tight text-ink">{value}</p>
-    <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-subtle">{label}</p>
+    <p className="text-xs font-semibold tracking-wide text-ink-muted">{label}</p>
     {sub && <p className="mt-0.5 text-xs text-ink-muted">{sub}</p>}
   </div>
 );
@@ -65,7 +65,7 @@ export const InsightsPage: React.FC = () => {
       variants={container}
       initial="hidden"
       animate="show"
-      className="mx-auto max-w-4xl px-4 py-8 md:px-12"
+      className="w-full py-0"
     >
       <motion.header variants={rise} className="flex items-center gap-3">
         <div className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-soft text-accent ring-1 ring-accent/20 shadow-card">
@@ -118,17 +118,18 @@ export const InsightsPage: React.FC = () => {
         />
       </motion.div>
 
+      <div className="grid gap-6 xl:grid-cols-2">
       {/* Activity heatmap */}
-      <motion.section variants={rise} className="mt-6 rounded-2xl border border-subtle bg-card p-5 shadow-card">
-        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">Study activity</h2>
+      <motion.section variants={rise} className="rounded-2xl border border-subtle bg-card p-5 shadow-card">
+        <h2 className="text-sm font-semibold text-ink">Study activity</h2>
         <div className="mt-3">
           <ActivityHeatmap activityLog={activityLog} today={today} />
         </div>
       </motion.section>
 
       {/* Topic status breakdown */}
-      <motion.section variants={rise} className="mt-6 rounded-2xl border border-subtle bg-card p-5 shadow-card">
-        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">Topic breakdown</h2>
+      <motion.section variants={rise} className="rounded-2xl border border-subtle bg-card p-5 shadow-card">
+        <h2 className="text-sm font-semibold text-ink">Topic breakdown</h2>
         <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-muted">
           {STATUS_BAR.map((s) => {
             const pct = totalTopics ? (statusCounts[s.key] / totalTopics) * 100 : 0;
@@ -143,16 +144,17 @@ export const InsightsPage: React.FC = () => {
           ))}
         </div>
       </motion.section>
+      </div>
 
       {/* Per-track mastery */}
       <motion.section variants={rise} className="mt-6 rounded-2xl border border-subtle bg-card p-5 shadow-card">
-        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">Progress by track</h2>
+        <h2 className="text-sm font-semibold text-ink">Progress by track</h2>
         <div className="mt-4 space-y-3.5">
           {insights.tracks.map((t) => (
             <div key={t.slug}>
               <div className="flex items-center justify-between text-sm">
                 <span className="font-semibold text-ink">{t.title}</span>
-                <span className="font-mono text-xs font-medium text-ink-subtle">
+                <span className="text-sm font-medium text-ink-subtle">
                   {t.done}/{t.total} · {t.pct}%
                 </span>
               </div>

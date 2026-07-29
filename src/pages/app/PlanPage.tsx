@@ -18,7 +18,7 @@ export const PlanPage: React.FC = () => {
   );
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 md:px-12">
+    <div className="w-full py-0">
       <header className="mb-5">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">Study planner</h1>
         <p className="mt-1 text-sm text-ink-muted">
@@ -26,10 +26,10 @@ export const PlanPage: React.FC = () => {
         </p>
       </header>
 
-      <div className="space-y-5">
+      <div className="grid gap-8 xl:grid-cols-2 xl:items-stretch">
         <ProfileEditor profile={profile} onUpdate={updateProfile} />
         {tracksLoading ? (
-          <div className="flex items-center justify-center rounded-2xl border border-subtle bg-card py-12 shadow-card" role="status">
+          <div className="flex min-h-48 items-center justify-center rounded-2xl border border-subtle bg-card py-12 shadow-card" role="status">
             <Loader2 className="h-6 w-6 animate-spin text-accent" />
             <span className="sr-only">Loading curriculum…</span>
           </div>

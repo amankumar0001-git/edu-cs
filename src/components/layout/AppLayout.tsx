@@ -21,7 +21,7 @@ export const AppLayout: React.FC = () => {
       <Header />
       <PrimaryNav />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-12 md:py-8">
+      <main className="min-w-0 w-full flex-1 app-gutter py-6 md:py-8">
         {tracksLoading ? (
           <PageSkeleton />
         ) : tracksError || tracks.length === 0 ? (

@@ -26,7 +26,7 @@ export const RecommendationsCard: React.FC<{
 
   return (
     <div className="rounded-2xl border border-subtle bg-card p-5 shadow-card">
-      <h3 className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-ink-subtle">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
         <Sparkles className="h-3.5 w-3.5 text-accent" /> What to do next
       </h3>
       <ul className="mt-3 space-y-2">
@@ -42,9 +42,9 @@ export const RecommendationsCard: React.FC<{
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-ink">{rec.title}</span>
-                <span className="block text-xs text-ink-muted">{rec.detail}</span>
+                <span className="mt-0.5 block text-sm leading-snug text-ink-muted">{rec.detail}</span>
               </span>
-              <span className="hidden shrink-0 items-center gap-1 text-xs font-semibold text-accent group-hover:flex">
+              <span className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-accent group-hover:flex">
                 {rec.action.label} <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </button>

@@ -15,6 +15,7 @@ import { installGlobalErrorHandlers, initErrorMonitoring } from './lib/errorRepo
 // Self-hosted variable fonts (M5) — no external Google Fonts request (perf + privacy).
 // Geist = body/UI, Sora = display headings, JetBrains Mono = code + numeric/labels.
 import '@fontsource-variable/geist';
+import '@fontsource-variable/inter';
 import '@fontsource-variable/sora';
 import '@fontsource-variable/jetbrains-mono';
 import './index.css';
