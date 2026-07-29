@@ -26,7 +26,7 @@ export const VerifyEmailBanner: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200 md:px-12">
+    <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 app-gutter py-2 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
       <MailWarning className="h-4 w-4 shrink-0" />
       <span className="min-w-0 flex-1">
         Verify your email to secure your account. We sent a link to{' '}

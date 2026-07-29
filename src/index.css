@@ -19,50 +19,54 @@
 :root {
   color-scheme: light;
 
-  /* surfaces — cool porcelain, never pure white */
-  --surface: #f5f6f9;   /* app background */
+  /* The authenticated workspace is intentionally fluid. Gutters grow with
+   * the viewport while content keeps a comfortable edge on small devices. */
+  --app-gutter: clamp(1rem, 3.25vw, 4rem);
+
+  /* surfaces — quiet, warm-leaning neutrals that keep learning content clear */
+  --surface: #f7f8fc;   /* app background */
   --card: #ffffff;      /* cards, drawers, menus */
   --elevated: #ffffff;  /* header/nav (used with /85 blur) */
-  --muted: #eceef3;     /* subtle fills, progress tracks, hover rows */
+  --muted: #eef2f7;     /* subtle fills, progress tracks, hover rows */
 
   /* ink / text */
-  --ink: #15171d;       /* primary text */
-  --ink-muted: #565d6b; /* secondary */
-  --ink-subtle: #8b93a1;/* tertiary / icons */
+  --ink: #182235;       /* primary text */
+  --ink-muted: #526078; /* secondary */
+  --ink-subtle: #718097;/* tertiary / icons */
 
   /* borders */
-  --subtle: #e6e8ee;    /* default hairline */
-  --strong: #d3d7e0;    /* hover / emphasis */
+  --subtle: #e2e7ef;    /* default hairline */
+  --strong: #c9d2df;    /* hover / emphasis */
 
-  /* accent — electric indigo, deepened for AA on white */
-  --accent: #5b57f0;
-  --accent-hover: #4a46d6;
+  /* accent — clear blue for actions and wayfinding */
+  --accent: #3f5fe8;
+  --accent-hover: #304dcc;
   --accent-fg: #ffffff;
-  --accent-soft: #ecebff;
-  --accent-soft-fg: #4b46cf;
+  --accent-soft: #eaf0ff;
+  --accent-soft-fg: #2f4db7;
 
   /* second accent — violet; drives glows + gradient meshes only */
   --accent-2: #8b5cf6;
 
   /* inverse interactive (primary buttons, active pills) — near-black */
-  --contrast: #15171d;
+  --contrast: #182235;
   --contrast-fg: #ffffff;
 
   /* decorative dark showcase panel — stays graphite in BOTH themes */
   --panel: #0d0f15;
 
   /* focus ring */
-  --ring: rgba(91, 87, 240, 0.4);
+  --ring: rgba(63, 95, 232, 0.42);
 
   /* atmosphere — grid dots + corner glows */
   --grid-dot: rgba(30, 35, 80, 0.05);
-  --glow-a: rgba(91, 87, 240, 0.10);
+  --glow-a: rgba(63, 95, 232, 0.08);
   --glow-b: rgba(139, 92, 246, 0.07);
 
   /* elevation — soft, cool-tinted, layered */
-  --shadow-card: 0 1px 2px rgba(16, 18, 28, 0.05), 0 8px 24px -12px rgba(16, 18, 28, 0.14);
-  --shadow-pop: 0 2px 6px rgba(16, 18, 28, 0.06), 0 18px 48px -14px rgba(16, 18, 28, 0.22);
-  --shadow-glow: 0 0 0 1px rgba(91, 87, 240, 0.14), 0 14px 40px -12px rgba(91, 87, 240, 0.30);
+  --shadow-card: 0 1px 2px rgba(16, 26, 48, 0.04), 0 8px 24px -14px rgba(16, 26, 48, 0.16);
+  --shadow-pop: 0 2px 6px rgba(16, 26, 48, 0.06), 0 18px 48px -14px rgba(16, 26, 48, 0.20);
+  --shadow-glow: 0 0 0 1px rgba(63, 95, 232, 0.16), 0 14px 40px -12px rgba(63, 95, 232, 0.24);
 }
 
 .dark {
@@ -81,24 +85,24 @@
   --strong: #2f3441;
 
   /* electric indigo — light enough to read on graphite, carries dark fg */
-  --accent: #7d7bff;
-  --accent-hover: #9a98ff;
+  --accent: #8ea8ff;
+  --accent-hover: #adc0ff;
   --accent-fg: #0a0b0e;      /* near-black text on the accent fill */
-  --accent-soft: rgba(125, 123, 255, 0.15);
-  --accent-soft-fg: #bbb9ff;
+  --accent-soft: rgba(103, 137, 255, 0.16);
+  --accent-soft-fg: #c1ceff;
 
-  --accent-2: #a06bff;
+  --accent-2: #b38bff;
 
   --contrast: #f2f3f7;       /* inverts to near-white */
   --contrast-fg: #0a0b0e;
 
   --panel: #0c0e14;          /* lifts off the darker page bg via glow, not tone */
 
-  --ring: rgba(125, 123, 255, 0.5);
+  --ring: rgba(142, 168, 255, 0.5);
 
   --grid-dot: rgba(150, 160, 255, 0.05);
-  --glow-a: rgba(125, 123, 255, 0.14);
-  --glow-b: rgba(160, 107, 255, 0.10);
+  --glow-a: rgba(142, 168, 255, 0.13);
+  --glow-b: rgba(179, 139, 255, 0.09);
 
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 28px -12px rgba(0, 0, 0, 0.7);
   --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.5), 0 24px 60px -16px rgba(0, 0, 0, 0.8);
@@ -127,8 +131,8 @@
 }
 
 @theme {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Sora Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -141,12 +145,29 @@
     text-rendering: optimizeLegibility;
   }
   body {
+    min-width: 320px;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    letter-spacing: -0.006em;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+  #root {
+    min-height: 100dvh;
+  }
+  body {
     font-feature-settings: "cv01", "ss01";
   }
   /* Display face gets tighter tracking + optical sizing for headline weight. */
   h1, h2, h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -180,6 +201,10 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  .app-gutter {
+    padding-inline: var(--app-gutter);
   }
 
   /* Atmospheric app background: two corner glows + a fine dot grid, anchored so

@@ -7,7 +7,7 @@ import { Skeleton } from '../ui';
  * hidden from assistive tech (role=status + sr-only label for screen readers).
  */
 export const PageSkeleton: React.FC = () => (
-  <div className="mx-auto w-full max-w-5xl px-4 py-8 md:px-0" role="status" aria-live="polite">
+  <div className="w-full py-0" role="status" aria-live="polite">
     <span className="sr-only">Loading…</span>
     <Skeleton className="h-8 w-52" />
     <Skeleton className="mt-3 h-4 w-72" />

@@ -15,7 +15,7 @@ export const SubjectDrawerHeader: React.FC<{
     <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-indigo-500/25 blur-3xl" />
     <div className="relative flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">
+        <p className="text-xs font-semibold tracking-wide text-indigo-200/80">
           {subject.code} · {subject.trackSlug}
         </p>
         <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight">{subject.title}</h2>
@@ -29,7 +29,7 @@ export const SubjectDrawerHeader: React.FC<{
         <X className="h-5 w-5" />
       </button>
     </div>
-    <div className="relative mt-3 flex flex-wrap items-center gap-2 font-mono text-[11px]">
+    <div className="relative mt-4 flex flex-wrap items-center gap-2 text-sm">
       <span className="rounded-full border border-white/10 bg-white/10 px-3 py-1">Difficulty {subject.difficulty}/5</span>
       {subject.estHours && <span className="rounded-full border border-white/10 bg-white/10 px-3 py-1">~{subject.estHours}h</span>}
       {totalTopics > 0 && (

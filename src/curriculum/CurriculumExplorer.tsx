@@ -92,11 +92,11 @@ export const CurriculumExplorer: React.FC<{
       {visibleTracks.map((track) => (
         <section key={track.slug}>
           <div className="mb-3">
-            <div className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-accent">
+              <div className="flex items-center gap-2 text-sm font-semibold tracking-wide text-accent">
               {TRACK_ICON[track.kind]} {track.title}
             </div>
             {track.description && !q && (
-              <p className="mt-1.5 max-w-2xl text-sm text-ink-muted">{track.description}</p>
+              <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-ink-muted">{track.description}</p>
             )}
           </div>
 
@@ -111,7 +111,7 @@ export const CurriculumExplorer: React.FC<{
                   type="button"
                   onClick={() => onOpenSubject(s.slug)}
                   title={locked ? 'Recommended prerequisites first — tap to preview' : undefined}
-                  className={`group relative flex flex-col rounded-2xl border p-4 text-left shadow-card transition-all duration-200 ${
+                  className={`group relative flex flex-col rounded-2xl border p-5 text-left shadow-card transition-all duration-200 ${
                     prog.complete
                       ? 'border-emerald-200 bg-emerald-50/60 hover:-translate-y-0.5 hover:shadow-pop dark:border-emerald-500/20 dark:bg-emerald-500/10'
                       : locked
@@ -131,10 +131,10 @@ export const CurriculumExplorer: React.FC<{
                       <ArrowRight className="w-4 h-4 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
                     )}
                   </div>
-                  <p className={`mt-1.5 font-semibold tracking-tight ${locked ? 'text-ink-muted' : 'text-ink'}`}>{s.title}</p>
-                  {s.description && <p className="mt-1 line-clamp-2 text-xs text-ink-muted">{s.description}</p>}
+                  <p className={`mt-2 text-base font-semibold leading-snug tracking-tight ${locked ? 'text-ink-muted' : 'text-ink'}`}>{s.title}</p>
+                  {s.description && <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-ink-muted">{s.description}</p>}
 
-                  <div className="mt-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-subtle">
+                  <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-ink-subtle">
                     <span>Diff {s.difficulty}/5</span>
                     {s.estHours && <span>· ~{s.estHours}h</span>}
                     {s.topicCount > 0 && <span>· {s.topicCount} topics</span>}
@@ -151,7 +151,7 @@ export const CurriculumExplorer: React.FC<{
                             style={{ width: `${prog.pct}%` }}
                           />
                         </div>
-                        <p className="mt-1.5 font-mono text-[10px] font-medium text-ink-subtle">
+                        <p className="mt-1.5 text-xs font-medium text-ink-subtle">
                           {prog.done}/{prog.total} topics · {prog.pct}%
                         </p>
                       </div>

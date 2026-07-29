@@ -15,7 +15,7 @@ export const Header: React.FC = () => {
   const { installPrompt, handleInstall } = useInstall();
 
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-subtle bg-elevated/80 px-4 py-3 backdrop-blur-xl md:px-12 md:py-4">
+    <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-subtle bg-elevated/80 app-gutter py-3 backdrop-blur-xl md:py-4">
       <div className="flex min-w-0 items-center gap-3">
         <Link
           to="/app/dashboard"
@@ -27,7 +27,7 @@ export const Header: React.FC = () => {
           </span>
           <div className="min-w-0">
             <span className="block truncate font-display text-base font-semibold tracking-tight md:text-lg">Lattice</span>
-            <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-ink-subtle sm:block">
+            <span className="hidden text-[11px] font-medium tracking-wide text-ink-subtle sm:block">
               Foundations → Core CS → AI/ML → Robotics
             </span>
           </div>

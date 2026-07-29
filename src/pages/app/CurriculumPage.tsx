@@ -19,7 +19,7 @@ export const CurriculumPage: React.FC = () => {
 
   return (
     <>
-      <div className="mx-auto max-w-7xl px-4 pt-6 md:px-12">
+      <div className="pt-0">
         <div className="inline-flex rounded-xl border border-subtle bg-card p-1 shadow-card">
           {([
             { id: 'list', label: 'List', icon: <List className="h-4 w-4" /> },
@@ -42,7 +42,7 @@ export const CurriculumPage: React.FC = () => {
       </div>
 
       {mode === 'graph' ? (
-        <div className="mx-auto max-w-7xl px-4 py-6 md:px-12">
+        <div className="py-6">
           {graph ? (
             <DependencyGraph graph={graph} bySlug={bySlug} completed={completed} onOpenSubject={openSubject} />
           ) : (

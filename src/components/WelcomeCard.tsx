@@ -42,11 +42,11 @@ export const WelcomeCard: React.FC<WelcomeCardProps> = ({ firstSubjectTitle, onS
           <LogoMark size={24} />
         </span>
         <div className="min-w-0">
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-subtle">
+          <p className="text-xs font-semibold tracking-wide text-accent">
             A quick hello
           </p>
-          <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Welcome to Lattice.</h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-muted">
+          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink">Welcome to Lattice.</h2>
+          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-muted">
             This is a full path through Computer Science, AI, and robotics — but you only ever take one step at a time,
             and every subject opens up once you’re ready for it. You’re not behind, and there’s no clock.
           </p>
