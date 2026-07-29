@@ -139,16 +139,16 @@ export const Dashboard: React.FC<{
             </span>
           )}
 
-          <p className="relative font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-indigo-300/80">
+          <p className="relative text-xs font-semibold tracking-wide text-indigo-200/90">
             Your learning path
           </p>
           <div className="relative mt-3 flex items-end gap-3">
             <span className="bg-gradient-to-br from-white via-indigo-100 to-violet-200 bg-clip-text font-display text-5xl font-semibold leading-none tracking-tight text-transparent md:text-6xl">
               {overall}%
             </span>
-            <span className="mb-1.5 text-sm text-white/50">complete</span>
+            <span className="mb-1.5 text-base text-white/60">complete</span>
           </div>
-          <p className="relative mt-2 max-w-md text-sm leading-relaxed text-white/60">
+          <p className="relative mt-2 max-w-xl text-[15px] leading-relaxed text-white/70">
             {enc.body}
           </p>
           {enc.milestone && (
@@ -169,13 +169,13 @@ export const Dashboard: React.FC<{
 
         {/* Continue / recommended next */}
         <motion.div variants={rise} className="relative overflow-hidden rounded-3xl border border-subtle bg-card p-6 shadow-card">
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-subtle">
+          <p className="text-xs font-semibold tracking-wide text-ink-muted">
             {showContinue ? 'Continue where you left off' : 'Recommended next'}
           </p>
           {showContinue ? (
             <>
               <p className="mt-2 font-display text-xl font-semibold tracking-tight">{lastSubject!.title}</p>
-              <p className="mt-1 text-xs text-ink-muted">
+              <p className="mt-1 text-sm text-ink-muted">
                 {lastProg!.done}/{lastProg!.total} topics · {lastProg!.pct}%
               </p>
               <Button size="sm" onClick={() => onOpenSubject(lastSubject!.slug)} className="mt-4">
@@ -185,7 +185,7 @@ export const Dashboard: React.FC<{
           ) : nextUp ? (
             <>
               <p className="mt-2 font-display text-xl font-semibold tracking-tight">{nextUp.title}</p>
-              <p className="mt-1 text-xs text-ink-muted">
+              <p className="mt-1 text-sm text-ink-muted">
                 {nextUp.code} · Difficulty {nextUp.difficulty}/5{nextUp.estHours ? ` · ~${nextUp.estHours}h` : ''}
               </p>
               <Button size="sm" onClick={() => onOpenSubject(nextUp.slug)} className="mt-4">
@@ -209,7 +209,7 @@ export const Dashboard: React.FC<{
 
       <motion.div variants={rise}>
         <div className="mb-3 flex items-center gap-3">
-          <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-ink-subtle">
+            <h3 className="text-sm font-semibold text-ink">
             Progress by track
           </h3>
           <div className="rule-fade flex-1" />
@@ -237,10 +237,10 @@ export const Dashboard: React.FC<{
                   <span className={`grid h-8 w-8 place-items-center rounded-lg ring-1 ${acc.chip}`}>
                     {TRACK_ICON[t.kind]}
                   </span>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink-muted">{t.title}</span>
+                  <span className="text-xs font-semibold tracking-wide text-ink-muted">{t.title}</span>
                 </div>
                 <p className="mt-3 font-display text-3xl font-semibold tracking-tight">{pct}%</p>
-                <p className="text-xs text-ink-muted">
+                <p className="text-sm text-ink-muted">
                   {done}/{total} subjects
                 </p>
                 <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">

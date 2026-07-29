@@ -50,7 +50,7 @@ const Field: React.FC<{ icon: React.ReactNode; label: string; children: React.Re
   children,
 }) => (
   <div>
-    <div className="flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
+    <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-ink-muted">
       {icon} {label}
     </div>
     <div className="mt-2.5">{children}</div>
@@ -65,7 +65,7 @@ export const ProfileEditor: React.FC<{
 
   return (
     <div className="rounded-2xl border border-subtle bg-card p-5 shadow-card">
-      <h2 className="font-mono text-[13px] font-medium uppercase tracking-[0.16em] text-ink-subtle">Your study profile</h2>
+      <h2 className="text-sm font-semibold text-ink">Your study profile</h2>
       <div className="mt-4 grid gap-5 sm:grid-cols-2">
         <Field icon={<Target className="h-3 w-3" />} label="Goal">
           <Pills value={profile.goal} options={GOALS} onChange={(goal) => onUpdate({ goal })} />

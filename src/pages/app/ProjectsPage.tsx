@@ -60,7 +60,7 @@ export const ProjectsPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 md:px-12">
+    <div className="w-full py-0">
       <header className="flex items-center gap-3">
         <div className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-soft text-accent ring-1 ring-accent/20 shadow-card">
           <Rocket className="h-5 w-5" />
@@ -80,13 +80,13 @@ export const ProjectsPage: React.FC = () => {
           cta={{ label: EMPTY_STATES.projects.cta, to: '/app/curriculum' }}
         />
       ) : (
-        <div className="mt-8 space-y-8">
+        <div className="mt-8 grid gap-6 xl:grid-cols-3">
           {GROUPS.map((group) => {
             const items = byStatus(group.status);
             if (!items.length) return null;
             return (
-              <section key={group.status}>
-                <h2 className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
+              <section key={group.status} className="min-w-0">
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
                   {group.icon} {group.label} · {items.length}
                 </h2>
                 <div className="mt-3 space-y-2">
@@ -99,8 +99,8 @@ export const ProjectsPage: React.FC = () => {
           })}
 
           {otherProjects.length > 0 && (
-            <section>
-              <h2 className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
+            <section className="min-w-0 xl:col-span-3">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Rocket className="h-4 w-4" /> Other · {otherProjects.length}
               </h2>
               <div className="mt-3 space-y-2">

@@ -14,7 +14,7 @@ const NAV: { to: string; label: string; detail: string; icon: React.ReactNode; e
 /** Primary in-app navigation. Real routes so each view is linkable and bookmarkable. */
 export const PrimaryNav: React.FC = () => (
   <nav className="border-b border-subtle bg-surface/70 backdrop-blur-xl">
-    <div className="mx-auto max-w-7xl px-4 py-2.5 md:px-12">
+    <div className="app-gutter py-2.5">
       <div className="no-scrollbar flex gap-2 overflow-x-auto">
         {NAV.map((item) => (
           <NavLink
@@ -38,7 +38,7 @@ export const PrimaryNav: React.FC = () => (
                   <span className="text-sm font-semibold tracking-tight">{item.label}</span>
                 </div>
                 <p
-                  className={`mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] ${
+                  className={`mt-1 text-[11px] font-medium leading-tight tracking-normal ${
                     isActive ? 'text-accent/70' : 'text-ink-subtle'
                   }`}
                 >

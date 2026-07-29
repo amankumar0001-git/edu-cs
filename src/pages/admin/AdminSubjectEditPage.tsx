@@ -98,7 +98,7 @@ export const AdminSubjectEditPage: React.FC = () => {
   const blockSave = !dirty || saveState === 'saving' || errors.length > 0;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 md:px-12">
+    <div className="w-full py-0">
       <div className="flex items-center justify-between gap-3">
         <Link to="/app/admin" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted transition-colors hover:text-accent">
           <ArrowLeft className="h-4 w-4" /> All subjects

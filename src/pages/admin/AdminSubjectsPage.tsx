@@ -29,7 +29,7 @@ export const AdminSubjectsPage: React.FC = () => {
   }, [rows, query]);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 md:px-12">
+    <div className="w-full py-0">
       <header className="flex items-center gap-3">
         <div className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-soft text-accent ring-1 ring-accent/20 shadow-card">
           <Shield className="h-5 w-5" />

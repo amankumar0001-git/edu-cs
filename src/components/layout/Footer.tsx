@@ -42,7 +42,7 @@ const SOCIALS: { label: string; href: string; icon: React.ReactNode }[] = [
 /** Site-wide footer, shared by the public and in-app layouts. */
 export const Footer: React.FC = () => (
   <footer className="border-t border-subtle bg-surface">
-    <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-12">
+    <div className="app-gutter grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
       <div className="max-w-xs">
         <Link to="/" className="inline-flex items-center gap-2 text-ink" aria-label="Lattice — home">
           <Logo size={28} variant="full" />
@@ -84,7 +84,7 @@ export const Footer: React.FC = () => (
     </div>
 
     <div className="border-t border-subtle">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-ink-subtle sm:flex-row md:px-12">
+      <div className="app-gutter flex flex-col items-center justify-between gap-2 py-5 text-xs text-ink-subtle sm:flex-row">
         <p>© {new Date().getFullYear()} Lattice. All rights reserved.</p>
         <p className="font-mono uppercase tracking-widest">Structure your mastery.</p>
       </div>
