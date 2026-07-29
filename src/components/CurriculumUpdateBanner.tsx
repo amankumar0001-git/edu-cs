@@ -53,7 +53,7 @@ export const CurriculumUpdateBanner: React.FC = () => {
   if (!show) return null;
 
   return (
-    <div className="flex items-center gap-3 border-b border-accent/20 bg-accent-soft px-4 py-2 text-sm text-accent-soft-fg md:px-12">
+    <div className="flex items-center gap-3 border-b border-accent/20 bg-accent-soft app-gutter py-2 text-sm text-accent-soft-fg">
       <Sparkles className="h-4 w-4 shrink-0" />
       <span className="min-w-0 flex-1">
         The curriculum was updated — reopen a subject to see the latest content.

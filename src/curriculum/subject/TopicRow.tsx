@@ -43,7 +43,7 @@ export const TopicRow: React.FC<{
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`font-semibold ${done ? 'text-ink-subtle' : 'text-ink'}`}>{topic.title}</span>
-          <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] ${importanceStyle[topic.importance]}`}>
+          <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize tracking-normal ${importanceStyle[topic.importance]}`}>
             {topic.importance}
           </span>
         </div>
@@ -62,7 +62,7 @@ export const TopicRow: React.FC<{
         {topic.subtopics.length > 0 && (
           <ul className="mt-2 space-y-1">
             {topic.subtopics.map((st) => (
-              <li key={st.id} className="text-sm text-ink-muted">
+            <li key={st.id} className="text-[15px] leading-relaxed text-ink-muted">
                 <span className="font-semibold text-ink">• {st.title}</span>
                 {st.notes && <span className="text-ink-muted"> — {st.notes}</span>}
               </li>
@@ -79,7 +79,7 @@ export const TopicRow: React.FC<{
         <button
           type="button"
           onClick={onToggleAi}
-          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
         >
           <Sparkles className="h-3.5 w-3.5" />
           {aiOpen ? 'Hide AI tutor' : 'Ask the AI tutor'}

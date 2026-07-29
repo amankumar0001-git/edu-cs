@@ -36,7 +36,7 @@ export const ChapterList: React.FC<{
 
   return (
     <div className="space-y-3">
-      <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">Chapters & topics</h3>
+      <h3 className="text-sm font-semibold text-ink">Chapters and topics</h3>
       {chapters.length === 0 && <p className="text-sm text-ink-subtle">Detailed content coming soon.</p>}
       {chapters.map((ch) => {
         const isOpen = open[ch.id];
@@ -51,10 +51,10 @@ export const ChapterList: React.FC<{
             >
               <div className="min-w-0">
                 <p className="font-semibold tracking-tight text-ink">{ch.title}</p>
-                {ch.summary && <p className="mt-0.5 text-xs text-ink-muted">{ch.summary}</p>}
+                {ch.summary && <p className="mt-1 text-sm leading-relaxed text-ink-muted">{ch.summary}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <span className="font-mono text-[10px] font-medium text-ink-subtle">
+                <span className="text-xs font-semibold text-ink-subtle">
                   {chDone}/{ch.topics.length}
                 </span>
                 <ChevronDown className={`h-5 w-5 text-ink-subtle transition-transform ${isOpen ? 'rotate-180' : ''}`} />
