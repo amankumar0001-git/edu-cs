@@ -16,10 +16,11 @@ const parseAiErrorMessage = (message: string): string => {
 
   const payload = match[1];
   try {
-    const parsed = JSON.parse(payload);
+    const parsed: unknown = JSON.parse(payload);
     if (typeof parsed === 'object' && parsed !== null) {
-      if ('detail' in parsed) return String((parsed as any).detail);
-      if ('message' in parsed) return String((parsed as any).message);
+      const obj = parsed as Record<string, unknown>;
+      if (typeof obj['detail'] === 'string') return obj['detail'];
+      if (typeof obj['message'] === 'string') return obj['message'];
     }
   } catch {
     return payload;

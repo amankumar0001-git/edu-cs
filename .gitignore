@@ -37,6 +37,9 @@ rclone.conf
 # --- editor / OS / hosting ---
 .DS_Store
 .vercel
+# Kiro / Kilo AI IDE state
+.kiro/
+.kilo/
 
 # --- logs ---
 *.log

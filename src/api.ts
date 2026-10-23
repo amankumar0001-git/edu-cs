@@ -61,7 +61,15 @@ type TokenPair = {
   token_type: string;
 };
 
-const apiUrl = '/api/v1';
+// API base. Same-origin '/api/v1' by default: the Vite dev server proxies /api
+// to the backend (see vite.config.ts), and the nginx/Docker deployment serves
+// the SPA and the API from one origin. A split deployment (e.g. frontend on
+// Vercel, API on its own host — where no proxy exists and relative calls 404
+// inside the CDN) sets VITE_API_BASE_URL at build time to the FULL public base
+// including the /api/v1 prefix, e.g. https://api.example.com/api/v1.
+const configuredApiBase = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+export const apiUrl: string = configuredApiBase || '/api/v1';
+
 const ACCESS_KEY = 'roadmap_access_token';
 const REFRESH_KEY = 'roadmap_refresh_token';
 

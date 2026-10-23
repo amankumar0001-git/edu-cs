@@ -78,6 +78,42 @@ Backups, restore drills, and the full environment checklist live in [`docs/OPERA
 CI (`.github/workflows/ci.yml`) runs ruff + mypy + pytest (against a Postgres service) and the frontend
 typecheck + build + Vitest on every push.
 
+## Split deployment (frontend on Vercel, backend on its own host)
+
+The SPA calls the API at a **relative** `/api/v1` path. That works in dev (the Vite dev server proxies
+`/api` → `:8010`) and in the Docker stack (nginx proxies `/api`), but a static host like Vercel has **no
+proxy**: without extra config every API call from the deployed site 404s inside the CDN and never reaches
+your backend. Pick one of the two options below — don't mix them.
+
+**Option A — proxy `/api` on Vercel (same-origin, no CORS needed).** Commit a `vercel.json` next to
+`package.json` pointing at your public backend host:
+
+```json
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://YOUR-BACKEND-HOST/api/$1" }
+  ]
+}
+```
+
+The browser keeps talking to your Vercel origin, so no CORS configuration is required. (Other Vercel
+project settings: framework preset Vite, build `npm run build`, output `dist`.)
+
+**Option B — call the backend origin directly.** Set a build-time env var on the frontend host
+(`VITE_API_BASE_URL=https://YOUR-BACKEND-HOST/api/v1` — full base *including* `/api/v1`), and allow the
+frontend origin on the backend:
+
+```bash
+BACKEND_CORS_ORIGINS=https://your-app.vercel.app   # browser CORS
+FRONTEND_URL=https://your-app.vercel.app           # OAuth redirects + links
+ALLOWED_FRONTEND_ORIGINS=https://your-app.vercel.app  # OAuth handoff allow-list
+```
+
+Either way the backend must be **publicly reachable over HTTPS** (a `localhost` or LAN address will not
+work — the browser, not the build machine, calls it). If you use Google sign-in, also register the
+resulting public callback URL (`…/api/v1/auth/google/callback`) as `GOOGLE_REDIRECT_URI` and in the
+Google Cloud console.
+
 ## Project direction
 
 See [`docs/FEATURE_BACKLOG.md`](docs/FEATURE_BACKLOG.md) for the prioritized roadmap of upcoming features, and
