@@ -60,7 +60,9 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    # L10: public production deployments should not advertise their complete
+    # endpoint schema by default. Local development remains unchanged.
+    openapi_url=(f"{settings.API_V1_STR}/openapi.json" if settings.openapi_enabled else None),
     lifespan=lifespan,
 )
 

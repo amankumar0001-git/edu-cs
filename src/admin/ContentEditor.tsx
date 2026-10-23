@@ -46,10 +46,10 @@ export const ContentEditor: React.FC<{
       <div className="grid gap-5 sm:grid-cols-2">
         {TAG_FIELDS.map(({ key, label }) => (
           <TagListEditor
-            key={key}
+            key={key as string}
             label={label}
-            items={content[key]}
-            onChange={(next) => onChange({ ...content, [key]: next })}
+            items={content[key as keyof SubjectContent] as string[]}
+            onChange={(next) => onChange({ ...content, [key as string]: next })}
           />
         ))}
       </div>

@@ -119,7 +119,7 @@ def _enqueue_verification_email(
 
 @router.post("/register", response_model=schemas.TokenPair)
 @limiter.limit(settings.RATE_LIMIT_AUTH)
-def register(
+async def register(
     request: Request,
     *,
     db: Session = Depends(get_db),
@@ -149,7 +149,7 @@ def register(
 
 @router.post("/login", response_model=schemas.TokenPair)
 @limiter.limit(settings.RATE_LIMIT_AUTH)
-def login(
+async def login(
     request: Request, *, db: Session = Depends(get_db), credentials: schemas.LoginRequest
 ) -> Any:
     """Email + password login (JSON), returns access + refresh tokens."""
@@ -195,7 +195,7 @@ def login_access_token(
 
 @router.post("/refresh", response_model=schemas.TokenPair)
 @limiter.limit(settings.RATE_LIMIT_AUTH)
-def refresh_tokens(
+async def refresh_tokens(
     request: Request, *, db: Session = Depends(get_db), body: schemas.RefreshRequest
 ) -> Any:
     """Rotate a refresh token: validate, revoke the old one, issue a new pair.
@@ -227,7 +227,7 @@ def refresh_tokens(
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(*, db: Session = Depends(get_db), body: schemas.RefreshRequest) -> None:
+async def logout(*, db: Session = Depends(get_db), body: schemas.RefreshRequest) -> None:
     """Revoke a refresh token. Idempotent: unknown tokens are a no-op."""
     token_obj = crud.refresh_token.get_valid(db, raw_token=body.refresh_token)
     if token_obj:
@@ -244,13 +244,14 @@ def login_guest(request: Request, db: Session = Depends(get_db)) -> Any:
 
 
 @router.post("/upgrade", response_model=schemas.TokenPair)
-def upgrade_guest(
+async def upgrade_guest(
     *,
     db: Session = Depends(get_db),
     body: schemas.GuestUpgradeRequest,
     current_user: models.User = Depends(get_current_user),
 ) -> Any:
-    """Convert the current guest into a real account, keeping its saved progress."""
+    """Convert the current guest into a real account, keeping its saved progress.
+    Both the user mutation and token revocation run in the same transaction (M9)."""
     if not current_user.is_guest:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -270,15 +271,16 @@ def upgrade_guest(
             password=body.password,
             full_name=body.full_name,
         )
+        user = _maybe_promote_admin(db, user)
+        # Invalidate the guest's old refresh tokens in the same transaction.
+        crud.refresh_token.revoke_all_for_user(db, user_id=user.id)
+        db.commit()  # single atomic commit for upgrade + token revoke
     except IntegrityError:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="An account with this email already exists.",
         )
-    user = _maybe_promote_admin(db, user)
-    # Invalidate the guest's old refresh tokens; issue a fresh pair.
-    crud.refresh_token.revoke_all_for_user(db, user_id=user.id)
     return _issue_token_pair(db, user)
 
 

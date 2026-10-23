@@ -11,6 +11,7 @@ import {
   Target,
   Sparkles,
   Lock,
+  ChevronDown,
 } from 'lucide-react';
 import { fetchSubjectDetail } from './api';
 import type { SubjectDetail } from './types';
@@ -25,6 +26,7 @@ import { ChapterList } from './subject/ChapterList';
 import { ResourceList } from './subject/ResourceRow';
 import { SubjectProjects } from './ProjectTracker';
 import { QuizSession } from './QuizSession';
+import { AiTutorPanel } from './AiTutorPanel';
 
 /**
  * Slide-over subject detail (M1). This component owns the load + overlay/motion +
@@ -64,6 +66,7 @@ export const SubjectDrawer: React.FC<{
   const [subject, setSubject] = useState<SubjectDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [quizOpen, setQuizOpen] = useState(false);
+  const [aiTutorOpen, setAiTutorOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   // Yield Escape/focus-trap to the quiz overlay while it's open (nested modal).
@@ -92,6 +95,13 @@ export const SubjectDrawer: React.FC<{
   const doneTopics = allTopicIds.filter((id) => completed.has(topicKey(id))).length;
   const pct = allTopicIds.length ? Math.round((doneTopics / allTopicIds.length) * 100) : 0;
   const allDone = allTopicIds.length > 0 && doneTopics === allTopicIds.length;
+
+  /** Rich context passed to the AI tutor: subject + chapter overview. */
+  const tutorContext = useMemo(() => {
+    if (!subject) return slug;
+    const chapters = subject.chapters.map((c) => c.title).join(', ');
+    return `${subject.title}${chapters ? ` — chapters: ${chapters}` : ''}`;
+  }, [subject, slug]);
 
   return (
     <motion.div
@@ -144,8 +154,8 @@ export const SubjectDrawer: React.FC<{
                   <div>
                     <p className="font-semibold">Smoother with a little groundwork</p>
                     <p className="mt-0.5">
-                      This tends to click best after {humanList(missing)} — but you’re welcome to explore it now and
-                      come back when you’re ready.
+                      This tends to click best after {humanList(missing)} — but you're welcome to explore it now and
+                      come back when you're ready.
                     </p>
                   </div>
                 </div>
@@ -197,6 +207,38 @@ export const SubjectDrawer: React.FC<{
                 onCycleTopicStatus={onCycleTopicStatus}
                 onToggleWeak={onToggleWeak}
               />
+
+              {/* ---- AI Tutor (collapsible) ---- */}
+              <div className="rounded-2xl border border-accent/20 bg-accent-soft/30 shadow-card">
+                <button
+                  type="button"
+                  onClick={() => setAiTutorOpen((o) => !o)}
+                  aria-expanded={aiTutorOpen}
+                  className="flex w-full items-center justify-between px-4 py-3 text-left"
+                >
+                  <span className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-accent">
+                    <Sparkles className="h-3.5 w-3.5" /> AI Tutor
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-accent transition-transform duration-200 ${aiTutorOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {aiTutorOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: 'easeInOut' }}
+                      className="overflow-hidden"
+                    >
+                      <div className="border-t border-accent/15 px-4 pb-4 pt-1">
+                        <AiTutorPanel context={tutorContext} />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
               <div className="space-y-5">
                 <ResourceList resources={subject.resources} />

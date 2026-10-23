@@ -69,6 +69,17 @@ def test_development_autogenerates_missing_secrets() -> None:
     assert settings.SECRET_KEY and settings.SESSION_SECRET_KEY
 
 
+def test_openapi_is_hidden_in_production_unless_explicitly_enabled() -> None:
+    common = {
+        "_env_file": None,
+        "ENVIRONMENT": "production",
+        "SECRET_KEY": "a-real-long-random-secret-value",
+        "SESSION_SECRET_KEY": "a-different-long-random-session-secret-value",
+    }
+    assert not Settings(**common).openapi_enabled
+    assert Settings(**common, OPENAPI_ENABLED=True).openapi_enabled
+
+
 def test_resolve_ai_model_ignores_untrusted_client_model() -> None:
     settings = Settings(_env_file=None)
     assert settings.resolve_ai_model("default") == settings.GROQ_MODEL

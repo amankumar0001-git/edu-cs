@@ -11,6 +11,9 @@ interface ImportMetaEnv {
   readonly VITE_SENTRY_TRACES_SAMPLE_RATE?: string;
   /** Public site URL used for SEO/OG tags. */
   readonly VITE_PUBLIC_SITE_URL?: string;
+  /** Full API base (including /api/v1) for split deployments where the SPA and
+   *  the backend live on different origins. Blank → same-origin '/api/v1'. */
+  readonly VITE_API_BASE_URL?: string;
 }
 
 interface ImportMeta {

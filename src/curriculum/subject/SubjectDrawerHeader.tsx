@@ -1,6 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import type { SubjectDetail } from '../types';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 /** Sticky drawer header (M1): identity, close, and the difficulty/hours/progress
  *  badges. On the dark --panel band, so its pills stay light in both themes. */
@@ -15,6 +16,13 @@ export const SubjectDrawerHeader: React.FC<{
     <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-indigo-500/25 blur-3xl" />
     <div className="relative flex items-start justify-between gap-3">
       <div className="min-w-0">
+        <Breadcrumbs
+          className="mb-2 opacity-70"
+          items={[
+            { label: 'Curriculum', to: '/app/curriculum' },
+            { label: subject.title },
+          ]}
+        />
         <p className="text-xs font-semibold tracking-wide text-indigo-200/80">
           {subject.code} · {subject.trackSlug}
         </p>
@@ -40,3 +48,4 @@ export const SubjectDrawerHeader: React.FC<{
     </div>
   </div>
 );
+

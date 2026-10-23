@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Download, RefreshCw } from 'lucide-react';
+import { Check, Download, RefreshCw, Search } from 'lucide-react';
 import { Logo } from '../Logo';
 import { AccountMenu } from '../AccountMenu';
 import { ThemeToggle } from '../ThemeToggle';
@@ -10,7 +10,7 @@ import { useInstall, useSync } from '../../context/AppDataContext';
 /** Signed-in app header: brand, cloud-sync status, PWA install, theme toggle, account.
  *  Reads only sync + install (no progress) so it no longer re-renders on every
  *  note keystroke / topic toggle (H1). */
-export const Header: React.FC = () => {
+export const Header: React.FC<{ onOpenPalette?: () => void }> = ({ onOpenPalette }) => {
   const { sync, syncLabel, saveNow, handleReset } = useSync();
   const { installPrompt, handleInstall } = useInstall();
 
@@ -32,6 +32,20 @@ export const Header: React.FC = () => {
             </span>
           </div>
         </Link>
+
+        {/* ⌘K palette trigger */}
+        {onOpenPalette && (
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            aria-label="Open command palette (Ctrl+K)"
+            className="hidden md:flex items-center gap-2 rounded-xl border border-subtle bg-muted/50 px-3 py-1.5 text-xs text-ink-subtle transition-colors hover:border-accent/40 hover:bg-accent-soft/40 hover:text-ink"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>Search…</span>
+            <kbd className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
+          </button>
+        )}
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
@@ -68,3 +82,4 @@ export const Header: React.FC = () => {
     </header>
   );
 };
+

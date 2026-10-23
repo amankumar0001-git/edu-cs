@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /auth/callback
+Disallow: /admin
+
+Sitemap: https://latticeedu.vercel.app/sitemap.xml

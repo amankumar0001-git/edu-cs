@@ -86,20 +86,24 @@ export const Dashboard: React.FC<{
   const showWelcome = topicsDone === 0 && !welcomeDismissed;
 
   // Motion — one orchestrated page-load with a staggered reveal (honors reduced-motion).
-  const container = {
-    hidden: {},
-    show: { transition: { staggerChildren: reduce ? 0 : 0.09, delayChildren: reduce ? 0 : 0.04 } },
-  };
+  const container = reduce
+    ? undefined
+    : {
+        hidden: {},
+        show: { transition: { staggerChildren: 0.09, delayChildren: 0.04 } },
+      };
   const rise = reduce
-    ? {}
+    ? undefined
     : {
         hidden: { opacity: 0, y: 18 },
         show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const } },
       };
-  const gridStagger = {
-    hidden: {},
-    show: { transition: { staggerChildren: reduce ? 0 : 0.06, delayChildren: reduce ? 0 : 0.12 } },
-  };
+  const gridStagger = reduce
+    ? undefined
+    : {
+        hidden: {},
+        show: { transition: { staggerChildren: 0.06, delayChildren: 0.12 } },
+      };
 
   return (
     <div className="space-y-6">

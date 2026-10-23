@@ -52,6 +52,10 @@ class Settings(BaseSettings):
 
     # API
     API_V1_STR: str = "/api/v1"
+    # Keep the interactive API schema available during local development, but
+    # do not expose application internals on a public production deployment
+    # unless an operator explicitly enables it.
+    OPENAPI_ENABLED: bool = False
     # In production these MUST be set to stable, high-entropy values (see the
     # fail-closed validator below). In dev/test a random per-process value is
     # generated automatically. A stable SECRET_KEY keeps JWTs valid across
@@ -74,6 +78,11 @@ class Settings(BaseSettings):
     def COOKIE_SECURE(self) -> bool:
         """Session-cookie Secure flag — on everywhere except local/dev/test."""
         return self.IS_PRODUCTION
+
+    @property
+    def openapi_enabled(self) -> bool:
+        """Expose OpenAPI locally; require an explicit production opt-in."""
+        return not self.IS_PRODUCTION or self.OPENAPI_ENABLED
 
     @model_validator(mode="after")
     def _validate_secrets(self) -> "Settings":
@@ -193,6 +202,9 @@ class Settings(BaseSettings):
     # Email-triggering endpoints (password reset, verification resend) — tight,
     # per-IP, to blunt enumeration + mail-bombing.
     RATE_LIMIT_EMAIL: str = "5/hour"
+    # Public full-text search endpoint (M7) — unauthenticated, so bounded
+    # per-IP to keep the GIN-indexed query from being hammered.
+    RATE_LIMIT_SEARCH: str = "60/minute"
 
     # Frontend base URL (used by OAuth redirects in Phase 1)
     FRONTEND_URL: str = "http://localhost:3002"

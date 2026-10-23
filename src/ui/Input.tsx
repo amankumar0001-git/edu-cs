@@ -42,7 +42,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         id={id}
         ref={ref}
         aria-invalid={error ? true : undefined}
-        className={cn(label && 'mt-1.5', fieldControl, error && 'border-red-400 focus:ring-red-500/25', className)}
+        className={cn(!!label && 'mt-1.5', fieldControl, error && 'border-red-400 focus:ring-red-500/25', className)}
         {...rest}
       />
       {error && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
@@ -61,7 +61,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         id={id}
         ref={ref}
         aria-invalid={error ? true : undefined}
-        className={cn(label && 'mt-1.5', fieldControl, 'resize-y', error && 'border-red-400 focus:ring-red-500/25', className)}
+        className={cn(!!label && 'mt-1.5', fieldControl, 'resize-y', error && 'border-red-400 focus:ring-red-500/25', className)}
         {...rest}
       />
       {error && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}

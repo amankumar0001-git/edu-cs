@@ -99,14 +99,15 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         full_name: Optional[str] = None,
     ) -> User:
         """Attach real credentials to a guest account, preserving its id (and
-        therefore its saved progress)."""
+        therefore its saved progress). Both mutations run in a single transaction
+        so a partial failure cannot leave the account in an inconsistent state (M9)."""
         user.email = email
         user.hashed_password = get_password_hash(password)
         user.is_guest = False
         if full_name:
             user.full_name = full_name
         db.add(user)
-        db.commit()
+        db.flush()   # validate constraints before the refresh-token revoke
         db.refresh(user)
         return user
 

@@ -10,6 +10,12 @@ import React, {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  ACTIVITY_RETENTION_DAYS,
+  HYDRATE_RETRY_BASE_MS,
+  MAX_HYDRATE_ATTEMPTS,
+  SAVE_DEBOUNCE_MS,
+} from '../constants';
+import {
   ApiError,
   fetchProgress,
   saveProgress,
@@ -206,7 +212,6 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   // Cap the activity map so it can't grow unbounded (and eventually breach the
   // server-side size cap); the heatmap only needs ~16 weeks of history.
-  const ACTIVITY_RETENTION_DAYS = 400;
 
   // A genuine study action: marks touched AND tallies today (local day) for the
   // streak/heatmap, pruning history beyond the retention window.
@@ -482,10 +487,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      for (let attempt = 0; attempt < 3 && !cancelled; attempt += 1) {
+      for (let attempt = 0; attempt < MAX_HYDRATE_ATTEMPTS && !cancelled; attempt += 1) {
         if (await hydrateOnce()) break;
-        if (attempt === 2) setSync('offline');
-        await new Promise((r) => window.setTimeout(r, 700 * (attempt + 1)));
+        if (attempt === MAX_HYDRATE_ATTEMPTS - 1) setSync('offline');
+        await new Promise((r) => window.setTimeout(r, HYDRATE_RETRY_BASE_MS * (attempt + 1)));
       }
     })();
     return () => {
@@ -535,7 +540,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setSync((s) => (s === 'connected' ? 'saving' : s));
     const timer = window.setTimeout(() => {
       saveNow();
-    }, 1000);
+    }, SAVE_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [saveNow, savingEnabled]);
 

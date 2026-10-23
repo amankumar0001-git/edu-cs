@@ -49,12 +49,14 @@ export const InsightsPage: React.FC = () => {
     insights.projects.total === 0;
 
   const reduce = useReducedMotion();
-  const container = {
-    hidden: {},
-    show: { transition: { staggerChildren: reduce ? 0 : 0.07, delayChildren: reduce ? 0 : 0.03 } },
-  };
+  const container = reduce
+    ? undefined
+    : {
+        hidden: {},
+        show: { transition: { staggerChildren: 0.07, delayChildren: 0.03 } },
+      };
   const rise = reduce
-    ? {}
+    ? undefined
     : {
         hidden: { opacity: 0, y: 16 },
         show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } },

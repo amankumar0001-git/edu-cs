@@ -46,3 +46,7 @@ from .admin import (  # noqa
     TopicContentIn,
     TopicContentOut,
 )
+from .search import (  # noqa
+    SearchHit,
+    SearchResultsOut,
+)
