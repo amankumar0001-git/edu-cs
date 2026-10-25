@@ -267,15 +267,18 @@ class Settings(BaseSettings):
     GROQ_API_URL: str = "https://api.groq.com/openai/v1/chat/completions"
     # Real, current Groq model. The client's `model` field is ignored unless it is
     # in GROQ_ALLOWED_MODELS; "default" always resolves to GROQ_MODEL.
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
-    GROQ_QUIZ_MODEL: str = "llama-3.3-70b-versatile"
+    # (llama-3.3-70b-versatile / llama-3.1-8b-instant were retired by Groq in
+    # 2026 — the free text models are now the gpt-oss and qwen ones below.)
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
+    GROQ_QUIZ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_MAX_TOKENS: int = 1024
     GROQ_QUIZ_MAX_TOKENS: int = 2048
     GROQ_TIMEOUT: float = 30.0
     # Comma-separated whitelist of client-selectable models (besides "default").
     GROQ_ALLOWED_MODELS: Annotated[List[str], NoDecode] = [
-        "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b",
     ]
     # Max characters accepted in an AI prompt (bounds cost / abuse).
     AI_PROMPT_MAX_CHARS: int = 4000
