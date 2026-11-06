@@ -48,6 +48,9 @@ rclone.conf
 .playwright-mcp/
 playwright-report/
 test-results/
+# Postman desktop app workspace state (not project code)
+.postman/
+postman/
 
 # --- dev screenshots at repo root (real PWA/OG assets live in public/) ---
 /*.png
