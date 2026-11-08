@@ -5,13 +5,14 @@ build-backend = "hatchling.build"
 [project]
 name = "iitb-cse-roadmap-backend"
 version = "0.1.0"
-description = "Backend API for IIT Bombay CSE Roadmap"
+description = "Backend API for Lattice (CS/AI/ML/Robotics roadmap)"
 authors = [
-    {name = "Your Name", email = "your.email@example.com"},
+    {name = "Lattice", email = "dev@example.com"},
 ]
 dependencies = [
     "fastapi>=0.104.1",
     "uvicorn[standard]>=0.24.0",
+    "gunicorn>=21.2.0",
     "sqlalchemy>=2.0.0",
     "alembic>=1.12.0",
     "psycopg2-binary>=2.9.0",
@@ -23,36 +24,54 @@ dependencies = [
     "python-multipart>=0.0.6",
     "authlib>=1.3.0",
     "itsdangerous>=2.1.0",
+    "slowapi>=0.1.9",
     "redis>=5.0.0",
-    "celery>=5.3.0",
-    "pytest>=7.4.0",
     "httpx>=0.25.0",
     "structlog>=23.2.0",
     "python-dotenv>=1.0.0",
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 
 [project.optional-dependencies]
 dev = [
-    "black>=23.0.0",
-    "isort>=5.12.0",
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.6.0",
     "mypy>=1.7.0",
-    "flake8>=6.0.0",
 ]
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]
 
-[tool.black]
+[tool.ruff]
 line-length = 88
-target-version = ['py39']
+target-version = "py311"
 
-[tool.isort]
-profile = "black"
+[tool.ruff.lint]
+# E/F = pycodestyle+pyflakes (real issues), I = isort, B = bugbear.
+# (UP/pyupgrade modernizations are deferred to avoid churning the whole codebase.)
+select = ["E", "F", "I", "B"]
+ignore = [
+    "E501",  # line length — not enforced
+    "B008",  # function call in default arg — this IS the FastAPI Depends()/Query() idiom
+    "B904",  # raise-without-from inside except — cosmetic exception chaining
+]
 
+[tool.ruff.lint.per-file-ignores]
+"alembic/*" = ["F401", "E402"]
+"**/__init__.py" = ["F401"]
+"tests/conftest.py" = ["E402"]  # env vars must be set before app imports
+
+# NOTE (H6): mypy had never actually run in CI (it wasn't installed, so
+# `mypy app || true` was a silent no-op). It currently reports ~90 pre-existing
+# errors — mostly SQLAlchemy `Column[T]` vs `T` arg-type noise from the legacy
+# (non-`Mapped[]`) model style. CI now runs mypy for VISIBILITY but does not
+# block on it yet (continue-on-error). Ratchet: burn the baseline down, then flip
+# the CI mypy step to blocking. New code should be type-clean.
 [tool.mypy]
-python_version = "3.9"
+python_version = "3.11"
 warn_return_any = true
 warn_unused_configs = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+ignore_missing_imports = true

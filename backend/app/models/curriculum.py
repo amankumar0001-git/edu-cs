@@ -5,10 +5,10 @@ Enum-like columns (track.kind, topic.importance, resource.type) are stored as
 plain strings and validated at the application layer to keep migrations simple.
 """
 from sqlalchemy import (
+    JSON,
     Column,
     ForeignKey,
     Integer,
-    JSON,
     String,
     Text,
     UniqueConstraint,
@@ -48,6 +48,10 @@ class Subject(Base, TimestampMixin):
     difficulty = Column(Integer, nullable=False, default=1)  # 1..5
     est_hours = Column(Integer, nullable=True)
     position = Column(Integer, nullable=False, default=0)
+    # Bumped whenever this subject's content is edited via the admin API (H11/M14),
+    # so clients can detect "curriculum updated" and answer "which version did this
+    # learner complete?".
+    content_version = Column(Integer, nullable=False, default=1)
 
     # Rich JSON fields carried over from the original roadmap content shape.
     textbooks = Column(JSON, nullable=False, default=list)

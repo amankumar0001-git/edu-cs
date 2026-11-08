@@ -1,4 +1,5 @@
 import secrets
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional, Union
 
 from sqlalchemy.orm import Session
@@ -98,14 +99,15 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         full_name: Optional[str] = None,
     ) -> User:
         """Attach real credentials to a guest account, preserving its id (and
-        therefore its saved progress)."""
+        therefore its saved progress). Both mutations run in a single transaction
+        so a partial failure cannot leave the account in an inconsistent state (M9)."""
         user.email = email
         user.hashed_password = get_password_hash(password)
         user.is_guest = False
         if full_name:
             user.full_name = full_name
         db.add(user)
-        db.commit()
+        db.flush()   # validate constraints before the refresh-token revoke
         db.refresh(user)
         return user
 
@@ -129,6 +131,33 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             return None
         if not verify_password(password, user.hashed_password):
             return None
+        return user
+
+    def set_password(self, db: Session, *, user: User, password: str) -> User:
+        """Set a new password (C3 reset). Caller is responsible for revoking the
+        user's refresh tokens so a reset logs out every device."""
+        user.hashed_password = get_password_hash(password)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user
+
+    def mark_verified(self, db: Session, *, user: User) -> User:
+        """Flip is_verified after the user proves control of their inbox (H12)."""
+        user.is_verified = True
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user
+
+    def soft_delete(self, db: Session, *, user: User) -> User:
+        """Account deletion (C4): stamp deleted_at and deactivate immediately. The
+        row is retained for a grace window, then hard-purged out of band."""
+        user.deleted_at = datetime.now(timezone.utc)
+        user.is_active = False
+        db.add(user)
+        db.commit()
+        db.refresh(user)
         return user
 
     def is_active(self, user: User) -> bool:

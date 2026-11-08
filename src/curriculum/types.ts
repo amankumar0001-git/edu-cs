@@ -40,6 +40,7 @@ export type SubjectSummary = {
   difficulty: number;
   estHours?: number | null;
   position: number;
+  contentVersion: number;
   textbooks: string[];
   concepts: string[];
   outcomes: string[];

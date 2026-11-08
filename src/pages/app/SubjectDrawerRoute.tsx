@@ -3,13 +3,16 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { SubjectDrawer } from '../../curriculum/SubjectDrawer';
 import { missingPrereqs, prereqsMet } from '../../curriculum/progress';
-import { useAppData } from '../../context/AppDataContext';
+import { useCurriculum, useProgress, useProgressActions } from '../../context/AppDataContext';
 
 /** Renders the subject drawer for /app/curriculum/:slug, overlaying the explorer. */
 export const SubjectDrawerRoute: React.FC = () => {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
-  const { bySlug, completed, notes, toggleTopic, setTopicsDone, setNote } = useAppData();
+  const { bySlug } = useCurriculum();
+  // Synchronous full read (the notes textarea is controlled), plus stable actions.
+  const { completed, weak, topicStatus, notes } = useProgress();
+  const { setTopicsDone, setTopicStatus, cycleTopicStatus, toggleWeak, setNote } = useProgressActions();
 
   const summary = bySlug.get(slug);
   const locked = summary ? !prereqsMet(summary, bySlug, completed) : false;
@@ -23,12 +26,16 @@ export const SubjectDrawerRoute: React.FC = () => {
         <SubjectDrawer
           slug={slug}
           completed={completed}
+          weak={weak}
+          topicStatus={topicStatus}
           locked={locked}
           missing={missing}
           note={notes[slug] ?? ''}
           onSetNote={(text) => setNote(slug, text)}
-          onToggleTopic={toggleTopic}
           onSetAllTopics={setTopicsDone}
+          onSetTopicStatus={setTopicStatus}
+          onCycleTopicStatus={cycleTopicStatus}
+          onToggleWeak={toggleWeak}
           onClose={close}
         />
       )}

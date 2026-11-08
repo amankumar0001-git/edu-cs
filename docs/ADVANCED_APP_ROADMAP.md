@@ -1,5 +1,24 @@
 # IITB CSE Roadmap Advanced Product Plan
 
+## Brand & positioning (authoritative)
+
+> **Resolves M27–M28 in [`AUDIT_FINDINGS.md`](./AUDIT_FINDINGS.md).**
+
+**"Lattice" is the shipping product name** — it is what the README, the app UI,
+and any public-facing material use. The **"IIT Bombay CSE Roadmap"** framing in
+this document is *aspirational content and an early target audience*, **not the
+brand**. Read every "IITB CSE" reference below as "the first, most detailed
+curriculum we ship inside Lattice," not as the product's identity.
+
+Canonical positioning statement:
+
+> *Lattice is the prerequisite-ordered study lattice for computer science, AI,
+> and robotics. It gates advanced subjects behind mastery of their foundations,
+> gives you an AI tutor for every topic, and turns learning into a defensible
+> credential.*
+
+If anything in this doc conflicts with that, the statement above wins.
+
 ## Why this document exists
 
 This app is already a strong interactive roadmap viewer, but it can become a much more complete student product:

@@ -1,43 +1,69 @@
-import React from 'react';
-import { Outlet } from 'react-router-dom';
-import { Loader2, RefreshCw } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Outlet, useNavigate } from 'react-router-dom';
+import { RefreshCw } from 'lucide-react';
 import { Header } from './Header';
 import { PrimaryNav } from './PrimaryNav';
 import { Footer } from './Footer';
-import { useAppData } from '../../context/AppDataContext';
+import { VerifyEmailBanner } from '../VerifyEmailBanner';
+import { CurriculumUpdateBanner } from '../CurriculumUpdateBanner';
+import { PageSkeleton } from '../PageSkeleton';
+import { Button, Card } from '../../ui';
+import { useCurriculum } from '../../context/AppDataContext';
+import { CommandPalette } from '../CommandPalette';
+import { KeyboardShortcutsModal } from '../KeyboardShortcutsModal';
+import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
 
 /** Authenticated app shell. Gates the routed content on the one-time curriculum load. */
 export const AppLayout: React.FC = () => {
-  const { tracks, tracksLoading, tracksError } = useAppData();
+  const { tracks, tracksLoading, tracksError } = useCurriculum();
+  const navigate = useNavigate();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  // ⌘K / Ctrl+K → open command palette from anywhere in the app.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Vim-style shortcuts: ?, /, g+d, g+c, g+p, g+r, g+i
+  useKeyboardShortcuts({
+    onHelp: useCallback(() => setHelpOpen(true), []),
+    onSearch: useCallback(() => setPaletteOpen(true), []),
+    onNavigate: useCallback((to: string) => navigate(to), [navigate]),
+  });
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface font-sans text-ink selection:bg-accent-soft selection:text-accent-soft-fg">
-      <Header />
+    <div className="app-backdrop flex min-h-screen flex-col font-sans text-ink selection:bg-accent-soft selection:text-accent-soft-fg">
+      <VerifyEmailBanner />
+      <CurriculumUpdateBanner />
+      <Header onOpenPalette={() => setPaletteOpen(true)} />
       <PrimaryNav />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-12 md:py-8">
+      <main className="min-w-0 w-full flex-1 app-gutter py-6 md:py-8">
         {tracksLoading ? (
-          <div className="flex items-center justify-center py-24" role="status">
-            <Loader2 className="h-8 w-8 animate-spin text-accent" />
-            <span className="sr-only">Loading curriculum…</span>
-          </div>
+          <PageSkeleton />
         ) : tracksError || tracks.length === 0 ? (
-          <div className="rounded-2xl border border-subtle bg-card p-10 text-center">
+          <Card padding="p-10" className="text-center">
             <p className="text-ink-muted">Couldn't load your roadmap.</p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="mt-3 inline-flex items-center gap-2 rounded-full bg-contrast px-4 py-2 text-sm font-bold text-contrast-fg hover:bg-accent hover:text-accent-fg"
-            >
+            <Button size="sm" onClick={() => window.location.reload()} className="mt-3">
               <RefreshCw className="h-4 w-4" /> Retry
-            </button>
-          </div>
+            </Button>
+          </Card>
         ) : (
           <Outlet />
         )}
       </main>
 
       <Footer />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <KeyboardShortcutsModal open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   );
 };

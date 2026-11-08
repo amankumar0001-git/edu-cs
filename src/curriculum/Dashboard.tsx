@@ -1,29 +1,54 @@
 import React, { useMemo } from 'react';
-import { Compass, Layers, Brain, Bot, ArrowRight, Trophy, PlayCircle } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Compass, Layers, Brain, Bot, ArrowRight, Trophy, PlayCircle, Flame, Sparkles } from 'lucide-react';
 import type { SubjectSummary, Track } from './types';
 import { isSubjectComplete, prereqsMet, subjectProgress } from './progress';
+import { RecommendationsCard } from './RecommendationsCard';
+import type { Recommendation } from './recommend';
+import { Button } from '../ui';
+import { pickEncouragement } from '../content/voice';
+import { WelcomeCard } from '../components/WelcomeCard';
+import { useUiPref } from '../hooks/useUiPref';
 
 const TRACK_ICON: Record<string, React.ReactNode> = {
-  foundation: <Compass className="w-4 h-4" />,
-  core: <Layers className="w-4 h-4" />,
-  ai_ml: <Brain className="w-4 h-4" />,
-  robotics: <Bot className="w-4 h-4" />,
+  foundation: <Compass className="h-4 w-4" />,
+  core: <Layers className="h-4 w-4" />,
+  ai_ml: <Brain className="h-4 w-4" />,
+  robotics: <Bot className="h-4 w-4" />,
 };
 
-const TRACK_TONE: Record<string, string> = {
-  foundation: 'bg-emerald-50 border-emerald-100 dark:bg-emerald-500/10 dark:border-emerald-500/20',
-  core: 'bg-blue-50 border-blue-100 dark:bg-blue-500/10 dark:border-blue-500/20',
-  ai_ml: 'bg-violet-50 border-violet-100 dark:bg-violet-500/10 dark:border-violet-500/20',
-  robotics: 'bg-amber-50 border-amber-100 dark:bg-amber-500/10 dark:border-amber-500/20',
+/** Per-track accent — a colored icon chip + matching progress fill for wayfinding. */
+const TRACK_ACCENT: Record<string, { chip: string; bar: string }> = {
+  foundation: { chip: 'bg-emerald-500/12 text-emerald-500 ring-emerald-500/25', bar: 'bg-emerald-500' },
+  core: { chip: 'bg-blue-500/12 text-blue-500 ring-blue-500/25', bar: 'bg-blue-500' },
+  ai_ml: { chip: 'bg-violet-500/12 text-violet-500 ring-violet-500/25', bar: 'bg-violet-500' },
+  robotics: { chip: 'bg-amber-500/12 text-amber-500 ring-amber-500/25', bar: 'bg-amber-500' },
 };
+const TRACK_FALLBACK = { chip: 'bg-accent-soft text-accent ring-accent/25', bar: 'bg-accent' };
 
 export const Dashboard: React.FC<{
   tracks: Track[];
   completed: Set<string>;
   lastSubjectId: string | null;
+  recommendations: Recommendation[];
+  streak: number;
+  /** Whole days since the learner last did anything; null = never active. */
+  daysSinceLastActive: number | null;
   onOpenSubject: (slug: string) => void;
   onGoToCurriculum: () => void;
-}> = ({ tracks, completed, lastSubjectId, onOpenSubject, onGoToCurriculum }) => {
+}> = ({
+  tracks,
+  completed,
+  lastSubjectId,
+  recommendations,
+  streak,
+  daysSinceLastActive,
+  onOpenSubject,
+  onGoToCurriculum,
+}) => {
+  const reduce = useReducedMotion();
+  const [welcomeDismissed, setWelcomeDismissed] = useUiPref('welcome-dismissed', false);
+
   const bySlug = useMemo(() => {
     const m = new Map<string, SubjectSummary>();
     tracks.forEach((t) => t.subjects.forEach((s) => m.set(s.slug, s)));
@@ -51,89 +76,189 @@ export const Dashboard: React.FC<{
   const lastProg = lastSubject ? subjectProgress(lastSubject.topicIds, completed) : undefined;
   const showContinue = lastSubject && lastProg && lastProg.started && !lastProg.complete;
 
+  const enc = pickEncouragement({
+    topicsDone,
+    subjectsMastered,
+    totalSubjects: allSubjects.length,
+    streakDays: streak,
+    daysSinceLastActive,
+  });
+  const showWelcome = topicsDone === 0 && !welcomeDismissed;
+
+  // Motion — one orchestrated page-load with a staggered reveal (honors reduced-motion).
+  const container = reduce
+    ? undefined
+    : {
+        hidden: {},
+        show: { transition: { staggerChildren: 0.09, delayChildren: 0.04 } },
+      };
+  const rise = reduce
+    ? undefined
+    : {
+        hidden: { opacity: 0, y: 18 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const } },
+      };
+  const gridStagger = reduce
+    ? undefined
+    : {
+        hidden: {},
+        show: { transition: { staggerChildren: 0.06, delayChildren: 0.12 } },
+      };
+
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="relative overflow-hidden rounded-3xl bg-panel p-6 text-white lg:col-span-2">
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-600/25 blur-3xl" />
-          <p className="relative text-[10px] font-black uppercase tracking-widest text-blue-300/80">Your learning path</p>
-          <h2 className="relative mt-2 text-3xl font-black tracking-tight">{overall}% complete</h2>
-          <p className="relative mt-1 text-sm text-white/60">
-            {subjectsMastered} of {allSubjects.length} subjects mastered · {topicsDone}/{allTopicIds.length} topics done.
-          </p>
-          <div className="relative mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-blue-500" style={{ width: `${overall}%` }} />
-          </div>
-        </div>
+      <AnimatePresence initial={!reduce}>
+        {showWelcome && (
+          <WelcomeCard
+            key="welcome"
+            firstSubjectTitle={nextUp?.title}
+            onStart={nextUp ? () => onOpenSubject(nextUp.slug) : undefined}
+            onDismiss={() => setWelcomeDismissed(true)}
+          />
+        )}
+      </AnimatePresence>
 
-        <div className="rounded-3xl border border-subtle bg-card p-6">
-          <p className="text-[10px] font-black uppercase tracking-widest text-ink-subtle">
+      <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+      <div className="grid gap-4 lg:grid-cols-3">
+        {/* Hero — a graphite showcase panel with an indigo→violet glow mesh. */}
+        <motion.div
+          variants={rise}
+          className="relative overflow-hidden rounded-3xl bg-panel p-7 text-white shadow-pop ring-1 ring-white/10 md:p-9 lg:col-span-2"
+        >
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-indigo-500/30 blur-3xl" />
+            <div className="absolute -bottom-28 left-1/4 h-64 w-64 rounded-full bg-violet-500/20 blur-3xl" />
+            <div
+              className="absolute inset-0 opacity-[0.14]"
+              style={{
+                backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.5) 1px, transparent 0)',
+                backgroundSize: '22px 22px',
+              }}
+            />
+          </div>
+
+          {streak > 0 && (
+            <span className="absolute right-5 top-5 z-10 inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 font-mono text-[11px] font-medium text-amber-300 backdrop-blur">
+              <Flame className="h-3.5 w-3.5" /> {streak} day{streak === 1 ? '' : 's'}
+            </span>
+          )}
+
+          <p className="relative text-xs font-semibold tracking-wide text-indigo-200/90">
+            Your learning path
+          </p>
+          <div className="relative mt-3 flex items-end gap-3">
+            <span className="bg-gradient-to-br from-white via-indigo-100 to-violet-200 bg-clip-text font-display text-5xl font-semibold leading-none tracking-tight text-transparent md:text-6xl">
+              {overall}%
+            </span>
+            <span className="mb-1.5 text-base text-white/60">complete</span>
+          </div>
+          <p className="relative mt-2 max-w-xl text-[15px] leading-relaxed text-white/70">
+            {enc.body}
+          </p>
+          {enc.milestone && (
+            <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-indigo-100/85">
+              <Sparkles className="h-3 w-3" /> {enc.milestone}
+            </p>
+          )}
+
+          <div className="relative mt-6 h-2.5 w-full overflow-hidden rounded-full bg-white/10 ring-1 ring-inset ring-white/10">
+            <motion.div
+              initial={reduce ? false : { width: 0 }}
+              animate={{ width: `${overall}%` }}
+              transition={{ duration: 1, ease: 'easeOut', delay: reduce ? 0 : 0.2 }}
+              className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-violet-400 shadow-[0_0_16px_-1px_rgba(129,140,248,0.8)]"
+            />
+          </div>
+        </motion.div>
+
+        {/* Continue / recommended next */}
+        <motion.div variants={rise} className="relative overflow-hidden rounded-3xl border border-subtle bg-card p-6 shadow-card">
+          <p className="text-xs font-semibold tracking-wide text-ink-muted">
             {showContinue ? 'Continue where you left off' : 'Recommended next'}
           </p>
           {showContinue ? (
             <>
-              <p className="mt-2 text-lg font-black tracking-tight">{lastSubject!.title}</p>
-              <p className="mt-1 text-xs text-ink-muted">
+              <p className="mt-2 font-display text-xl font-semibold tracking-tight">{lastSubject!.title}</p>
+              <p className="mt-1 text-sm text-ink-muted">
                 {lastProg!.done}/{lastProg!.total} topics · {lastProg!.pct}%
               </p>
-              <button
-                type="button"
-                onClick={() => onOpenSubject(lastSubject!.slug)}
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-contrast px-4 py-2 text-sm font-bold text-contrast-fg hover:bg-accent hover:text-accent-fg"
-              >
-                Resume <PlayCircle className="w-4 h-4" />
-              </button>
+              <Button size="sm" onClick={() => onOpenSubject(lastSubject!.slug)} className="mt-4">
+                Resume <PlayCircle className="h-4 w-4" />
+              </Button>
             </>
           ) : nextUp ? (
             <>
-              <p className="mt-2 text-lg font-black tracking-tight">{nextUp.title}</p>
-              <p className="mt-1 text-xs text-ink-muted">
+              <p className="mt-2 font-display text-xl font-semibold tracking-tight">{nextUp.title}</p>
+              <p className="mt-1 text-sm text-ink-muted">
                 {nextUp.code} · Difficulty {nextUp.difficulty}/5{nextUp.estHours ? ` · ~${nextUp.estHours}h` : ''}
               </p>
-              <button
-                type="button"
-                onClick={() => onOpenSubject(nextUp.slug)}
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-contrast px-4 py-2 text-sm font-bold text-contrast-fg hover:bg-accent hover:text-accent-fg"
-              >
-                Start studying <ArrowRight className="w-4 h-4" />
-              </button>
+              <Button size="sm" onClick={() => onOpenSubject(nextUp.slug)} className="mt-4">
+                Start studying <ArrowRight className="h-4 w-4" />
+              </Button>
             </>
           ) : (
-            <div className="mt-2 flex items-center gap-2 text-emerald-600 dark:text-emerald-300">
-              <Trophy className="w-5 h-5" />
-              <p className="text-sm font-bold">Everything unlocked so far is complete!</p>
+            <div className="mt-3 flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+              <Trophy className="h-5 w-5" />
+              <p className="text-sm font-semibold">Everything unlocked so far is complete!</p>
             </div>
           )}
-        </div>
+        </motion.div>
       </div>
 
-      <div>
-        <h3 className="mb-3 text-[11px] font-black uppercase tracking-widest text-ink-subtle">Progress by track</h3>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {recommendations.length > 0 && (
+        <motion.div variants={rise}>
+          <RecommendationsCard recommendations={recommendations} onOpenSubject={onOpenSubject} />
+        </motion.div>
+      )}
+
+      <motion.div variants={rise}>
+        <div className="mb-3 flex items-center gap-3">
+            <h3 className="text-sm font-semibold text-ink">
+            Progress by track
+          </h3>
+          <div className="rule-fade flex-1" />
+        </div>
+        <motion.div
+          variants={gridStagger}
+          initial="hidden"
+          animate="show"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        >
           {tracks.map((t) => {
             const total = t.subjects.length;
             const done = t.subjects.filter((s) => isSubjectComplete(s.topicIds, completed)).length;
             const pct = total ? Math.round((done / total) * 100) : 0;
+            const acc = TRACK_ACCENT[t.kind] ?? TRACK_FALLBACK;
             return (
-              <button
+              <motion.button
                 key={t.slug}
+                variants={rise}
                 type="button"
                 onClick={onGoToCurriculum}
-                className={`rounded-2xl border p-4 text-left transition-shadow hover:shadow-sm ${TRACK_TONE[t.kind]}`}
+                className="group rounded-2xl border border-subtle bg-card p-4 text-left shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-strong hover:shadow-pop"
               >
-                <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-ink-muted">
-                  {TRACK_ICON[t.kind]} {t.title}
+                <div className="flex items-center gap-2.5">
+                  <span className={`grid h-8 w-8 place-items-center rounded-lg ring-1 ${acc.chip}`}>
+                    {TRACK_ICON[t.kind]}
+                  </span>
+                  <span className="text-xs font-semibold tracking-wide text-ink-muted">{t.title}</span>
                 </div>
-                <p className="mt-3 text-2xl font-black tracking-tight">{pct}%</p>
-                <p className="text-xs text-ink-muted">{done}/{total} subjects</p>
-                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-elevated/70">
-                  <div className="h-full rounded-full bg-contrast" style={{ width: `${pct}%` }} />
+                <p className="mt-3 font-display text-3xl font-semibold tracking-tight">{pct}%</p>
+                <p className="text-sm text-ink-muted">
+                  {done}/{total} subjects
+                </p>
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    className={`h-full rounded-full ${acc.bar} transition-[width] duration-700 ease-out`}
+                    style={{ width: `${pct}%` }}
+                  />
                 </div>
-              </button>
+              </motion.button>
             );
           })}
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
+      </motion.div>
     </div>
   );
 };

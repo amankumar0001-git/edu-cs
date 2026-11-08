@@ -8,7 +8,7 @@ const FOCUSABLE =
  * body-scroll lock, and focus restore to the trigger on close.
  */
 export function useModalA11y(
-  containerRef: RefObject<HTMLElement>,
+  containerRef: RefObject<HTMLElement | null>,
   onClose: () => void,
   active = true,
 ) {

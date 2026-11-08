@@ -1,0 +1,33 @@
+# Never send secrets, local envs, or virtualenvs into the build context.
+.env
+.env.*
+**/.env
+**/.env.*
+
+.venv/
+**/.venv/
+venv/
+
+node_modules/
+dist/
+build/
+coverage/
+
+# python caches
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# vcs / tooling / docs / dev artifacts
+.git/
+.github/
+.vscode/
+.playwright-mcp/
+playwright-report/
+test-results/
+*.log
+docs/
+*.md
+*.png

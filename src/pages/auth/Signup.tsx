@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Loader2, AlertCircle, Check } from 'lucide-react';
+import { AlertCircle, Check } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
 import { GoogleButton } from './GoogleButton';
 import { useAuth } from '../../context/AuthContext';
 import { usePageTitle } from '../../hooks/usePageTitle';
-
-const inputClass =
-  'w-full rounded-xl border border-subtle bg-muted px-4 py-3 text-sm text-ink outline-none transition-shadow placeholder:text-ink-subtle focus:ring-2 focus:ring-accent/25 focus:border-accent/50';
+import { Alert, Button, Input } from '../../ui';
 
 export const Signup: React.FC = () => {
   usePageTitle('Create account');
@@ -52,61 +50,47 @@ export const Signup: React.FC = () => {
       footer={
         <p>
           Already have an account?{' '}
-          <Link to="/login" className="font-bold text-accent hover:underline">
+          <Link to="/login" className="font-semibold text-accent hover:underline">
             Sign in
           </Link>
         </p>
       }
     >
       {error && (
-        <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
-          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-          <span>{error}</span>
-        </div>
+        <Alert tone="error" icon={<AlertCircle className="h-4 w-4" />} className="mb-4">
+          {error}
+        </Alert>
       )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <Input
+          id="signup-name"
+          label={<>Name <span className="text-ink-subtle">(optional)</span></>}
+          type="text"
+          autoComplete="name"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder="Ada Lovelace"
+        />
+        <Input
+          id="signup-email"
+          label="Email"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
         <div>
-          <label htmlFor="signup-name" className="text-[11px] font-black uppercase tracking-widest text-ink-muted">
-            Name <span className="text-ink-subtle">(optional)</span>
-          </label>
-          <input
-            id="signup-name"
-            type="text"
-            autoComplete="name"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className={`mt-1.5 ${inputClass}`}
-            placeholder="Ada Lovelace"
-          />
-        </div>
-        <div>
-          <label htmlFor="signup-email" className="text-[11px] font-black uppercase tracking-widest text-ink-muted">
-            Email
-          </label>
-          <input
-            id="signup-email"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className={`mt-1.5 ${inputClass}`}
-            placeholder="you@example.com"
-          />
-        </div>
-        <div>
-          <label htmlFor="signup-password" className="text-[11px] font-black uppercase tracking-widest text-ink-muted">
-            Password
-          </label>
-          <input
+          <Input
             id="signup-password"
+            label="Password"
             type="password"
             required
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={`mt-1.5 ${inputClass}`}
             placeholder="At least 8 characters"
           />
           <p
@@ -117,17 +101,12 @@ export const Signup: React.FC = () => {
             <Check className="w-3 h-3" /> 8+ characters
           </p>
         </div>
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-1 inline-flex items-center justify-center gap-2 rounded-full bg-contrast px-4 py-3 text-sm font-bold text-contrast-fg transition-colors hover:bg-accent hover:text-accent-fg disabled:opacity-60"
-        >
-          {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+        <Button type="submit" loading={busy} disabled={busy} className="mt-1">
           Create account
-        </button>
+        </Button>
       </form>
 
-      <div className="my-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-ink-subtle">
+      <div className="my-6 flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
         <div className="h-px flex-1 bg-subtle" />
         or
         <div className="h-px flex-1 bg-subtle" />

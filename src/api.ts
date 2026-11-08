@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from './config/api';
+import type { AdminSubjectRow, SubjectContent } from './admin/types';
 
 export type QuizScorePayload = {
   correct: number;
@@ -6,17 +6,42 @@ export type QuizScorePayload = {
   updatedAt: string;
 };
 
+export type TopicStatus = 'learning' | 'revised' | 'mastered';
+
+export type SRMetaPayload = {
+  dueAt: string;
+  intervalDays: number;
+  ease: number;
+  reps: number;
+};
+
+export type ProjectPayload = {
+  status: 'idea' | 'building' | 'shipped';
+  title?: string | null;
+  note?: string | null;
+  updatedAt?: string | null;
+};
+
+export type LearnerProfilePayload = {
+  goal: 'placements' | 'ai-ml' | 'systems' | 'research' | 'startup';
+  weeklyHours: number;
+  level: 'beginner' | 'steady' | 'advanced';
+  mode?: 'steady' | 'exam';
+  examDate?: string | null;
+};
+
 export type UserProgressPayload = {
-  profile: {
-    goal: 'placements' | 'ai-ml' | 'systems' | 'research' | 'startup';
-    weeklyHours: number;
-    level: 'beginner' | 'steady' | 'advanced';
-  };
+  profile: LearnerProfilePayload;
   completedItemIds: string[];
   weakTopicIds: string[];
   notes: Record<string, string>;
   quizScores: Record<string, QuizScorePayload>;
+  topicStatus?: Record<string, TopicStatus>;
+  srMeta?: Record<string, SRMetaPayload>;
+  projects?: Record<string, ProjectPayload>;
+  activityLog?: Record<string, number>;
   lastSubjectId: string | null;
+  version?: number;
 };
 
 export type AuthUser = {
@@ -36,10 +61,14 @@ type TokenPair = {
   token_type: string;
 };
 
-const apiUrl = getApiBaseUrl();
+
+// API base. Same-origin '/api/v1' by default: the Vite dev server proxies /api
+// inside the CDN) sets VITE_API_BASE_URL at build time to the FULL public base
+// including the /api/v1 prefix, e.g. https://api.example.com/api/v1.
+const configuredApiBase = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+export const apiUrl: string = configuredApiBase || '/api/v1';
 const ACCESS_KEY = 'roadmap_access_token';
 const REFRESH_KEY = 'roadmap_refresh_token';
-
 
 // ---------------------------------------------------------------------------
 // Token store
@@ -85,10 +114,23 @@ export const setAuthLostHandler = (fn: (() => void) | null) => {
 // Fetch plumbing with single-flight refresh
 // ---------------------------------------------------------------------------
 
+/** Typed API error carrying the HTTP status so callers can branch (e.g. 409 →
+ *  re-hydrate for H9). Message format is unchanged from the old string throws, so
+ *  existing `err.message` consumers keep working. */
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly body: string,
+  ) {
+    super(`API error ${status}: ${body}`);
+    this.name = 'ApiError';
+  }
+}
+
 const parseResponse = async <T>(response: Response): Promise<T> => {
   if (!response.ok) {
     const payload = await response.text();
-    throw new Error(`API error ${response.status}: ${payload}`);
+    throw new ApiError(response.status, payload);
   }
   if (response.status === 204) return undefined as T;
   return response.json();
@@ -219,6 +261,38 @@ export const exchangeCode = async (code: string): Promise<TokenPair> => {
   return storePair(await parseResponse<TokenPair>(res));
 };
 
+/** Begin a password reset (C3). Always succeeds silently server-side (no account
+ *  enumeration); surfaces rate-limit (429) via a thrown ApiError. */
+export const requestPasswordReset = async (email: string): Promise<void> => {
+  const res = await fetch(`${apiUrl}/auth/password-reset/request`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  await parseResponse<{ detail: string }>(res);
+};
+
+/** Complete a password reset with the emailed token (C3). Throws ApiError(400) on
+ *  an invalid/expired/used token. */
+export const confirmPasswordReset = async (
+  token: string,
+  newPassword: string,
+): Promise<void> => {
+  const res = await fetch(`${apiUrl}/auth/password-reset/confirm`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, new_password: newPassword }),
+  });
+  await parseResponse<{ detail: string }>(res);
+};
+
+/** (Re)send the current user's verification email (H12). */
+export const resendVerificationEmail = async (): Promise<{ detail: string }> => {
+  return authFetch<{ detail: string }>(`${apiUrl}/auth/verify-email/send`, {
+    method: 'POST',
+  });
+};
+
 export const logout = async (): Promise<void> => {
   const refresh = tokenStore.getRefresh();
   if (refresh) {
@@ -247,10 +321,26 @@ export const fetchProgress = async (): Promise<UserProgressPayload> => {
 
 export const saveProgress = async (
   payload: UserProgressPayload,
+  expectedVersion?: number,
 ): Promise<UserProgressPayload> => {
-  return authFetch<UserProgressPayload>(`${apiUrl}/progress/me`, {
+  // H9: when expectedVersion is provided, the server rejects a stale overwrite
+  // with 409 (surfaced as ApiError(409)) instead of clobbering a newer save.
+  const query =
+    expectedVersion != null ? `?expected_version=${expectedVersion}` : '';
+  return authFetch<UserProgressPayload>(`${apiUrl}/progress/me${query}`, {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+};
+
+/** Field-level merge on the server (maps merge, id-lists union). Use for granular
+ *  updates (quiz result, revision grade) so concurrent tabs don't clobber. */
+export const patchProgress = async (
+  patch: Partial<UserProgressPayload>,
+): Promise<UserProgressPayload> => {
+  return authFetch<UserProgressPayload>(`${apiUrl}/progress/me`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
   });
 };
 
@@ -258,13 +348,57 @@ export const resetProgress = async (): Promise<UserProgressPayload> => {
   return authFetch<UserProgressPayload>(`${apiUrl}/progress/reset`, { method: 'POST' });
 };
 
-export const generateAIResponse = async (
-  prompt: string,
-  model = 'default',
-): Promise<string> => {
+export const generateAIResponse = async (prompt: string): Promise<string> => {
+  // The model is resolved server-side; the client never picks it.
   const data = await authFetch<{ response: string }>(`${apiUrl}/ai/generate`, {
     method: 'POST',
-    body: JSON.stringify({ prompt, model }),
+    body: JSON.stringify({ prompt }),
   });
   return data.response;
+};
+
+export type QuizQuestion = {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+};
+
+/** Generate an AI quiz for a subject. The server validates every question's shape
+ *  (exactly 4 options, correctIndex in range) before returning it. */
+export const generateQuiz = async (params: {
+  subject: string;
+  topics?: string[];
+  count?: number;
+  difficulty?: string;
+}): Promise<QuizQuestion[]> => {
+  const data = await authFetch<{ questions: QuizQuestion[] }>(`${apiUrl}/ai/quiz`, {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+  return data.questions;
+};
+
+// ---------------------------------------------------------------------------
+// Admin content CMS (superuser-only; 403s for everyone else)
+// ---------------------------------------------------------------------------
+
+export const fetchAdminSubjects = (): Promise<AdminSubjectRow[]> =>
+  authFetch<AdminSubjectRow[]>(`${apiUrl}/admin/subjects`, { method: 'GET' });
+
+export const fetchAdminSubjectContent = (slug: string): Promise<SubjectContent> =>
+  authFetch<SubjectContent>(`${apiUrl}/admin/subjects/${slug}/content`, { method: 'GET' });
+
+export const saveAdminSubjectContent = (
+  slug: string,
+  content: SubjectContent,
+  expectedVersion?: number,
+): Promise<{ contentVersion: number }> => {
+  // Optimistic concurrency: the server rejects with 409 (ApiError) if the subject
+  // was edited elsewhere since expectedVersion was loaded.
+  const query = expectedVersion != null ? `?expected_version=${expectedVersion}` : '';
+  return authFetch<{ contentVersion: number }>(`${apiUrl}/admin/subjects/${slug}/content${query}`, {
+    method: 'PUT',
+    body: JSON.stringify(content),
+  });
 };

@@ -1,6 +1,11 @@
-# Local development infrastructure for edu-cs.
-# Isolated from any other Postgres on this machine: host port 5434 -> container 5432.
-# Start with:  docker compose up -d
+# Full local/production-style stack for Lattice.
+# Ports: frontend 3002 -> nginx 80, backend 8010, Postgres host 5434 -> 5432.
+#
+#   docker compose up --build
+#
+# For a real deployment set ENVIRONMENT=production plus SECRET_KEY /
+# SESSION_SECRET_KEY (the backend refuses to boot in production without them),
+# and VITE_PUBLIC_SITE_URL for correct SEO/OG tags.
 services:
   db:
     image: postgres:16-alpine
@@ -19,5 +24,106 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      # redis:                    # Temporarily disabled along with REDIS_URL
+      #   condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      # Required in production (fail-closed); auto-generated in development.
+      SECRET_KEY: ${SECRET_KEY:-}
+      SESSION_SECRET_KEY: ${SESSION_SECRET_KEY:-}
+      POSTGRES_SERVER: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: roadmap
+      # REDIS_URL: redis://redis:6379/0  # Temporarily disabled — redis Python pkg missing from cached image; in-memory limiter used instead
+      TRUST_PROXY_HEADERS: "true"
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:3002}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3002}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # Error monitoring (H4): blank = Sentry off; set to enable.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.0}
+      # Email (C3/H12): blank EMAIL_HOST = disabled (messages logged, not sent).
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_USERNAME: ${EMAIL_USERNAME:-}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-no-reply@lattice.local}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Lattice}
+      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
+      WEB_CONCURRENCY: "2"
+      SEED_ON_START: ${SEED_ON_START:-true}
+      # Background maintenance jobs (token/guest purge, GDPR hard-purge). Safe with
+      # multiple workers — each tick is guarded by a Postgres advisory lock.
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+    ports:
+      - "8010:8010"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_PUBLIC_SITE_URL: ${VITE_PUBLIC_SITE_URL:-http://localhost:3002}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3002:8080"
+
+  # Off-site nightly backup (C2). OPT-IN: only runs when explicitly enabled with
+  #   docker compose --profile backup up -d backup
+  # Requires an rclone remote (mount ./rclone.conf and set RCLONE_REMOTE). Full
+  # restore SOP + drill: docs/OPERATIONS.md.
+  backup:
+    image: postgres:16-alpine
+    profiles: ["backup"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_SERVER: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: roadmap
+      # e.g. b2:lattice-backups  or  s3:my-bucket/lattice
+      RCLONE_REMOTE: ${RCLONE_REMOTE:-}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      REMOTE_RETENTION_DAYS: ${REMOTE_RETENTION_DAYS:-30}
+    volumes:
+      - ./scripts:/scripts:ro
+      - edu_cs_backups:/backups
+      # rclone remote definition (gitignored). Create with `rclone config`.
+      - ./rclone.conf:/root/.config/rclone/rclone.conf:ro
+    # Install rclone (postgres:alpine already has pg_dump) then loop the backup.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache rclone >/dev/null
+        echo "[backup] service up; interval=${BACKUP_INTERVAL_SECONDS:-86400}s"
+        while true; do
+          sh /scripts/backup.sh || echo "[backup] run failed (continuing)"
+          sleep "${BACKUP_INTERVAL_SECONDS:-86400}"
+        done
+
 volumes:
   edu_cs_pgdata:
+  edu_cs_backups:

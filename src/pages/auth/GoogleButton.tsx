@@ -5,7 +5,7 @@ import { googleLoginUrl } from '../../api';
 export const GoogleButton: React.FC<{ label: string }> = ({ label }) => (
   <a
     href={googleLoginUrl()}
-    className="w-full inline-flex items-center justify-center gap-3 rounded-full border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-[#1A1A1A] hover:border-gray-300 hover:bg-gray-50 transition-colors"
+    className="w-full inline-flex items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-[#1A1A1A] shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:bg-gray-50"
   >
     <svg className="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true">
       <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8a12 12 0 1 1 0-24c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 1 0 24 44a20 20 0 0 0 19.6-23.5z" />

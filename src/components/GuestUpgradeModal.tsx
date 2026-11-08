@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Loader2, AlertCircle, Check, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -6,7 +7,7 @@ import { GoogleButton } from '../pages/auth/GoogleButton';
 import { useModalA11y } from './useModalA11y';
 
 const inputClass =
-  'w-full rounded-xl border border-subtle bg-muted px-4 py-3 text-sm outline-none transition-shadow focus:ring-2 focus:ring-accent/25 focus:border-accent/50';
+  'w-full rounded-xl border border-subtle bg-muted px-4 py-3 text-sm text-ink outline-none transition-all duration-200 placeholder:text-ink-subtle hover:border-strong focus:bg-card focus:border-accent focus:ring-4 focus:ring-accent/15';
 
 export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }> = ({
   open,
@@ -44,10 +45,14 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
     }
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="guest-upgrade-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -55,31 +60,30 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
           onClick={onClose}
         >
           <motion.div
-            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="guest-upgrade-title"
-            className="w-full max-w-md rounded-3xl bg-card p-6 shadow-2xl md:p-8 max-h-[calc(100dvh-1rem)] overflow-y-auto"
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+
+            className="w-full max-w-md rounded-3xl border border-subtle bg-card p-6 md:p-8 shadow-pop"            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-700 ring-1 ring-emerald-500/15 dark:bg-emerald-500/10 dark:text-emerald-300">
                 <ShieldCheck className="w-3.5 h-3.5" /> Keep your progress
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="rounded-full p-1.5 text-ink-muted hover:bg-muted hover:text-ink"
+                className="rounded-full p-1.5 text-ink-muted transition-colors hover:bg-muted hover:text-ink"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <h2 id="guest-upgrade-title" className="mt-4 text-2xl font-black tracking-tight">
+            <h2 id="guest-upgrade-title" className="mt-4 font-display text-2xl font-semibold tracking-tight">
               Save your account
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
@@ -136,14 +140,14 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-contrast px-4 py-3 text-sm font-bold text-contrast-fg transition-colors hover:bg-accent hover:text-accent-fg disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-contrast px-4 py-3 text-sm font-semibold text-contrast-fg shadow-card transition-all duration-200 hover:bg-accent hover:text-accent-fg hover:shadow-glow disabled:opacity-60"
               >
                 {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                 Save my account
               </button>
             </form>
 
-            <div className="my-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-ink-subtle">
+            <div className="my-5 flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
               <div className="h-px flex-1 bg-subtle" />
               or
               <div className="h-px flex-1 bg-subtle" />
@@ -152,6 +156,7 @@ export const GuestUpgradeModal: React.FC<{ open: boolean; onClose: () => void }>
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 };

@@ -1,28 +1,78 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 
-import { PublicLayout } from './components/layout/PublicLayout';
-import { AppLayout } from './components/layout/AppLayout';
+// Structural pieces needed immediately for routing decisions stay eager.
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { AdminRoute } from './components/AdminRoute';
 import { AppDataProvider } from './context/AppDataContext';
 import { useAuth } from './context/AuthContext';
+import { PageSkeleton } from './components/PageSkeleton';
 
-import { Landing } from './pages/marketing/Landing';
-import { About } from './pages/site/About';
-import { Help } from './pages/site/Help';
-import { Contact } from './pages/site/Contact';
-import { Privacy } from './pages/site/Privacy';
-import { Terms } from './pages/site/Terms';
-import { NotFound } from './pages/site/NotFound';
+// Route components are code-split (H7): each becomes its own chunk, so the
+// initial bundle no longer ships Landing, the dashboard, the SubjectDrawer, the
+// AI tutor panel, and the motion runtime up front. Named exports are mapped to a
+// `default` for React.lazy.
+const PublicLayout = lazy(() =>
+  import('./components/layout/PublicLayout').then((m) => ({ default: m.PublicLayout })),
+);
+const AppLayout = lazy(() =>
+  import('./components/layout/AppLayout').then((m) => ({ default: m.AppLayout })),
+);
 
-import { DashboardPage } from './pages/app/DashboardPage';
-import { CurriculumPage } from './pages/app/CurriculumPage';
-import { SubjectDrawerRoute } from './pages/app/SubjectDrawerRoute';
+const Landing = lazy(() =>
+  import('./pages/marketing/Landing').then((m) => ({ default: m.Landing })),
+);
+const About = lazy(() => import('./pages/site/About').then((m) => ({ default: m.About })));
+const Help = lazy(() => import('./pages/site/Help').then((m) => ({ default: m.Help })));
+const Contact = lazy(() => import('./pages/site/Contact').then((m) => ({ default: m.Contact })));
+const Privacy = lazy(() => import('./pages/site/Privacy').then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import('./pages/site/Terms').then((m) => ({ default: m.Terms })));
+const NotFound = lazy(() => import('./pages/site/NotFound').then((m) => ({ default: m.NotFound })));
 
-import { Login } from './pages/auth/Login';
-import { Signup } from './pages/auth/Signup';
-import { AuthCallback } from './pages/auth/AuthCallback';
+const DashboardPage = lazy(() =>
+  import('./pages/app/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+);
+const CurriculumPage = lazy(() =>
+  import('./pages/app/CurriculumPage').then((m) => ({ default: m.CurriculumPage })),
+);
+const SubjectDrawerRoute = lazy(() =>
+  import('./pages/app/SubjectDrawerRoute').then((m) => ({ default: m.SubjectDrawerRoute })),
+);
+const PlanPage = lazy(() => import('./pages/app/PlanPage').then((m) => ({ default: m.PlanPage })));
+const RevisePage = lazy(() => import('./pages/app/RevisePage').then((m) => ({ default: m.RevisePage })));
+const ProjectsPage = lazy(() => import('./pages/app/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
+const InsightsPage = lazy(() => import('./pages/app/InsightsPage').then((m) => ({ default: m.InsightsPage })));
+const AdminSubjectsPage = lazy(() =>
+  import('./pages/admin/AdminSubjectsPage').then((m) => ({ default: m.AdminSubjectsPage })),
+);
+const AdminSubjectEditPage = lazy(() =>
+  import('./pages/admin/AdminSubjectEditPage').then((m) => ({ default: m.AdminSubjectEditPage })),
+);
+
+const Login = lazy(() => import('./pages/auth/Login').then((m) => ({ default: m.Login })));
+const Signup = lazy(() => import('./pages/auth/Signup').then((m) => ({ default: m.Signup })));
+const AuthCallback = lazy(() =>
+  import('./pages/auth/AuthCallback').then((m) => ({ default: m.AuthCallback })),
+);
+const ForgotPassword = lazy(() =>
+  import('./pages/auth/ForgotPassword').then((m) => ({ default: m.ForgotPassword })),
+);
+const ResetPassword = lazy(() =>
+  import('./pages/auth/ResetPassword').then((m) => ({ default: m.ResetPassword })),
+);
+
+/** Keyed by user id so all per-user progress state (hydrate gate, localStorage
+ *  mirrors) re-initializes cleanly when the signed-in account changes, while
+ *  surviving navigation within a session (id is stable). */
+const AppShell: React.FC = () => {
+  const { user } = useAuth();
+  return (
+    <AppDataProvider key={user?.id ?? 'anon'}>
+      <AppLayout />
+    </AppDataProvider>
+  );
+};
 
 /** Home: send signed-in users to the app, everyone else sees the marketing landing. */
 const LandingOrRedirect: React.FC = () => {
@@ -40,7 +90,8 @@ const LandingOrRedirect: React.FC = () => {
 };
 
 export const AppRoutes: React.FC = () => (
-  <Routes>
+  <Suspense fallback={<PageSkeleton />}>
+    <Routes>
     {/* Public marketing + institutional pages (header + footer, viewable logged-out). */}
     <Route element={<PublicLayout />}>
       <Route index element={<LandingOrRedirect />} />
@@ -56,6 +107,8 @@ export const AppRoutes: React.FC = () => (
     <Route path="login" element={<Login />} />
     <Route path="signup" element={<Signup />} />
     <Route path="auth/callback" element={<AuthCallback />} />
+    <Route path="forgot-password" element={<ForgotPassword />} />
+    <Route path="reset-password" element={<ResetPassword />} />
 
     {/* Protected app. Provider is the parent element (outside the Outlet) so it
         survives dashboard ↔ curriculum navigation and preserves sync timers. */}
@@ -63,18 +116,37 @@ export const AppRoutes: React.FC = () => (
       path="app"
       element={
         <ProtectedRoute>
-          <AppDataProvider>
-            <AppLayout />
-          </AppDataProvider>
+          <AppShell />
         </ProtectedRoute>
       }
     >
       <Route index element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<DashboardPage />} />
+      <Route path="plan" element={<PlanPage />} />
+      <Route path="revise" element={<RevisePage />} />
+      <Route path="projects" element={<ProjectsPage />} />
+      <Route path="insights" element={<InsightsPage />} />
+      <Route
+        path="admin"
+        element={
+          <AdminRoute>
+            <AdminSubjectsPage />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="admin/subjects/:slug"
+        element={
+          <AdminRoute>
+            <AdminSubjectEditPage />
+          </AdminRoute>
+        }
+      />
       <Route path="curriculum" element={<CurriculumPage />}>
         <Route path=":slug" element={<SubjectDrawerRoute />} />
       </Route>
       <Route path="*" element={<Navigate to="dashboard" replace />} />
     </Route>
-  </Routes>
+    </Routes>
+  </Suspense>
 );
