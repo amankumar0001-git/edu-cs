@@ -1,16 +1,16 @@
 #!/bin/sh
-# Container entrypoint: apply migrations, then serve with gunicorn + uvicorn workers.
-set -e
+# Only the explicit one-shot release job can change the schema or seed content.
+set -eu
 
-echo "[entrypoint] Applying database migrations (alembic upgrade head)..."
-alembic upgrade head
-
-# Optional idempotent curriculum seed (reconciles by natural key, preserves ids).
-# Enable for a self-contained demo; disable + run as a one-shot job for multi-replica.
-if [ "${SEED_ON_START:-false}" = "true" ]; then
-    echo "[entrypoint] Seeding curriculum (SEED_ON_START=true)..."
-    python seed_curriculum.py || echo "[entrypoint] WARNING: seed failed (continuing)."
+if [ "${1:-}" = "release" ]; then
+    shift
+    if [ "$#" -eq 0 ] && [ "${SEED_ON_START:-false}" = "true" ]; then
+        set -- --seed
+    fi
+    exec python release.py "$@"
 fi
+
+python release.py --check
 
 # When running behind a trusted reverse proxy (TRUST_PROXY_HEADERS=true), tell the
 # uvicorn workers to honor X-Forwarded-* so request.client.host is the real client
@@ -29,5 +29,4 @@ exec gunicorn app.main:app \
     -w "${WEB_CONCURRENCY:-2}" \
     --timeout 60 \
     ${PROXY_ARGS} \
-    --access-logfile - \
     --error-logfile -

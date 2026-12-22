@@ -34,8 +34,9 @@ def captured_emails(monkeypatch):
 
 def _token_from_last_email(sent: list) -> str:
     body = sent[-1][2]["text_body"]
-    match = re.search(r"token=([\w-]+)", body)
-    assert match, f"no token in email body: {body!r}"
+    match = re.search(r"paste this code:\n\n([\w-]+)", body)
+    assert match, "Missing one-time email code"
+    assert "token=" not in body
     return match.group(1)
 
 
@@ -151,6 +152,18 @@ def test_verify_email_confirm_bad_token_redirects_failure(client):
     )
     assert r.status_code in (302, 307)
     assert "verified=0" in r.headers["location"]
+
+
+def test_verify_pasted_code_is_single_use(client, captured_emails):
+    signup = client.post(
+        "/api/v1/auth/register", json={"email": _email(), "password": "password123"}
+    ).json()
+    body = {"code": _token_from_last_email(captured_emails)}
+    url = "/api/v1/auth/verify-email/confirm"
+    assert client.post(url, json=body).status_code == 200
+    assert client.post(url, json=body).status_code == 400
+    headers = {"Authorization": f"Bearer {signup['access_token']}"}
+    assert client.get("/api/v1/auth/me", headers=headers).json()["is_verified"] is True
 
 
 def test_verify_email_resend_requires_auth(client):

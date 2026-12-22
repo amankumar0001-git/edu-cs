@@ -1,15 +1,13 @@
-import secrets
-from datetime import timedelta
 from typing import Any, Optional
 from urllib.parse import urlencode, urlparse
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
-from jose import JWTError
+from jwt import InvalidTokenError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from starlette.requests import Request
-from starlette.responses import RedirectResponse
+from starlette.responses import RedirectResponse, Response
 
 from app import crud, models, schemas
 from app.api.deps import get_current_user
@@ -22,6 +20,48 @@ from app.db.session import get_db
 from app.models.email_token import EmailToken
 
 router = APIRouter()
+COOKIE_NAME = "lattice_refresh"
+COOKIE_PATH = f"{settings.API_V1_STR}/auth"
+
+
+def _browser_mode(request: Request, response: Response) -> str | None:
+    """Cookie requests require both an approved Origin and a non-simple header.
+
+    v1 clients can supply their own credentials, but never use ambient cookies.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    mode = request.headers.get("x-lattice-session")
+    if mode is None:
+        return None
+    origin = request.headers.get("origin")
+    allowed = settings.allowed_frontend_origins | set(settings.BACKEND_CORS_ORIGINS)
+    if mode not in {"browser", "shared"} or not origin or origin not in allowed:
+        raise HTTPException(status_code=403, detail="Sign in from the Lattice website.")
+    return mode
+
+
+def _set_cookie(response: Response, raw: str, *, shared: bool) -> None:
+    response.set_cookie(
+        COOKIE_NAME,
+        raw,
+        httponly=True,
+        secure=settings.COOKIE_SECURE,
+        samesite="lax",
+        path=COOKIE_PATH,
+        max_age=None if shared else settings.REFRESH_TOKEN_EXPIRE_MINUTES * 60,
+    )
+
+
+def _refresh_credential(
+    request: Request, mode: str | None, body: schemas.RefreshRequest | None
+) -> str | None:
+    if mode:
+        if body and body.refresh_token:
+            raise HTTPException(status_code=400, detail="Use one session method.")
+        return request.cookies.get(COOKIE_NAME)
+    if not body or not body.refresh_token:
+        raise HTTPException(status_code=403, detail="Session credentials required.")
+    return body.refresh_token
 
 
 def _frontend_origin(request: Request) -> str:
@@ -29,8 +69,7 @@ def _frontend_origin(request: Request) -> str:
     against open-redirect (C1). We derive a candidate from the Origin/Referer
     header but honor it ONLY if it is on the allow-list; anything else — including
     an attacker-crafted Referer on the callback — falls back to the trusted
-    FRONTEND_URL. The redirect carries the single-use exchange code, so an
-    unvalidated origin here would hand that code to the attacker's origin."""
+    FRONTEND_URL. OAuth redirects must never depend on an untrusted host."""
     allowed = settings.allowed_frontend_origins
 
     candidate = request.headers.get("origin")
@@ -47,24 +86,37 @@ def _frontend_origin(request: Request) -> str:
     return settings.FRONTEND_URL
 
 
-def _google_redirect_uri(request: Request) -> str:
-    return str(request.url_for("google_callback"))
+def _google_redirect_uri() -> str:
+    # A proxy changes the request host and scheme. Authlib must receive the
+    # registered public URL both when requesting state and when redeeming it.
+    uri = settings.GOOGLE_REDIRECT_URI.strip()
+    parsed = urlparse(uri)
+    if (
+        parsed.scheme not in ({"https"} if settings.IS_PRODUCTION else {"http", "https"})
+        or not parsed.hostname or parsed.username or parsed.password
+        or parsed.query or parsed.fragment
+        or parsed.path != f"{settings.API_V1_STR}/auth/google/callback"
+    ):
+        raise ValueError("Invalid Google redirect configuration.")
+    return uri
 
 
 def _issue_token_pair(
-    db: Session, user: models.User, *, family_id: Optional[int] = None
-) -> dict:
-    """Mint a short-lived access token + a stored, revocable refresh token. Pass
-    `family_id` when rotating so the new token stays in the same rotation family."""
-    access_token = security.create_access_token(user.id)
-    refresh_token = crud.refresh_token.create(
-        db, user_id=user.id, family_id=family_id
-    )
-    return {
-        "access_token": access_token,
-        "refresh_token": refresh_token,
+    db: Session, user: models.User, response: Response, mode: str | None,
+    *, family_id: Optional[int] = None,
+) -> dict[str, str]:
+    """Commit rotation and replacement atomically before setting cookies."""
+    raw, family = crud.refresh_token.issue(db, user_id=user.id, family_id=family_id)
+    pair = {
+        "access_token": security.create_access_token(user.id, session_id=family),
         "token_type": "bearer",
     }
+    db.commit()
+    if mode:
+        _set_cookie(response, raw, shared=mode == "shared")
+    else:
+        pair["refresh_token"] = raw
+    return pair
 
 
 def _maybe_promote_admin(db: Session, user: models.User) -> models.User:
@@ -88,8 +140,8 @@ def _enqueue_verification_email(
     db: Session, user: models.User, background_tasks: BackgroundTasks
 ) -> None:
     """Mint a fresh verification token and queue the email (H12). Best-effort:
-    runs after the response, and send_email is a no-op-that-logs when email is
-    unconfigured, so signup never fails on a mail outage."""
+    runs after the response. Missing SMTP records a delivery failure without
+    exposing the message or interrupting signup."""
     if not user.email or user.is_guest:
         return
     crud.email_token.invalidate_for_user(
@@ -101,30 +153,30 @@ def _enqueue_verification_email(
         purpose=EmailToken.PURPOSE_EMAIL_VERIFY,
         ttl_minutes=settings.EMAIL_VERIFY_TOKEN_TTL_MINUTES,
     )
-    # Link goes through the frontend origin, whose /api is proxied to this backend.
-    link = f"{settings.FRONTEND_URL}{settings.API_V1_STR}/auth/verify-email/confirm?token={raw}"
+    link = f"{settings.FRONTEND_URL}/verify-email"
     background_tasks.add_task(
         send_email,
         user.email,
         "Verify your Lattice email",
         text_body=(
-            "Welcome to Lattice! Confirm your email address to finish setting up "
-            "your account:\n\n"
-            f"{link}\n\n"
-            "This link is valid for 24 hours. If you didn't create a Lattice "
+            f"Welcome to Lattice! Open {link} and paste this code:\n\n{raw}\n\n"
+            f"It expires in {settings.EMAIL_VERIFY_TOKEN_TTL_MINUTES} minutes. "
+            "If you didn't create a Lattice "
             "account, you can ignore this email."
         ),
     )
 
 
-@router.post("/register", response_model=schemas.TokenPair)
+@router.post("/register", response_model=schemas.TokenPair | schemas.Token)
 @limiter.limit(settings.RATE_LIMIT_AUTH)
-async def register(
+def register(
     request: Request,
+    response: Response,
     *,
     db: Session = Depends(get_db),
     user_in: schemas.UserCreate,
     background_tasks: BackgroundTasks,
+    mode: str | None = Depends(_browser_mode),
 ) -> Any:
     """Create a new account and immediately return a token pair. Also queues a
     verification email (H12)."""
@@ -144,34 +196,32 @@ async def register(
         )
     user = _maybe_promote_admin(db, user)
     _enqueue_verification_email(db, user, background_tasks)
-    return _issue_token_pair(db, user)
+    return _issue_token_pair(db, user, response, mode)
 
 
-@router.post("/login", response_model=schemas.TokenPair)
+@router.post("/login", response_model=schemas.TokenPair | schemas.Token)
 @limiter.limit(settings.RATE_LIMIT_AUTH)
-async def login(
-    request: Request, *, db: Session = Depends(get_db), credentials: schemas.LoginRequest
+def login(
+    request: Request, response: Response, *, db: Session = Depends(get_db),
+    credentials: schemas.LoginRequest, mode: str | None = Depends(_browser_mode),
 ) -> Any:
     """Email + password login (JSON), returns access + refresh tokens."""
     user = crud.user.authenticate(
         db, email=credentials.email, password=credentials.password
     )
-    if not user:
+    if not user or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Incorrect email or password",
         )
-    if not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Inactive user"
-        )
-    return _issue_token_pair(db, user)
+    return _issue_token_pair(db, user, response, mode)
 
 
 @router.post("/access-token", response_model=schemas.Token)
 @limiter.limit(settings.RATE_LIMIT_AUTH)
 def login_access_token(
     request: Request,
+    response: Response,
     db: Session = Depends(get_db),
     form_data: OAuth2PasswordRequestForm = Depends(),
 ) -> Any:
@@ -184,19 +234,16 @@ def login_access_token(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Incorrect email or password",
         )
-    access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    return {
-        "access_token": security.create_access_token(
-            user.id, expires_delta=access_token_expires
-        ),
-        "token_type": "bearer",
-    }
+    response.headers["Cache-Control"] = "no-store"
+    pair = _issue_token_pair(db, user, response, None)
+    return {"access_token": pair["access_token"], "token_type": "bearer"}
 
 
-@router.post("/refresh", response_model=schemas.TokenPair)
+@router.post("/refresh", response_model=schemas.TokenPair | schemas.Token)
 @limiter.limit(settings.RATE_LIMIT_AUTH)
-async def refresh_tokens(
-    request: Request, *, db: Session = Depends(get_db), body: schemas.RefreshRequest
+def refresh_tokens(
+    request: Request, response: Response, *, db: Session = Depends(get_db),
+    body: schemas.RefreshRequest | None = None, mode: str | None = Depends(_browser_mode),
 ) -> Any:
     """Rotate a refresh token: validate, revoke the old one, issue a new pair.
     Detects reuse of an already-rotated token and revokes the whole family."""
@@ -204,50 +251,64 @@ async def refresh_tokens(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired refresh token",
     )
-    token_obj = crud.refresh_token.get_by_hash(db, raw_token=body.refresh_token)
+    raw = _refresh_credential(request, mode, body)
+    if not raw:
+        raise invalid
+    token_obj = crud.refresh_token.get_by_hash(db, raw_token=raw)
     if token_obj is None:
         raise invalid
-    if token_obj.revoked:
-        # A revoked token being presented again is a theft/replay signal: an
-        # attacker (or a client that kept an old token) is reusing a rotated
-        # credential. Revoke every token in the family as a breach response.
-        crud.refresh_token.revoke_family(
-            db, family_id=token_obj.family_id or token_obj.id
-        )
+    if body and body.expected_user_id and token_obj.user_id != body.expected_user_id:
         raise invalid
-    if crud.refresh_token.get_valid(db, raw_token=body.refresh_token) is None:
-        raise invalid  # expired
+    if not crud.refresh_token.consume(db, obj=token_obj):
+        raise invalid
     user = crud.user.get(db, id=token_obj.user_id)
     if user is None or not user.is_active:
         raise invalid
-    crud.refresh_token.revoke(db, obj=token_obj)
     return _issue_token_pair(
-        db, user, family_id=token_obj.family_id or token_obj.id
+        db, user, response, mode, family_id=token_obj.family_id or token_obj.id
     )
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(*, db: Session = Depends(get_db), body: schemas.RefreshRequest) -> None:
-    """Revoke a refresh token. Idempotent: unknown tokens are a no-op."""
-    token_obj = crud.refresh_token.get_valid(db, raw_token=body.refresh_token)
-    if token_obj:
-        crud.refresh_token.revoke(db, obj=token_obj)
-    return None
+@limiter.limit(settings.RATE_LIMIT_AUTH)
+def logout(
+    request: Request, response: Response, *, db: Session = Depends(get_db),
+    body: schemas.RefreshRequest | None = None, mode: str | None = Depends(_browser_mode),
+) -> None:
+    raw = _refresh_credential(request, mode, body)
+    if raw:
+        obj = crud.refresh_token.get_by_hash(db, raw_token=raw)
+        if obj:
+            if body and body.expected_user_id and obj.user_id != body.expected_user_id:
+                return
+            crud.refresh_token.revoke_family(db, family_id=obj.family_id or obj.id)
+    if mode:
+        response.delete_cookie(
+            COOKIE_NAME, path=COOKIE_PATH, httponly=True,
+            secure=settings.COOKIE_SECURE, samesite="lax",
+        )
+        request.session.clear()
 
 
-@router.post("/guest", response_model=schemas.TokenPair)
+@router.post("/guest", response_model=schemas.TokenPair | schemas.Token)
 @limiter.limit(settings.RATE_LIMIT_GUEST)
-def login_guest(request: Request, db: Session = Depends(get_db)) -> Any:
+def login_guest(
+    request: Request, response: Response, db: Session = Depends(get_db),
+    mode: str | None = Depends(_browser_mode),
+) -> Any:
     """Create an anonymous guest account so progress can persist before signup."""
     guest = crud.user.create_guest(db)
-    return _issue_token_pair(db, guest)
+    return _issue_token_pair(db, guest, response, mode)
 
 
-@router.post("/upgrade", response_model=schemas.TokenPair)
-async def upgrade_guest(
+@router.post("/upgrade", response_model=schemas.TokenPair | schemas.Token)
+@limiter.limit(settings.RATE_LIMIT_AUTH)
+def upgrade_guest(
+    request: Request, response: Response, background_tasks: BackgroundTasks,
     *,
     db: Session = Depends(get_db),
     body: schemas.GuestUpgradeRequest,
+    mode: str | None = Depends(_browser_mode),
     current_user: models.User = Depends(get_current_user),
 ) -> Any:
     """Convert the current guest into a real account, keeping its saved progress.
@@ -281,11 +342,16 @@ async def upgrade_guest(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="An account with this email already exists.",
         )
-    return _issue_token_pair(db, user)
+    _enqueue_verification_email(db, user, background_tasks)
+    return _issue_token_pair(db, user, response, mode)
 
 
-@router.post("/exchange", response_model=schemas.TokenPair)
-def exchange_code(*, db: Session = Depends(get_db), body: schemas.ExchangeRequest) -> Any:
+@router.post("/exchange", response_model=schemas.TokenPair | schemas.Token)
+@limiter.limit(settings.RATE_LIMIT_AUTH)
+def exchange_code(
+    request: Request, response: Response, *, db: Session = Depends(get_db),
+    body: schemas.ExchangeRequest, mode: str | None = Depends(_browser_mode),
+) -> Any:
     """Exchange a short-lived OAuth handoff code for a real token pair, so the
     long-lived refresh token never travels in the redirect URL."""
     invalid = HTTPException(
@@ -293,7 +359,7 @@ def exchange_code(*, db: Session = Depends(get_db), body: schemas.ExchangeReques
     )
     try:
         payload = security.decode_access_token(body.code)
-    except JWTError:
+    except InvalidTokenError:
         raise invalid
     if payload.get("type") != "exchange":
         raise invalid
@@ -308,7 +374,7 @@ def exchange_code(*, db: Session = Depends(get_db), body: schemas.ExchangeReques
     user = crud.user.get(db, id=int(subject))
     if user is None or not user.is_active:
         raise invalid
-    return _issue_token_pair(db, user)
+    return _issue_token_pair(db, user, response, mode)
 
 
 @router.get("/me", response_model=schemas.UserPublic)
@@ -352,15 +418,15 @@ def password_reset_request(
             purpose=EmailToken.PURPOSE_PASSWORD_RESET,
             ttl_minutes=settings.PASSWORD_RESET_TOKEN_TTL_MINUTES,
         )
-        link = f"{settings.FRONTEND_URL}/reset-password#token={raw}"
+        link = f"{settings.FRONTEND_URL}/reset-password"
         background_tasks.add_task(
             send_email,
             user.email,
             "Reset your Lattice password",
             text_body=(
                 "We received a request to reset your Lattice password.\n\n"
-                f"Reset it here (valid for "
-                f"{settings.PASSWORD_RESET_TOKEN_TTL_MINUTES} minutes):\n{link}\n\n"
+                f"Open {link} and paste this code:\n\n{raw}\n\n"
+                f"It expires in {settings.PASSWORD_RESET_TOKEN_TTL_MINUTES} minutes. "
                 "If you didn't request this, you can safely ignore this email — "
                 "your password won't change."
             ),
@@ -427,12 +493,7 @@ def verify_email_send(
     return schemas.MessageResponse(detail="Verification email sent.")
 
 
-@router.get("/verify-email/confirm")
-def verify_email_confirm(
-    token: str, db: Session = Depends(get_db)
-) -> RedirectResponse:
-    """Confirm an email from the link. Consumes the single-use token, flips
-    is_verified, and redirects back to the app with a status flag."""
+def _verify_email(db: Session, token: str) -> bool:
     user_id = crud.email_token.consume(
         db, raw_token=token, purpose=EmailToken.PURPOSE_EMAIL_VERIFY
     )
@@ -445,6 +506,26 @@ def verify_email_confirm(
             # user demonstrably controls the address).
             _maybe_promote_admin(db, user)
             ok = True
+    return ok
+
+
+@router.post("/verify-email/confirm", response_model=schemas.MessageResponse)
+@limiter.limit(settings.RATE_LIMIT_AUTH)
+def confirm_email_code(
+    request: Request, body: schemas.ExchangeRequest, db: Session = Depends(get_db)
+) -> schemas.MessageResponse:
+    if not _verify_email(db, body.code):
+        raise HTTPException(status_code=400, detail="Invalid or expired verification code.")
+    return schemas.MessageResponse(detail="Email verified.")
+
+
+@router.get("/verify-email/confirm")
+@limiter.limit(settings.RATE_LIMIT_AUTH)
+def verify_email_confirm(
+    request: Request, token: str, db: Session = Depends(get_db)
+) -> RedirectResponse:
+    """Redeem legacy emails during their original expiry window."""
+    ok = _verify_email(db, token)
     return RedirectResponse(
         url=f"{settings.FRONTEND_URL}/?verified={'1' if ok else '0'}"
     )
@@ -489,7 +570,9 @@ def export_my_data(
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.RATE_LIMIT_AUTH)
 def delete_my_account(
+    request: Request,
     *,
     db: Session = Depends(get_db),
     body: schemas.AccountDeleteRequest,
@@ -516,24 +599,44 @@ def delete_my_account(
 # ---------------------------------------------------------------------------
 
 
-@router.get("/google/login")
-async def google_login(request: Request):
+@router.get("/google/status")
+def google_status() -> dict[str, bool | str]:
+    """Let the browser check its public cookie host, even behind a proxy."""
     if not google_enabled:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Google login is not configured",
-        )
-    return await oauth.google.authorize_redirect(request, _google_redirect_uri(request))
+        return {"enabled": False}
+    try:
+        callback = urlparse(_google_redirect_uri())
+    except ValueError:
+        return {"enabled": False}
+    return {"enabled": True, "callback_origin": f"{callback.scheme}://{callback.netloc}"}
+
+
+@router.get("/google/login")
+@limiter.limit(settings.RATE_LIMIT_AUTH)
+async def google_login(request: Request, shared: bool = False) -> Response:
+    if not google_enabled:
+        return _oauth_error_redirect(request, "google_unavailable")
+    request.session.clear()
+    request.session["google_frontend"] = _frontend_origin(request)
+    request.session["google_shared"] = shared
+    try:
+        redirect: Response = await oauth.google.authorize_redirect(request, _google_redirect_uri())
+        return redirect
+    except Exception:
+        return _oauth_error_redirect(request, "google_unavailable")
 
 
 @router.get("/google/callback")
+@limiter.limit(settings.RATE_LIMIT_AUTH)
 async def google_callback(request: Request, db: Session = Depends(get_db)):
     if not google_enabled:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Google login is not configured",
-        )
+        return _oauth_error_redirect(request, "google_unavailable")
+    frontend_origin = request.session.get("google_frontend")
+    shared = request.session.get("google_shared") is True
+    if frontend_origin not in settings.allowed_frontend_origins:
+        return _oauth_error_redirect(request, "google_auth_failed")
     try:
+        # Authlib checks OAuth state and the signed OIDC ID token/nonce.
         token = await oauth.google.authorize_access_token(request)
     except Exception:
         return _oauth_error_redirect(request, "google_auth_failed")
@@ -543,53 +646,57 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
         return _oauth_error_redirect(request, "google_no_userinfo")
 
     sub = userinfo.get("sub")
-    if not sub:
+    if not isinstance(sub, str) or not sub.strip() or len(sub) > 255:
         return _oauth_error_redirect(request, "google_no_subject")
 
     # Only trust the email as an identity key if Google marked it verified.
-    email_verified = bool(userinfo.get("email_verified"))
+    verified = userinfo.get("email_verified")
+    email_verified = verified is True or verified == "true"
     email = userinfo.get("email") if email_verified else None
+    if not isinstance(email, str) or not email.strip():
+        return _oauth_error_redirect(request, "google_no_userinfo")
 
     user = crud.user.get_by_oauth(db, provider="google", sub=sub)
     if user is None:
-        existing = crud.user.get_by_email(db, email=email) if email else None
-        if existing is not None:
-            if existing.hashed_password is not None:
-                # A password account already owns this email. Never silently link
-                # (that would hand this Google login control of that account).
-                return _oauth_error_redirect(request, "account_exists_use_password")
-            # Safe to link: the existing account is OAuth-only (no password).
-            user = crud.user.link_oauth(
-                db,
-                user=existing,
-                provider="google",
-                sub=sub,
-                avatar_url=userinfo.get("picture"),
-            )
-        else:
+        # A verified address is insufficient proof of ownership of an existing
+        # account. Only a previously linked Google subject can resume it.
+        if crud.user.get_by_email(db, email=email) is not None:
+            return _oauth_error_redirect(request, "account_exists_use_password")
+        try:
             user = crud.user.create_oauth_user(
                 db,
-                email=email or f"google-{sub}@roadmap.local",
+                email=email,
                 provider="google",
                 sub=sub,
                 full_name=userinfo.get("name"),
                 avatar_url=userinfo.get("picture"),
                 is_verified=email_verified,
             )
+        except IntegrityError:
+            # A concurrent registration may have claimed either unique key.
+            db.rollback()
+            return _oauth_error_redirect(request, "google_auth_failed")
         user = _maybe_promote_admin(db, user)
 
-    # Hand the SPA a short-lived, single-use code instead of the real tokens.
-    jti = secrets.token_urlsafe(16)
-    crud.oauth_exchange.create(db, jti=jti, user_id=user.id)
-    code = security.create_exchange_token(user.id, jti)
-    frontend_origin = _frontend_origin(request)
-    return RedirectResponse(
-        url=f"{frontend_origin}/auth/callback#{urlencode({'code': code})}"
+    if not user.is_active or user.is_guest:
+        return _oauth_error_redirect(request, "google_auth_failed")
+    request.session.clear()
+    response = RedirectResponse(
+        url=f"{frontend_origin}/auth/callback", status_code=303,
+        headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
     )
+    raw, _ = crud.refresh_token.issue(db, user_id=user.id)
+    db.commit()
+    _set_cookie(response, raw, shared=shared)
+    return response
 
 
 def _oauth_error_redirect(request: Request, reason: str) -> RedirectResponse:
-    frontend_origin = _frontend_origin(request)
+    frontend_origin = request.session.get("google_frontend")
+    if frontend_origin not in settings.allowed_frontend_origins:
+        frontend_origin = settings.FRONTEND_URL
+    request.session.clear()
     return RedirectResponse(
-        url=f"{frontend_origin}/login?{urlencode({'error': reason})}"
+        url=f"{frontend_origin}/login?{urlencode({'error': reason})}",
+        status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
     )

@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, Check } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
 import { GoogleButton } from './GoogleButton';
+import { SharedDevice } from './SharedDevice';
+import { ApiError } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { Alert, Button, Input } from '../../ui';
@@ -16,6 +18,8 @@ export const Signup: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [shared, setShared] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   const passwordOk = password.length >= 8;
 
@@ -28,15 +32,16 @@ export const Signup: React.FC = () => {
     setError(null);
     setBusy(true);
     try {
-      await signup(email, password, fullName || undefined);
+      await signup(email.trim(), password, fullName.trim() || undefined, shared);
       navigate('/app/dashboard', { replace: true });
     } catch (err) {
-      const message = err instanceof Error ? err.message : '';
-      setError(
-        message.includes('already exists')
-          ? 'An account with this email already exists.'
-          : 'Could not create your account. Please try again.',
-      );
+      if (err instanceof ApiError && err.status === 429) {
+        setError('Too many attempts. Wait a moment and try again.');
+      } else if (err instanceof ApiError && [400, 422].includes(err.status)) {
+        setError('Check your details or sign in if you already have an account.');
+      } else {
+        setError('We couldn’t create your account. Check your connection and try again.');
+      }
     } finally {
       setBusy(false);
     }
@@ -68,6 +73,7 @@ export const Signup: React.FC = () => {
           label={<>Name <span className="text-ink-subtle">(optional)</span></>}
           type="text"
           autoComplete="name"
+          maxLength={120}
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           placeholder="Ada Lovelace"
@@ -89,6 +95,7 @@ export const Signup: React.FC = () => {
             type="password"
             required
             autoComplete="new-password"
+            maxLength={128}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="At least 8 characters"
@@ -101,7 +108,8 @@ export const Signup: React.FC = () => {
             <Check className="w-3 h-3" /> 8+ characters
           </p>
         </div>
-        <Button type="submit" loading={busy} disabled={busy} className="mt-1">
+        <SharedDevice checked={shared} disabled={busy || googleBusy} onChange={setShared} />
+        <Button type="submit" loading={busy} disabled={busy || googleBusy} className="mt-1">
           Create account
         </Button>
       </form>
@@ -112,7 +120,7 @@ export const Signup: React.FC = () => {
         <div className="h-px flex-1 bg-subtle" />
       </div>
 
-      <GoogleButton label="Sign up with Google" />
+      <GoogleButton label="Sign up with Google" shared={shared} disabled={busy || googleBusy} onPending={setGoogleBusy} />
     </AuthLayout>
   );
 };

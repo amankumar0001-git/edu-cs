@@ -54,7 +54,6 @@ class CRUDEmailToken:
             .returning(EmailToken.user_id)
         )
         result = db.execute(stmt)
-        db.commit()
         row = result.first()
         return row[0] if row else None
 
@@ -73,13 +72,11 @@ class CRUDEmailToken:
         db.commit()
 
     def purge_expired(self, db: Session) -> int:
-        result = db.execute(
-            delete(EmailToken).where(
-                EmailToken.expires_at < datetime.now(timezone.utc)
-            )
-        )
+        count = db.query(EmailToken).filter(
+            EmailToken.expires_at < datetime.now(timezone.utc)
+        ).delete()
         db.commit()
-        return result.rowcount or 0
+        return count
 
 
 email_token = CRUDEmailToken()

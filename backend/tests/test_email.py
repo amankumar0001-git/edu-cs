@@ -1,17 +1,26 @@
 """Unit tests for the gated SMTP sender (app.core.email)."""
+from unittest.mock import Mock
+
+from structlog.testing import capture_logs
+
 from app.core import email as email_mod
 from app.core.config import settings
 
 
-def test_send_email_disabled_is_a_noop(monkeypatch):
-    # No EMAIL_HOST in test → disabled: logs and returns without touching SMTP.
+def test_send_email_disabled_reports_failure_without_contacting_smtp(monkeypatch):
     monkeypatch.setattr(settings, "EMAIL_HOST", None)
-
-    def _boom(*a, **k):  # SMTP must never be constructed when disabled
-        raise AssertionError("SMTP should not be used when email is disabled")
-
-    monkeypatch.setattr(email_mod.smtplib, "SMTP", _boom)
-    email_mod.send_email("a@b.com", "hi", text_body="body")  # must not raise
+    smtp = Mock()
+    monkeypatch.setattr(email_mod.smtplib, "SMTP", smtp)
+    with capture_logs() as events:
+        email_mod.send_email("a@example.com", "subject", text_body="private message")
+    smtp.assert_not_called()
+    assert events == [
+        {
+            "event": "email_send_failed",
+            "reason": "smtp_unconfigured",
+            "log_level": "error",
+        }
+    ]
 
 
 class _FakeSMTP:
@@ -48,7 +57,11 @@ def test_send_email_smtp_path(monkeypatch):
     monkeypatch.setattr(settings, "EMAIL_USE_TLS", True)
     monkeypatch.setattr(email_mod.smtplib, "SMTP", _FakeSMTP)
 
-    email_mod.send_email("to@x.com", "Subject", text_body="hello", html_body="<b>hi</b>")
+    with capture_logs() as events:
+        email_mod.send_email(
+            "to@x.com", "Subject", text_body="hello", html_body="<b>hi</b>"
+        )
+    assert events == [{"event": "email_sent", "log_level": "info"}]
 
     smtp = _FakeSMTP.last
     assert smtp.host == "smtp.test"
@@ -64,7 +77,15 @@ def test_send_email_swallows_smtp_errors(monkeypatch):
     monkeypatch.setattr(settings, "EMAIL_HOST", "smtp.test")
 
     def _raise(*a, **k):
-        raise OSError("connection refused")
+        raise OSError("private relay diagnostic for to@x.com")
 
     monkeypatch.setattr(email_mod.smtplib, "SMTP", _raise)
-    email_mod.send_email("to@x.com", "Subject", text_body="hello")  # must not raise
+    with capture_logs() as events:
+        email_mod.send_email("to@x.com", "Subject", text_body="hello")
+    assert events == [
+        {
+            "event": "email_send_failed",
+            "error_type": "OSError",
+            "log_level": "error",
+        }
+    ]

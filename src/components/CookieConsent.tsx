@@ -34,7 +34,7 @@ export const CookieConsent: React.FC = () => {
           <Cookie className="h-4 w-4" />
         </span>
         <p className="flex-1 text-sm text-ink-muted">
-          Lattice uses essential local storage to keep you signed in and remember your preferences. See our{' '}
+          Lattice uses cookies for account sign-in and browser storage for preferences and progress. See our{' '}
           <Link to="/privacy" className="font-semibold text-accent hover:underline">
             Privacy Policy
           </Link>

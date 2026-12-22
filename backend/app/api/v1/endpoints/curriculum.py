@@ -41,7 +41,7 @@ def list_tracks(request: Request, response: Response, db: Session = Depends(get_
 def list_subjects(
     request: Request,
     response: Response,
-    track: Optional[str] = Query(default=None, description="Filter by track slug"),
+    track: Optional[str] = Query(default=None, max_length=100, pattern=r"^[a-zA-Z0-9_-]+$", description="Filter by track slug"),
     db: Session = Depends(get_db),
 ):
     # Fold the track filter into the ETag so a 304 can't cross responses that differ

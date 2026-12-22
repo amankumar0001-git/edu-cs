@@ -12,7 +12,7 @@ export const SubjectDrawerHeader: React.FC<{
   totalTopics: number;
   onClose: () => void;
 }> = ({ subject, pct, doneTopics, totalTopics, onClose }) => (
-  <div className="sticky top-0 z-10 overflow-hidden bg-panel px-5 py-5 text-white md:px-6">
+  <div className="relative z-10 overflow-hidden bg-panel px-5 py-4 text-white md:sticky md:top-0 md:px-6">
     <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-indigo-500/25 blur-3xl" />
     <div className="relative flex items-start justify-between gap-3">
       <div className="min-w-0">
@@ -41,7 +41,7 @@ export const SubjectDrawerHeader: React.FC<{
       <span className="rounded-full border border-white/10 bg-white/10 px-3 py-1">Difficulty {subject.difficulty}/5</span>
       {subject.estHours && <span className="rounded-full border border-white/10 bg-white/10 px-3 py-1">~{subject.estHours}h</span>}
       {totalTopics > 0 && (
-        <span className="rounded-full border border-indigo-400/30 bg-indigo-500/25 px-3 py-1 font-semibold text-indigo-100">
+        <span role="status" className="rounded-full border border-indigo-400/30 bg-indigo-500/25 px-3 py-1 font-semibold text-indigo-100">
           {pct}% · {doneTopics}/{totalTopics} topics
         </span>
       )}

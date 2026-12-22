@@ -1,6 +1,4 @@
-// Central error sink (H4). Console always; forwards to Sentry when configured.
-// Call sites (ErrorBoundary, global handlers, catch blocks) never change — they
-// just call reportError.
+// Exception messages, component stacks and URLs can contain student data.
 type ErrorContext = Record<string, unknown>;
 
 type SentryModule = typeof import('@sentry/react');
@@ -8,12 +6,12 @@ type SentryModule = typeof import('@sentry/react');
 // Set once Sentry finishes loading (only when VITE_SENTRY_DSN is present).
 let sentry: SentryModule | null = null;
 
-export function reportError(error: unknown, context?: ErrorContext): void {
-  // eslint-disable-next-line no-console
-  console.error('[lattice] error', error, context ?? {});
-  if (sentry) {
-    sentry.captureException(error, context ? { extra: context } : undefined);
-  }
+export function reportError(_error: unknown, context?: ErrorContext): void {
+  const kind = context?.boundary === 'ErrorBoundary' ? 'render'
+    : context?.kind === 'unhandledrejection' ? 'async' : 'runtime';
+  const message = '[lattice] ' + kind + ' error';
+  console.error(message);
+  sentry?.captureMessage(message, 'error');
 }
 
 /**
@@ -30,14 +28,19 @@ export async function initErrorMonitoring(): Promise<void> {
     Sentry.init({
       dsn,
       environment: import.meta.env.VITE_SENTRY_ENVIRONMENT ?? import.meta.env.MODE,
-      tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? 0),
+      defaultIntegrations: false,
+      maxBreadcrumbs: 0,
+      sendClientReports: false,
+      beforeSend: ({ type, event_id, timestamp, message }) =>
+        message && /^\[lattice\] (render|async|runtime) error$/.test(message)
+          ? { type, event_id, timestamp, message, level: 'error' } : null,
       sendDefaultPii: false,
     });
     sentry = Sentry;
-  } catch (err) {
+  } catch {
     // Never let monitoring setup break the app.
     // eslint-disable-next-line no-console
-    console.error('[lattice] failed to initialize Sentry', err);
+    console.error('[lattice] failed to initialize Sentry');
   }
 }
 

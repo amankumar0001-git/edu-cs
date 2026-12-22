@@ -1,10 +1,20 @@
 """AI tutor endpoint: auth-gated, model resolved server-side, upstream errors
 not leaked. Groq is mocked by monkeypatching call_groq_chat."""
+import json
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from threading import Barrier
 from types import SimpleNamespace
+from uuid import uuid4
 
 import httpx
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from structlog.testing import capture_logs
 
+from app import crud, models
 from app.api.v1.endpoints import ai as ai_endpoint
+from app.db.session import engine
 
 
 def _guest_headers(client):
@@ -77,9 +87,32 @@ def test_ai_upstream_error_text_not_leaked(client, monkeypatch):
         )
 
     monkeypatch.setattr(ai_endpoint, "call_groq_chat", fake_call)
-    r = client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=_guest_headers(client))
+    headers = _guest_headers(client)
+    with capture_logs() as events:
+        r = client.post(
+            "/api/v1/ai/generate", json={"prompt": "private question"}, headers=headers
+        )
     assert r.status_code == 503
-    assert "Invalid API Key" not in r.text  # provider detail must not reach the client
+    assert "Invalid API Key" not in r.text
+    assert "Invalid API Key" not in str(events)
+    assert "private question" not in str(events)
+    assert any(e.get("upstream_status") == 401 for e in events)
+
+
+def test_ai_transport_error_redacts_diagnostics(client, monkeypatch):
+    monkeypatch.setattr(ai_endpoint.settings, "GROQ_API_KEY", "test-key")
+
+    async def fail(*args, **kwargs):
+        raise httpx.ReadTimeout("private transport diagnostic")
+
+    monkeypatch.setattr(ai_endpoint, "call_groq_chat", fail)
+    with capture_logs() as events:
+        r = client.post(
+            "/api/v1/ai/generate", json={"prompt": "hi"}, headers=_guest_headers(client)
+        )
+    assert r.status_code == 502
+    assert "private transport diagnostic" not in r.text + str(events)
+    assert any(e.get("error_type") == "ReadTimeout" for e in events)
 
 
 def test_ai_prompt_length_capped(client, monkeypatch):
@@ -181,7 +214,13 @@ def test_ai_daily_token_quota_returns_429(client, monkeypatch):
     """H3: the token cap trips independently of the request cap."""
     _stub_groq(monkeypatch, prompt_tokens=60, completion_tokens=60)  # 120 tokens/call
     monkeypatch.setattr(ai_endpoint.settings, "AI_DAILY_REQ_CAP", 10**9)
-    monkeypatch.setattr(ai_endpoint.settings, "AI_DAILY_TOKEN_CAP", 100)
+    # One reservation exactly fits the cap. After settling the 120 used tokens,
+    # the next call cannot guarantee room for its maximum output.
+    budget = ai_endpoint._input_budget([
+        {"role": "system", "content": ai_endpoint.TUTOR_SYSTEM_PROMPT},
+        {"role": "user", "content": json.dumps({"lesson": "", "question": "hi"})},
+    ])
+    monkeypatch.setattr(ai_endpoint.settings, "AI_DAILY_TOKEN_CAP", budget + ai_endpoint.settings.GROQ_MAX_TOKENS)
     headers = _guest_headers(client)
 
     assert client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=headers).status_code == 200
@@ -196,3 +235,93 @@ def test_ai_quota_disabled_never_429s(client, monkeypatch):
     headers = _guest_headers(client)
     assert client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=headers).status_code == 200
     assert client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=headers).status_code == 200
+
+
+def test_oversized_first_reservation_denied_before_provider(client, monkeypatch):
+    monkeypatch.setattr(ai_endpoint.settings, "GROQ_API_KEY", "synthetic")
+    monkeypatch.setattr(ai_endpoint.settings, "AI_DAILY_TOKEN_CAP", 100)
+    calls = []
+
+    async def capture(*args, **kwargs):
+        calls.append(True)
+        return {"text": "unused"}
+
+    monkeypatch.setattr(ai_endpoint, "call_groq_chat", capture)
+    response = client.post("/api/v1/ai/generate", json={"prompt": "hi"}, headers=_guest_headers(client))
+    assert response.status_code == 429
+    assert not calls
+
+
+def test_quiz_retry_must_reserve_again(client, monkeypatch):
+    monkeypatch.setattr(ai_endpoint.settings, "GROQ_API_KEY", "synthetic")
+    monkeypatch.setattr(ai_endpoint.settings, "AI_DAILY_REQ_CAP", 1)
+    attempts = []
+
+    async def fail(*args, **kwargs):
+        attempts.append(1)
+        return {"text": "missing quiz data"}
+
+    monkeypatch.setattr(ai_endpoint, "call_groq_chat", fail)
+    result = client.post("/api/v1/ai/quiz", json={"subject": "Functions"}, headers=_guest_headers(client))
+    assert result.status_code == 429
+    assert len(attempts) == 1
+
+
+def test_lesson_context_is_public_and_bounded(client, db_session, monkeypatch):
+    monkeypatch.setattr(ai_endpoint.settings, "GROQ_API_KEY", "synthetic")
+    messages = []
+
+    async def capture(items, **kwargs):
+        messages.extend(items)
+        return {"text": "Start small."}
+
+    monkeypatch.setattr(ai_endpoint, "call_groq_chat", capture)
+    headers = _guest_headers(client)
+    topic = db_session.scalars(select(models.Topic).order_by(models.Topic.id)).first()
+    result = client.post("/api/v1/ai/generate", headers=headers, json={
+        "topicId": topic.id, "prompt": "Give me a hint", "studentNotes": "synthetic text"
+    })
+    assert result.status_code == 200
+    data = json.loads(messages[1]["content"])
+    assert set(data) == {"lesson", "question"}
+    assert topic.title in data["lesson"] and len(data["lesson"]) < 920
+    assert "synthetic text" not in str(messages)
+    for payload, status in [
+        ({"prompt": "   "}, 422),
+        ({"prompt": "Contact learner@example.test"}, 422),
+        ({"prompt": "Call 000-000-0000"}, 422),
+        ({"prompt": "Give me a hint", "topicId": topic.id, "subjectSlug": "unlisted"}, 404),
+    ]:
+        reply = client.post("/api/v1/ai/generate", json=payload, headers=headers)
+        assert reply.status_code == status
+    assert len(messages) == 2
+
+
+def test_concurrent_reservations_cannot_spend_the_last_request_twice():
+    # A savepoint would hide one transaction from the competing worker.
+    with Session(engine) as db:
+        guest = models.User(is_guest=True, email=f"quota-{uuid4().hex}@example.test")
+        db.add(guest)
+        db.commit()
+        user_id = guest.id
+    day = datetime.now(timezone.utc).date()
+    barrier = Barrier(2, timeout=30)
+
+    def reserve():
+        with Session(engine) as session:
+            barrier.wait()
+            return crud.ai_usage.reserve(
+                session, user_id=user_id, day=day, tokens_in=50, tokens_out=100,
+                request_cap=1, token_cap=1000,
+            )
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            pending = [pool.submit(reserve) for _ in range(2)]
+            assert sorted(job.result() for job in pending) == [False, True]
+        with Session(engine) as db:
+            assert crud.ai_usage.totals_for_day(db, user_id=user_id, day=day) == (1, 50, 100)
+    finally:
+        with Session(engine) as db:
+            db.delete(db.get(models.User, user_id))
+            db.commit()

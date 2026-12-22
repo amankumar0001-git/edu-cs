@@ -8,9 +8,9 @@ import { safeHref } from '../../lib/safeHref';
 export const ResourceRow: React.FC<{ resource: CurriculumResource }> = ({ resource }) => {
   const href = safeHref(resource.url);
   const inner = (
-    <span className="inline-flex items-center gap-2">
-      <BookOpen className="h-3.5 w-3.5 text-ink-subtle" />
-      <span className="font-semibold">{resource.name}</span>
+    <span className="inline-flex max-w-full flex-wrap items-center gap-2">
+      <BookOpen className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
+      <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{resource.name}</span>
       <span className="text-xs font-semibold capitalize tracking-wide text-ink-subtle">{resource.type}</span>
       {href && <ExternalLink className="h-3 w-3 text-accent" />}
     </span>
@@ -19,7 +19,7 @@ export const ResourceRow: React.FC<{ resource: CurriculumResource }> = ({ resour
     <a
       href={href}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       className="block rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-accent-soft"
     >
       {inner}

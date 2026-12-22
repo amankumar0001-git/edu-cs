@@ -10,6 +10,7 @@ server_default '{}' so existing rows backfill and old clients keep working.
 from typing import Sequence, Union
 
 import sqlalchemy as sa
+
 from alembic import op
 
 revision: str = "011"

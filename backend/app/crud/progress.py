@@ -1,3 +1,4 @@
+import json
 from typing import Optional
 
 from sqlalchemy import select
@@ -5,6 +6,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
+from app.middleware.body_size import DEFAULT_MAX_BODY_BYTES
 from app.models.progress import UserProgress
 from app.schemas.progress import (
     UserProgressCreate,
@@ -21,6 +23,20 @@ _REPLACE_FIELDS = ("profile", "last_subject_id")
 _ALL_WRITE_FIELDS = _MAP_FIELDS + _MAX_MERGE_FIELDS + _LIST_FIELDS + _REPLACE_FIELDS
 # Replace-fields that may legitimately be cleared to null via PATCH.
 _NULLABLE_REPLACE = frozenset({"last_subject_id"})
+
+
+class ProgressLimitError(Exception):
+    """The merged document would exceed the limits on a full save."""
+
+
+def _check_merged_size(obj: UserProgress) -> None:
+    data = {field: getattr(obj, field) for field in _ALL_WRITE_FIELDS}
+    for field, value in data.items():
+        limit = {"activity_log": 1200, "notes": 1000}.get(field, 5000)
+        if isinstance(value, (list, dict)) and len(value) > limit:
+            raise ProgressLimitError
+    if len(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()) > DEFAULT_MAX_BODY_BYTES:
+        raise ProgressLimitError
 
 
 class StaleWriteError(Exception):
@@ -47,24 +63,32 @@ class CRUDProgress(CRUDBase[UserProgress, UserProgressCreate, UserProgressUpdate
         db.refresh(db_obj)
         return db_obj
 
-    def ensure_row(
+    def _insert_if_missing(
         self, db: Session, *, user_id: int, default_obj_in: UserProgressCreate
-    ) -> UserProgress:
+    ) -> None:
         """Guarantee a progress row exists for the user without racing (two
         concurrent first-writes used to both INSERT → unique violation / 500)."""
         stmt = (
             pg_insert(UserProgress)
-            .values(user_id=user_id, **default_obj_in.model_dump())
+            .values(user_id=user_id, **default_obj_in.model_dump(exclude={"version"}), version=0)
             .on_conflict_do_nothing(constraint="uq_user_progress_user_id")
         )
         db.execute(stmt)
+
+    def ensure_row(
+        self, db: Session, *, user_id: int, default_obj_in: UserProgressCreate
+    ) -> UserProgress:
+        self._insert_if_missing(db, user_id=user_id, default_obj_in=default_obj_in)
         db.commit()
-        return self.get_by_user(db, user_id=user_id)
+        return db.execute(
+            select(UserProgress).where(UserProgress.user_id == user_id)
+        ).scalar_one()
 
     def _lock(self, db: Session, *, user_id: int) -> UserProgress:
         return db.execute(
             select(UserProgress)
             .where(UserProgress.user_id == user_id)
+            .execution_options(populate_existing=True)
             .with_for_update()
         ).scalar_one()
 
@@ -84,7 +108,7 @@ class CRUDProgress(CRUDBase[UserProgress, UserProgressCreate, UserProgressUpdate
 
         When expected_version is supplied (H9), a mismatch against the locked row's
         version raises StaleWriteError instead of clobbering a newer write."""
-        self.ensure_row(db, user_id=user_id, default_obj_in=obj_in)
+        self._insert_if_missing(db, user_id=user_id, default_obj_in=obj_in)
         obj = self._lock(db, user_id=user_id)
         if expected_version is not None and (obj.version or 0) != expected_version:
             raise StaleWriteError(obj.version or 0)
@@ -113,7 +137,7 @@ class CRUDProgress(CRUDBase[UserProgress, UserProgressCreate, UserProgressUpdate
 
         When expected_version is supplied (H9), a mismatch against the locked row's
         version raises StaleWriteError so the client can re-hydrate and retry."""
-        self.ensure_row(db, user_id=user_id, default_obj_in=default_obj_in)
+        self._insert_if_missing(db, user_id=user_id, default_obj_in=default_obj_in)
         obj = self._lock(db, user_id=user_id)
         if expected_version is not None and (obj.version or 0) != expected_version:
             raise StaleWriteError(obj.version or 0)
@@ -136,6 +160,7 @@ class CRUDProgress(CRUDBase[UserProgress, UserProgressCreate, UserProgressUpdate
             # Nullable replace-fields (last_subject_id) may be explicitly cleared.
             if field in data and (data[field] is not None or field in _NULLABLE_REPLACE):
                 setattr(obj, field, data[field])
+        _check_merged_size(obj)
         obj.version = (obj.version or 0) + 1
         db.add(obj)
         db.commit()

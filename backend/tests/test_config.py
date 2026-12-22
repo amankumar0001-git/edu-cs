@@ -81,10 +81,10 @@ def test_openapi_is_hidden_in_production_unless_explicitly_enabled() -> None:
 
 
 def test_resolve_ai_model_ignores_untrusted_client_model() -> None:
-    settings = Settings(_env_file=None)
+    settings = Settings(_env_file=None, GROQ_ALLOWED_MODELS=["allowed-test-model"])
     assert settings.resolve_ai_model("default") == settings.GROQ_MODEL
     assert settings.resolve_ai_model("evil-model") == settings.GROQ_MODEL
-    assert settings.resolve_ai_model("llama-3.1-8b-instant") == "llama-3.1-8b-instant"
+    assert settings.resolve_ai_model("allowed-test-model") == "allowed-test-model"
 
 
 def test_allowed_frontend_origins_always_includes_frontend_url() -> None:

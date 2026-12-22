@@ -1,19 +1,20 @@
 # Lattice
 
+For local preview, sign-in, optional services and production checks, start with the [environment guide](ENVIRONMENT_SETUP.md). See the [security review](SECURITY_REVIEW.md), [data flow](PRIVACY_DATA_FLOW.md) and [test results](TEST_RESULTS.md) for the December update.
+
 **Structure your mastery.**
 
 Lattice is a prerequisite-ordered path through Computer Science, AI/ML, and Robotics. Subjects are arranged
-in a dependency graph — a *lattice* — where advanced topics stay locked until you've mastered what they build
-on. You always know exactly what to study next, and why it matters.
+in a dependency graph that shows what to study next. You can preview a subject while you work through its prerequisites.
 
 - **4 tracks, 29 subjects** — Foundations → Core CS → AI/ML → Robotics, modeled on MIT / Stanford / CMU /
   Berkeley / OSSU curricula.
-- **Prerequisite gating** — a subject unlocks only once every prerequisite is complete.
+- **Prerequisite guidance** helps you see which skills will make a lesson easier.
 - **Visual dependency graph** — an interactive DAG of what unlocks what.
 - **Topic-status lifecycle** — not-started → learning → revised → mastered, plus weak-area flags; synced across devices.
 - **Study planner** — a weekly plan generated from your goal, available hours, and level (steady vs exam mode).
 - **Adaptive revision** — spaced-repetition sessions that surface weak and due topics first.
-- **AI tutor + quiz mode** on every subject (explain, quiz, summarize, compare).
+- **Practice and quizzes** run locally. Signed-in students can use the optional online tutor when configured.
 - **Project tracker** — turn each subject's project ideas into a tracked portfolio (idea → building → shipped).
 - **PWA** — installable, works offline for content you've already viewed.
 - **Light & dark themes.**
@@ -36,12 +37,12 @@ docker compose up -d db
 python -m venv .venv && . .venv/Scripts/activate    # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 cp .env.example .env            # then fill in secrets (see below)
-alembic upgrade head            # create + migrate the schema (Alembic is the source of truth)
-python seed_curriculum.py       # load the curriculum (spine + content.json) — idempotent
+python release.py --seed        # fresh database only. Use python release.py on upgrades.
+python release.py --check       # verify the schema and curriculum before serving
 python run.py                   # serves the API on http://127.0.0.1:8010
 
 # 3. Frontend  (from repo root)
-npm install
+npm ci --include=dev
 npm run dev                     # http://localhost:3002 (proxies /api → 8010)
 ```
 
@@ -71,12 +72,14 @@ export ENVIRONMENT=production
 export SECRET_KEY=...  SESSION_SECRET_KEY=...       # required in prod (fail-closed)
 export VITE_PUBLIC_SITE_URL=https://your-domain     # OG / canonical / sitemap
 export GROQ_API_KEY=...                              # optional (AI features)
-docker compose up --build                            # frontend :3002, backend :8010, db :5434
+SEED_ON_START=true docker compose up --build         # first installation only
+docker compose up --build                            # subsequent releases
 ```
 
 Backups, restore drills, and the full environment checklist live in [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
-CI (`.github/workflows/ci.yml`) runs ruff + mypy + pytest (against a Postgres service) and the frontend
-typecheck + build + Vitest on every push.
+CI runs on pull requests and pushes to `main` and `develop`. It uses Node 24.14.0 and
+Python 3.11.14 for static checks, tests, coverage, dependency audits and builds.
+It also checks Git history, the release tree and container log privacy.
 
 ## Split deployment (frontend on Vercel, backend on its own host)
 

@@ -10,7 +10,9 @@ services:
     dockerContext: .
     healthCheckPath: /health
     plan: free
-    autoDeploy: true
+    # The free plan has no pre-deploy job. Run python release.py on this
+    # revision from the trusted release runner before deploying it manually.
+    autoDeployTrigger: "off"
     envVars:
       - key: ENVIRONMENT
         value: production
@@ -19,9 +21,6 @@ services:
       - key: WEB_CONCURRENCY
         value: "1"
       - key: RATE_LIMIT_ALLOW_INMEMORY
-        value: "true"
-      # Seed the fresh database once; idempotent, safe to leave on.
-      - key: SEED_ON_START
         value: "true"
       # Render terminates TLS at its proxy — honor X-Forwarded-For so rate
       # limits key on the real client IP.

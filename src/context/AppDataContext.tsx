@@ -32,7 +32,15 @@ import type { CurriculumGraph, SubjectSummary, Track } from '../curriculum/types
 import { topicKey } from '../curriculum/progress';
 import { schedule, type ReviewGrade } from '../curriculum/spacedRepetition';
 import { localDayKey } from '../curriculum/insights';
-import { STORAGE_PREFIX, usePersistentState } from '../hooks/usePersistentState';
+import {
+  STORAGE_FAILED,
+  clearProgressCache,
+  progressScope,
+  readProgressValue,
+  usePersistentState,
+  usesTemporaryStorage,
+  writeProgressValue,
+} from '../hooks/usePersistentState';
 import { promptInstall, subscribeToInstallPrompt, type BeforeInstallPromptEvent } from '../pwa/installPrompt';
 
 type LearnerProfile = UserProgressPayload['profile'];
@@ -44,7 +52,7 @@ const DEFAULT_PROFILE: LearnerProfile = {
   examDate: null,
 };
 
-type SyncState = 'connected' | 'saving' | 'offline';
+type SyncState = 'connected' | 'saving' | 'offline' | 'local';
 type ProjectStatus = ProjectPayload['status'];
 
 // A topic counts as "done" (for progress %, gating) once revised or mastered.
@@ -120,6 +128,7 @@ export type ProgressActions = {
   /** Grade a spaced-repetition review: reschedules the card and promotes/demotes status. */
   gradeReview: (id: number, grade: ReviewGrade) => void;
   openSubject: (slug: string) => void;
+  rememberSubject: (slug: string) => void;
 };
 
 export type CurriculumValue = {
@@ -163,12 +172,20 @@ const InstallContext = createContext<InstallValue | null>(null);
  * Curriculum navigation — preserving the hydrate gate and debounced-save timers.
  */
 export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, isLocalGuest = false, sharedDevice = false } = useAuth();
   const navigate = useNavigate();
-  const scope = `u${user?.id ?? 'anon'}`;
+  const scope = progressScope(user?.id, sharedDevice);
+  const [volatile, setVolatile] = useState(() => usesTemporaryStorage(scope));
+  useEffect(() => {
+    const report = (event: Event) => {
+      if ((event as CustomEvent).detail === scope) setVolatile(true);
+    };
+    window.addEventListener(STORAGE_FAILED, report);
+    return () => window.removeEventListener(STORAGE_FAILED, report);
+  }, [scope]);
 
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [sync, setSync] = useState<SyncState>('offline');
+  const [sync, setSync] = useState<SyncState>(isLocalGuest ? 'local' : 'offline');
 
   // curriculum (loaded once)
   const [tracks, setTracks] = useState<Track[]>([]);
@@ -195,20 +212,37 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // resolved, so we can merge instead of clobbering their in-window edits.
   const [savingEnabled, setSavingEnabled] = useState(false);
   const savingEnabledRef = useRef(false);
-  const touchedRef = useRef(false);
-  const profileTouchedRef = useRef(false);
+  const [hasPending] = useState(() => !isLocalGuest && readProgressValue(scope, 'pending') === 'true');
+  const touchedRef = useRef(hasPending);
+  const profileTouchedRef = useRef(hasPending);
+  const editRev = useRef(0);
+  const inFlight = useRef<Promise<boolean> | null>(null);
+  const hydrateRev = useRef(0);
+  const resetting = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      hydrateRev.current++;
+    };
+  }, []);
   // Last-known server version for optimistic concurrency (H9). Sent as
   // expected_version on save; a 409 means another device wrote first → re-hydrate.
   const versionRef = useRef<number | undefined>(undefined);
   // True when there's an edit not yet flushed to the cloud — drives the
   // tab-hide flush (M20) so a last-second change isn't stranded until next hydrate.
-  const dirtyRef = useRef(false);
+  const dirtyRef = useRef(hasPending);
   // Touch-only: marks local edits so a later hydrate MERGES instead of clobbering,
   // WITHOUT counting as study. Used for pure navigation / profile edits / the
   // one-time legacy migration, so they don't inflate the streak.
   const markTouchedOnly = useCallback(() => {
+    if (!alive.current || isLocalGuest) return;
     touchedRef.current = true;
-  }, []);
+    editRev.current++;
+    dirtyRef.current = true;
+    writeProgressValue(scope, 'pending', true);
+  }, [isLocalGuest, scope]);
 
   // Cap the activity map so it can't grow unbounded (and eventually breach the
   // server-side size cap); the heatmap only needs ~16 weeks of history.
@@ -216,7 +250,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // A genuine study action: marks touched AND tallies today (local day) for the
   // streak/heatmap, pruning history beyond the retention window.
   const markTouched = useCallback(() => {
-    touchedRef.current = true;
+    markTouchedOnly();
     const today = localDayKey(new Date());
     const cutoff = localDayKey(new Date(Date.now() - ACTIVITY_RETENTION_DAYS * 86400000));
     setActivityLog((prev) => {
@@ -224,7 +258,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       for (const [k, v] of Object.entries(prev)) if (k >= cutoff && k !== today) next[k] = v;
       return next;
     });
-  }, [setActivityLog]);
+  }, [setActivityLog, markTouchedOnly]);
 
   const completedItemIds = useMemo(
     () => Object.entries(topicStatus).filter(([, s]) => DONE_STATUSES.has(s)).map(([k]) => k),
@@ -258,7 +292,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const keys = ids.map(topicKey);
       setTopicStatusMap((prev) => {
         const next = { ...prev };
-        keys.forEach((k) => (done ? (next[k] = 'mastered') : delete next[k]));
+        keys.forEach((k) => {
+          if (!done) delete next[k];
+          else if (prev[k] !== 'mastered') next[k] = 'revised';
+        });
         return next;
       });
     },
@@ -366,13 +403,18 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [setSrMeta, setTopicStatusMap, setWeakTopicIds, markTouched],
   );
 
-  const openSubject = useCallback(
+  const rememberSubject = useCallback(
     (slug: string) => {
+      if (slug === lastSubjectId) return;
       markTouchedOnly();
       setLastSubjectId(slug);
-      navigate(`/app/curriculum/${slug}`);
     },
-    [setLastSubjectId, navigate, markTouchedOnly],
+    [lastSubjectId, setLastSubjectId, markTouchedOnly],
+  );
+
+  const openSubject = useCallback(
+    (slug: string) => navigate(`/app/curriculum/${encodeURIComponent(slug)}`, { state: { openedSubject: true } }),
+    [navigate],
   );
 
   const setNote = useCallback(
@@ -405,10 +447,11 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     migratedRef.current = true;
     if (Object.keys(topicStatus).length > 0) return;
     try {
-      const raw = window.localStorage.getItem(`${STORAGE_PREFIX}:${scope}:completed`);
+      const raw = readProgressValue(scope, 'completed');
       const legacy = raw ? (JSON.parse(raw) as string[]) : [];
       if (legacy.length) {
         setTopicStatusMap(Object.fromEntries(legacy.map((k) => [k, 'mastered' as TopicStatus])));
+        writeProgressValue(scope, 'completed', []);
         // Mark touched so a later hydrate MERGES (rather than overwrites) — an
         // empty/absent cloud row must not wipe just-migrated local progress. Not a
         // study action, so it must not tally activity (would inflate the streak on load).
@@ -423,31 +466,37 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // Load curriculum + prerequisite graph once.
   useEffect(() => {
     let active = true;
-    fetchTracks()
+    fetchTracks(isLocalGuest)
       .then((t) => active && setTracks(t))
       .catch(() => active && setTracksError(true))
       .finally(() => active && setTracksLoading(false));
-    fetchGraph()
+    fetchGraph(isLocalGuest)
       .then((g) => active && setGraph(g))
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, []);
+  }, [isLocalGuest]);
 
   // A single hydrate attempt: reads server state and, on success, applies it and
   // enables saving. Merges (rather than overwrites) when the user edited something
   // before this resolved, so no in-window edit is lost.
   const hydrateOnce = useCallback(async (): Promise<boolean> => {
+    if (isLocalGuest || !user?.id || resetting.current || !alive.current) return false;
+    const revision = ++hydrateRev.current;
     try {
       const p = await fetchProgress();
+      if (!alive.current || revision !== hydrateRev.current) return true;
       versionRef.current = p.version; // track server version for optimistic concurrency (H9)
       // Migrate a legacy cloud snapshot (completedItemIds, no topicStatus).
       const cloudStatus =
         p.topicStatus && Object.keys(p.topicStatus).length
           ? p.topicStatus
           : Object.fromEntries((p.completedItemIds ?? []).map((k) => [k, 'mastered' as TopicStatus]));
-      if (touchedRef.current) {
+      // A previously hydrated snapshot for this exact version is complete,
+      // including offline deletions which a union would otherwise resurrect.
+      const sameVersion = p.version !== undefined && readProgressValue(scope, 'version') === String(p.version);
+      if (touchedRef.current && !sameVersion) {
         setTopicStatusMap((local) => ({ ...cloudStatus, ...local }));
         setWeakTopicIds((local) => Array.from(new Set([...(p.weakTopicIds ?? []), ...local])));
         setNotes((local) => ({ ...(p.notes ?? {}), ...local }));
@@ -456,7 +505,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setProjects((local) => ({ ...(p.projects ?? {}), ...local }));
         setActivityLog((local) => mergeActivity(p.activityLog ?? {}, local));
         setLastSubjectId((local) => local ?? p.lastSubjectId ?? null);
-      } else {
+      } else if (!touchedRef.current) {
         // Untouched: apply cloud verbatim so deletions on other devices propagate.
         setTopicStatusMap(cloudStatus);
         setWeakTopicIds(p.weakTopicIds ?? []);
@@ -464,14 +513,12 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setQuizScores(p.quizScores ?? {});
         setSrMeta(p.srMeta ?? {});
         setProjects(p.projects ?? {});
-        // Activity is monotonic (days are only ever added), so ALWAYS max-merge —
-        // even when "untouched" — so offline-recorded days from a prior session
-        // aren't clobbered by an emptier cloud snapshot.
-        setActivityLog((local) => mergeActivity(p.activityLog ?? {}, local));
+        setActivityLog(p.activityLog ?? {});
         setLastSubjectId(p.lastSubjectId ?? null);
       }
       // Profile has its own touch flag (edited only via updateProfile).
       if (!profileTouchedRef.current) setProfile({ ...DEFAULT_PROFILE, ...(p.profile ?? {}) });
+      if (p.version !== undefined) writeProgressValue(scope, 'version', p.version);
       setSavingEnabled(true);
       savingEnabledRef.current = true;
       setSync('connected');
@@ -479,28 +526,29 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     } catch {
       return false;
     }
-  }, [setTopicStatusMap, setWeakTopicIds, setNotes, setQuizScores, setSrMeta, setProjects, setActivityLog, setLastSubjectId, setProfile]);
+  }, [user?.id, scope, isLocalGuest, setTopicStatusMap, setWeakTopicIds, setNotes, setQuizScores, setSrMeta, setProjects, setActivityLog, setLastSubjectId, setProfile]);
 
   // Hydrate on mount with retries. Only enables saving after a DEFINITIVE read
   // (success — including empty-cloud); a failed hydrate leaves saving disabled so
   // we never clobber the server with empty local state.
   useEffect(() => {
+    if (isLocalGuest || !user?.id) return;
     let cancelled = false;
     (async () => {
       for (let attempt = 0; attempt < MAX_HYDRATE_ATTEMPTS && !cancelled; attempt += 1) {
         if (await hydrateOnce()) break;
         if (attempt === MAX_HYDRATE_ATTEMPTS - 1) setSync('offline');
+        if (savingEnabledRef.current) break;
         await new Promise((r) => window.setTimeout(r, HYDRATE_RETRY_BASE_MS * (attempt + 1)));
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [hydrateOnce]);
+  }, [hydrateOnce, isLocalGuest, user?.id]);
 
-  const saveNow = useCallback(async (): Promise<boolean> => {
-    // Never save before a definitive hydrate — an empty payload would wipe cloud data.
-    if (!savingEnabledRef.current) return false;
+  const persist = useCallback(async (): Promise<boolean> => {
+    const revision = editRev.current;
     try {
       const saved = await saveProgress(
         {
@@ -517,32 +565,65 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         },
         versionRef.current,
       );
+      if (!alive.current) return false;
       versionRef.current = saved.version ?? versionRef.current;
+      if (saved.version !== undefined) writeProgressValue(scope, 'version', saved.version);
+      if (editRev.current !== revision) return false;
       dirtyRef.current = false;
+      touchedRef.current = false;
+      profileTouchedRef.current = false;
+      writeProgressValue(scope, 'pending', false);
       setSync('connected');
       return true;
     } catch (err) {
+      if (!alive.current) return false;
       // Optimistic-concurrency conflict (H9): another device wrote first. Re-hydrate
       // to merge their changes in; the resulting state change re-triggers the save.
       if (err instanceof ApiError && err.status === 409) {
-        await hydrateOnce();
+        if (!await hydrateOnce()) setSync('offline');
         return false;
       }
       setSync('offline');
       return false;
     }
-  }, [profile, completedItemIds, weakTopicIds, notes, quizScores, topicStatus, srMeta, projects, activityLog, lastSubjectId, hydrateOnce]);
+  }, [scope, profile, completedItemIds, weakTopicIds, notes, quizScores, topicStatus, srMeta, projects, activityLog, lastSubjectId, hydrateOnce]);
+
+  const latestPersist = useRef(persist);
+  useEffect(() => { latestPersist.current = persist; }, [persist]);
+
+  const saveNow = useCallback(async (): Promise<boolean> => {
+    if (isLocalGuest) return !usesTemporaryStorage(scope);
+    if (!alive.current || resetting.current) return false;
+    if (!savingEnabledRef.current) {
+      if (!await hydrateOnce()) {
+        setSync('offline');
+        return false;
+      }
+      // Allow a render with the merged snapshot before the debounced save.
+      return !dirtyRef.current;
+    }
+    if (inFlight.current) await inFlight.current;
+    if (!alive.current || resetting.current) return false;
+    if (!dirtyRef.current) return true;
+    if (inFlight.current) return inFlight.current;
+    const request = latestPersist.current();
+    inFlight.current = request;
+    try {
+      return await request;
+    } finally {
+      inFlight.current = null;
+    }
+  }, [isLocalGuest, scope, hydrateOnce]);
 
   // Debounced save on change (only once saving is enabled by a successful hydrate).
   useEffect(() => {
-    if (!savingEnabled) return undefined;
-    dirtyRef.current = true;
+    if (!savingEnabled || !dirtyRef.current || resetting.current) return undefined;
     setSync((s) => (s === 'connected' ? 'saving' : s));
     const timer = window.setTimeout(() => {
       saveNow();
     }, SAVE_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [saveNow, savingEnabled]);
+  }, [saveNow, savingEnabled, persist]);
 
   // Flush a pending save when the tab is hidden or closing (M20). Best-effort:
   // the browser may not await the request, but merge-on-hydrate is the safety net.
@@ -564,13 +645,14 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // Recover when the network returns: if we never hydrated, retry hydrate;
   // otherwise flush any pending local changes.
   useEffect(() => {
+    if (isLocalGuest) return;
     const onOnline = () => {
       if (savingEnabledRef.current) saveNow();
       else hydrateOnce();
     };
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
-  }, [saveNow, hydrateOnce]);
+  }, [saveNow, hydrateOnce, isLocalGuest]);
 
   // PWA install prompt.
   useEffect(() => {
@@ -584,6 +666,36 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   const handleReset = useCallback(async () => {
+    if (resetting.current || !user) return;
+    resetting.current = true;
+    hydrateRev.current++;
+    if (!isLocalGuest) {
+      try {
+        await inFlight.current;
+        if (!alive.current) return;
+        const fresh = await resetProgress();
+        if (!alive.current) return;
+        versionRef.current = fresh.version;
+        if (fresh.version !== undefined) writeProgressValue(scope, 'version', fresh.version);
+        setProfile({ ...DEFAULT_PROFILE, ...fresh.profile });
+        writeProgressValue(scope, 'pending', false);
+        setSync('connected');
+        setSavingEnabled(true);
+        savingEnabledRef.current = true;
+      } catch {
+        setSync('offline');
+        throw new Error('Could not clear progress. Please reconnect and try again.');
+      } finally {
+        resetting.current = false;
+      }
+    } else {
+      clearProgressCache(user.id, sharedDevice);
+      setProfile(DEFAULT_PROFILE);
+      resetting.current = false;
+    }
+    touchedRef.current = false;
+    profileTouchedRef.current = false;
+    dirtyRef.current = false;
     setTopicStatusMap({});
     setWeakTopicIds([]);
     setNotes({});
@@ -592,17 +704,12 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setProjects({});
     setActivityLog({});
     setLastSubjectId(null);
-    try {
-      const fresh = await resetProgress();
-      versionRef.current = fresh.version ?? versionRef.current;
-      setSync('connected');
-    } catch {
-      setSync('offline');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    navigate('/app/dashboard', { replace: true });
+  }, [isLocalGuest, scope, sharedDevice, user, navigate]);
 
-  const syncLabel = sync === 'connected' ? 'Synced' : sync === 'saving' ? 'Saving…' : 'Not syncing';
+  const syncLabel = sync === 'local'
+    ? volatile ? 'Unsaved' : sharedDevice ? 'This tab' : 'This device'
+    : sync === 'connected' ? 'Synced' : sync === 'saving' ? 'Saving…' : 'Not syncing';
 
   // --- Split context values --------------------------------------------------
 
@@ -645,8 +752,9 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       addWeakTopics,
       gradeReview,
       openSubject,
+      rememberSubject,
     }),
-    [toggleTopic, setTopicsDone, setTopicStatus, cycleTopicStatus, toggleWeak, setNote, updateProfile, setProjectStatus, recordQuiz, addWeakTopics, gradeReview, openSubject],
+    [toggleTopic, setTopicsDone, setTopicStatus, cycleTopicStatus, toggleWeak, setNote, updateProfile, setProjectStatus, recordQuiz, addWeakTopics, gradeReview, openSubject, rememberSubject],
   );
 
   // Progress store for selective subscriptions. getSnapshot is kept current via a
@@ -685,7 +793,14 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         <ProgressActionsContext.Provider value={progressActions}>
           <ProgressContext.Provider value={progressSnapshot}>
             <SyncContext.Provider value={syncValue}>
-              <InstallContext.Provider value={installValue}>{children}</InstallContext.Provider>
+              <InstallContext.Provider value={installValue}>
+                {volatile && (
+                  <p role="alert" className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">
+                    Browser storage is unavailable. Export your progress before leaving this tab.
+                  </p>
+                )}
+                {children}
+              </InstallContext.Provider>
             </SyncContext.Provider>
           </ProgressContext.Provider>
         </ProgressActionsContext.Provider>

@@ -61,14 +61,17 @@ const ForgotPassword = lazy(() =>
 const ResetPassword = lazy(() =>
   import('./pages/auth/ResetPassword').then((m) => ({ default: m.ResetPassword })),
 );
+const VerifyEmail = lazy(() =>
+  import('./pages/auth/VerifyEmail').then((m) => ({ default: m.VerifyEmail })),
+);
 
 /** Keyed by user id so all per-user progress state (hydrate gate, localStorage
  *  mirrors) re-initializes cleanly when the signed-in account changes, while
  *  surviving navigation within a session (id is stable). */
 const AppShell: React.FC = () => {
-  const { user } = useAuth();
+  const { user, sharedDevice } = useAuth();
   return (
-    <AppDataProvider key={user?.id ?? 'anon'}>
+    <AppDataProvider key={`${user?.id ?? 'anon'}:${sharedDevice}`}>
       <AppLayout />
     </AppDataProvider>
   );
@@ -109,6 +112,7 @@ export const AppRoutes: React.FC = () => (
     <Route path="auth/callback" element={<AuthCallback />} />
     <Route path="forgot-password" element={<ForgotPassword />} />
     <Route path="reset-password" element={<ResetPassword />} />
+    <Route path="verify-email" element={<VerifyEmail />} />
 
     {/* Protected app. Provider is the parent element (outside the Outlet) so it
         survives dashboard ↔ curriculum navigation and preserves sync timers. */}

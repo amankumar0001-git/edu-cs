@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from sqlalchemy import func
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.curriculum import (  # noqa: F401
@@ -105,7 +105,7 @@ class CRUDCurriculum:
     def subject_version(self, db: Session, *, slug: str) -> Optional[int]:
         """The content_version for one subject, or None if the slug doesn't exist —
         lets the endpoint answer a conditional request without loading the tree."""
-        return db.query(Subject.content_version).filter(Subject.slug == slug).scalar()
+        return db.scalar(select(Subject.content_version).where(Subject.slug == slug))
 
     def get_tracks(self, db: Session) -> List[TrackOut]:
         tracks = (

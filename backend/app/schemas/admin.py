@@ -1,11 +1,11 @@
 from typing import Annotated, List, Optional
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pydantic.alias_generators import to_camel
 
 # Titles are the natural key used to match rows on reconcile, so a blank title is
 # invalid — it can't identify a row and (unchecked) would collide with siblings.
-Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 
 
 class CamelModel(BaseModel):
@@ -23,9 +23,20 @@ class CamelModel(BaseModel):
 
 
 class ResourceContentIn(CamelModel):
-    name: str
-    url: Optional[str] = None
-    type: str = "course"
+    name: Title
+    url: Optional[str] = Field(default=None, max_length=2048)
+    type: str = Field(default="course", max_length=64)
+
+    @field_validator("url")
+    @classmethod
+    def external_link(cls, value: Optional[str]) -> Optional[str]:
+        if value:
+            from urllib.parse import urlsplit
+
+            parsed = urlsplit(value)
+            if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password:
+                raise ValueError("Use an HTTP or HTTPS resource link.")
+        return value
 
 
 class SubtopicContentIn(CamelModel):

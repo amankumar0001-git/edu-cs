@@ -3,31 +3,55 @@
 .env.*
 **/.env
 **/.env.*
+**/.aws/
+**/.ssh/
+**/.continue/
+**/.netrc
+**/.npmrc
+**/.pypirc
+**/credentials*
+**/id_rsa*
+**/id_ed25519*
+**/rclone.conf
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/.coverage
+**/backups/
+**/*.sql.gz
 
 .venv/
 **/.venv/
 venv/
+**/venv/
 
 node_modules/
+**/node_modules/
 dist/
 build/
 coverage/
 
 # python caches
 **/__pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/*.py[cod]
 
 # vcs / tooling / docs / dev artifacts
 .git/
 .github/
+.agents/
+.codex/
+.vercel/
 .vscode/
 .playwright-mcp/
+backend/tests/
 playwright-report/
 test-results/
 *.log
 docs/
 *.md
 *.png
+!public/**/*.png

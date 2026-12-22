@@ -92,7 +92,7 @@ def upsert_subject_content_endpoint(
     matching) and bump content_version. PARTIAL by key: absent top-level keys are
     left untouched (model_dump(exclude_unset=True)); present keys fully replace
     their level. Rejects blank/duplicate sibling titles (422) and stale writes (409)."""
-    subject = db.query(Subject).filter(Subject.slug == slug).first()
+    subject = db.query(Subject).filter(Subject.slug == slug).with_for_update().first()
     if subject is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Subject not found"
@@ -110,7 +110,7 @@ def upsert_subject_content_endpoint(
     data = body.model_dump(exclude_unset=True)
     try:
         validate_content_titles(data)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Use unique, non-empty titles within each section.")
     upsert_subject_content(db, subject, data)
     return crud.curriculum.get_subject_by_slug(db, slug=slug)

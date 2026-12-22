@@ -5,8 +5,7 @@
 # Restores a gzipped pg_dump into a target database. Use for the mandatory
 # restore drill (docs/OPERATIONS.md) and for real disaster recovery.
 #
-#   sh scripts/restore.sh <dump.sql.gz>            # restore into POSTGRES_DB
-#   RESTORE_DB=roadmap_drill sh scripts/restore.sh <dump.sql.gz>   # into a scratch DB
+#   RESTORE_DB=roadmap_drill sh scripts/restore.sh <dump.sql.gz>   # new database only
 #
 # Pull a dump from off-site first with:
 #   rclone copy "$RCLONE_REMOTE/lattice-roadmap-<stamp>.sql.gz" .
@@ -22,17 +21,21 @@ fi
 PGHOST="${POSTGRES_SERVER:-db}"
 PGPORT="${POSTGRES_PORT:-5432}"
 PGUSER="${POSTGRES_USER:-postgres}"
-# Restore into a scratch DB by default in drills; override with RESTORE_DB.
-TARGET_DB="${RESTORE_DB:-${POSTGRES_DB:-roadmap}}"
+TARGET_DB="${RESTORE_DB:?Choose a new, empty restore database by name}"
+case "${TARGET_DB}" in
+  "${POSTGRES_DB:-roadmap}"|postgres|template0|template1|-*|*[!a-zA-Z0-9_]*)
+    echo "[restore] choose a separate database with a simple name" >&2
+    exit 2 ;;
+esac
 export PGPASSWORD="${POSTGRES_PASSWORD:-postgres}"
 
-echo "[restore] restoring ${DUMP} -> ${TARGET_DB}@${PGHOST}:${PGPORT}"
+gzip -t < "${DUMP}"
+echo "[restore] creating a separate restore database"
+# Abort if it already exists or the operator cannot create a new database.
+createdb --host="${PGHOST}" --port="${PGPORT}" --username="${PGUSER}" "${TARGET_DB}"
 
-# Create the target DB if it does not exist (ignore "already exists").
-createdb --host="${PGHOST}" --port="${PGPORT}" --username="${PGUSER}" "${TARGET_DB}" 2>/dev/null || true
-
-gunzip -c "${DUMP}" \
-  | psql --host="${PGHOST}" --port="${PGPORT}" --username="${PGUSER}" \
+gunzip -c < "${DUMP}" \
+  | psql -X --host="${PGHOST}" --port="${PGPORT}" --username="${PGUSER}" \
          --dbname="${TARGET_DB}" --set ON_ERROR_STOP=on --single-transaction
 
 echo "[restore] done. Verify row counts, e.g.:"

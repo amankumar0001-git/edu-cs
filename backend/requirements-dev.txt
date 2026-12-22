@@ -2,8 +2,7 @@
 -r requirements.txt
 coverage==7.15.0
 iniconfig==2.3.0
-# Static type checker (H6). Was referenced by CI but never actually installed, so
-# `mypy app || true` was a silent no-op. Now installed + run for real.
+# CI checks the application against the installed runtime dependencies.
 mypy==1.14.1
 # Dependency vulnerability scanner (H6), run against requirements.txt in CI.
 pip-audit==2.7.3

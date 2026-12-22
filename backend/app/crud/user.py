@@ -138,8 +138,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         user's refresh tokens so a reset logs out every device."""
         user.hashed_password = get_password_hash(password)
         db.add(user)
-        db.commit()
-        db.refresh(user)
+        db.flush()
         return user
 
     def mark_verified(self, db: Session, *, user: User) -> User:

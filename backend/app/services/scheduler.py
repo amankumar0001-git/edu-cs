@@ -41,7 +41,7 @@ def _run_guarded() -> None:
             )
             db.commit()
     except Exception as exc:  # noqa: BLE001 - a bad tick must not kill the worker
-        logger.error("scheduler_tick_failed", error=str(exc))
+        logger.error("scheduler_tick_failed", error_type=type(exc).__name__)
     finally:
         db.close()
 

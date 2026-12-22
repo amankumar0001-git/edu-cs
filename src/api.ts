@@ -55,261 +55,199 @@ export type AuthUser = {
   avatar_url: string | null;
 };
 
-type TokenPair = {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-};
+type SessionResponse = { access_token: string; token_type: string };
 
-
-// API base. Same-origin '/api/v1' by default: the Vite dev server proxies /api
-// inside the CDN) sets VITE_API_BASE_URL at build time to the FULL public base
-// including the /api/v1 prefix, e.g. https://api.example.com/api/v1.
 const configuredApiBase = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
 export const apiUrl: string = configuredApiBase || '/api/v1';
-const ACCESS_KEY = 'roadmap_access_token';
-const REFRESH_KEY = 'roadmap_refresh_token';
 
-// ---------------------------------------------------------------------------
-// Token store
-// ---------------------------------------------------------------------------
-
-// Bumped whenever the session is cleared (logout / auth loss). An in-flight
-// refresh that resolves after a bump is discarded so it can't resurrect a
-// session the user just ended.
+// The refresh credential travels only as an HttpOnly cookie. Access tokens
+// expire in memory and disappear on reload. A nonsecret user id pins refresh
+// to the account that owns this tab's pending progress.
 let sessionEpoch = 0;
+let access: string | null = null;
+let owner: number | undefined;
+let shared = false;
+let refreshPromise: Promise<boolean> | null = null;
+let authLostHandler: (() => void) | null = null;
+export const setAuthLostHandler = (fn: (() => void) | null) => { authLostHandler = fn; };
 
 export const tokenStore = {
-  getAccess(): string | null {
-    if (typeof window === 'undefined') return null;
-    return window.localStorage.getItem(ACCESS_KEY);
-  },
-  getRefresh(): string | null {
-    if (typeof window === 'undefined') return null;
-    return window.localStorage.getItem(REFRESH_KEY);
-  },
-  set(access: string, refresh?: string | null) {
-    if (typeof window === 'undefined') return;
-    window.localStorage.setItem(ACCESS_KEY, access);
-    if (refresh) window.localStorage.setItem(REFRESH_KEY, refresh);
+  getAccess: () => access,
+  set(value: string) { access = value; },
+  bind(userId: number, sharedDevice: boolean) {
+    owner = userId;
+    shared = sharedDevice;
   },
   clear() {
-    sessionEpoch += 1;
-    if (typeof window === 'undefined') return;
-    window.localStorage.removeItem(ACCESS_KEY);
-    window.localStorage.removeItem(REFRESH_KEY);
+    sessionEpoch++;
+    access = null;
+    owner = undefined;
+    shared = false;
+    refreshPromise = null;
   },
-  hasSession(): boolean {
-    return Boolean(this.getAccess() || this.getRefresh());
-  },
+  hasSession: () => Boolean(access),
 };
 
-// Handler invoked when the session is irrecoverably lost (refresh failed).
-let authLostHandler: (() => void) | null = null;
-export const setAuthLostHandler = (fn: (() => void) | null) => {
-  authLostHandler = fn;
-};
-
-// ---------------------------------------------------------------------------
-// Fetch plumbing with single-flight refresh
-// ---------------------------------------------------------------------------
-
-/** Typed API error carrying the HTTP status so callers can branch (e.g. 409 →
- *  re-hydrate for H9). Message format is unchanged from the old string throws, so
- *  existing `err.message` consumers keep working. */
 export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly body: string,
-  ) {
-    super(`API error ${status}: ${body}`);
+  constructor(public readonly status: number, public readonly body: string) {
+    super(`API error ${status}`);
     this.name = 'ApiError';
   }
 }
 
 const parseResponse = async <T>(response: Response): Promise<T> => {
-  if (!response.ok) {
-    const payload = await response.text();
-    throw new ApiError(response.status, payload);
-  }
+  if (!response.ok) throw new ApiError(response.status, await response.text());
   if (response.status === 204) return undefined as T;
   return response.json();
 };
 
-const withAuth = (init: RequestInit): RequestInit => {
-  const token = tokenStore.getAccess();
-  return {
-    ...init,
+const sessionPost = (path: string, body: object, sharedDevice: boolean) =>
+  fetch(`${apiUrl}/auth/${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15_000),
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init.headers ?? {}),
+      'X-Lattice-Session': sharedDevice ? 'shared' : 'browser',
     },
-  };
-};
+    body: JSON.stringify(body),
+  });
 
-let refreshPromise: Promise<boolean> | null = null;
-
-const doRefresh = async (): Promise<boolean> => {
-  const refresh = tokenStore.getRefresh();
-  if (!refresh) return false;
-  const epochAtStart = sessionEpoch;
-  try {
-    const res = await fetch(`${apiUrl}/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: refresh }),
-    });
-    if (!res.ok) return false;
-    const data = (await res.json()) as TokenPair;
-    // The user logged out (or the session was cleared) while this was in flight —
-    // discard the fresh tokens so we don't resurrect a dead session.
-    if (sessionEpoch !== epochAtStart) return false;
-    tokenStore.set(data.access_token, data.refresh_token);
-    return true;
-  } catch {
-    return false;
-  }
-};
+// A cookie belongs to the whole browser. Serialize rotations across tabs
+// where Web Locks are available, plus a per-tab single-flight promise.
+function serialSession<T>(work: () => Promise<T>): Promise<T> {
+  return navigator.locks ? navigator.locks.request('lattice-session', work) : work();
+}
 
 const tryRefresh = (): Promise<boolean> => {
   if (!refreshPromise) {
-    refreshPromise = doRefresh().finally(() => {
-      refreshPromise = null;
+    const epoch = sessionEpoch;
+    refreshPromise = serialSession(async () => {
+      if (epoch !== sessionEpoch) return false;
+      const res = await sessionPost('refresh', { expected_user_id: owner }, shared);
+      if (res.status === 401) return false;
+      const data = await parseResponse<SessionResponse>(res);
+      if (epoch !== sessionEpoch || !data.access_token) return false;
+      tokenStore.set(data.access_token);
+      return true;
+    }).finally(() => {
+      if (epoch === sessionEpoch) refreshPromise = null;
     });
   }
   return refreshPromise;
 };
 
+export async function restoreSession(userId: number | undefined, sharedDevice: boolean) {
+  owner = userId;
+  shared = sharedDevice;
+  return tryRefresh();
+}
+
 const authFetch = async <T>(url: string, init: RequestInit = {}): Promise<T> => {
-  let response = await fetch(url, withAuth(init));
-  if (response.status === 401) {
-    const refreshed = await tryRefresh();
-    if (refreshed) {
-      response = await fetch(url, withAuth(init));
-      // Still unauthorized after a successful refresh — the session is dead.
-      if (response.status === 401) {
-        tokenStore.clear();
-        authLostHandler?.();
-      }
-    } else {
+  if (!access) throw new ApiError(401, '');
+  const epoch = sessionEpoch;
+  const original = access;
+  const send = () => fetch(url, {
+    ...init,
+    credentials: init.credentials ?? 'omit',
+    cache: 'no-store',
+    signal: init.signal ?? AbortSignal.timeout(30_000),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${access}`,
+      ...(init.headers ?? {}),
+    },
+  });
+  let response = await send();
+  if (response.status === 401 && epoch === sessionEpoch) {
+    // During initial /me lookup the account is unknown. Never substitute a
+    // different tab's cookie for the user who just registered or signed in.
+    const renewed = access !== original || (owner !== undefined && await tryRefresh());
+    if (renewed && epoch === sessionEpoch) response = await send();
+    if (response.status === 401 && epoch === sessionEpoch) {
       tokenStore.clear();
       authLostHandler?.();
     }
   }
-  return parseResponse<T>(response);
+  if (sessionEpoch !== epoch) throw new ApiError(401, '');
+  const result = await parseResponse<T>(response);
+  if (sessionEpoch !== epoch) throw new ApiError(401, '');
+  return result;
 };
 
-// ---------------------------------------------------------------------------
-// Auth endpoints
-// ---------------------------------------------------------------------------
-
-const storePair = (pair: TokenPair): TokenPair => {
-  tokenStore.set(pair.access_token, pair.refresh_token);
-  return pair;
+const authenticate = async (path: string, payload: object, sharedDevice: boolean) => {
+  tokenStore.clear();
+  const epoch = sessionEpoch;
+  const response = await serialSession(() => sessionPost(path, payload, sharedDevice));
+  const data = await parseResponse<SessionResponse>(response);
+  if (epoch !== sessionEpoch || !data.access_token) throw new ApiError(401, '');
+  shared = sharedDevice;
+  tokenStore.set(data.access_token);
 };
 
-export const register = async (
-  email: string,
-  password: string,
-  fullName?: string,
-): Promise<TokenPair> => {
-  const res = await fetch(`${apiUrl}/auth/register`, {
+export const register = (email: string, password: string, fullName?: string, sharedDevice = false) =>
+  authenticate('register', { email, password, full_name: fullName }, sharedDevice);
+
+export const login = (email: string, password: string, sharedDevice = false) =>
+  authenticate('login', { email, password }, sharedDevice);
+
+export const upgradeGuest = async (email: string, password: string, fullName?: string) => {
+  const pair = await authFetch<SessionResponse>(`${apiUrl}/auth/upgrade`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    headers: { 'X-Lattice-Session': shared ? 'shared' : 'browser' },
     body: JSON.stringify({ email, password, full_name: fullName }),
   });
-  return storePair(await parseResponse<TokenPair>(res));
+  tokenStore.set(pair.access_token);
 };
 
-export const login = async (email: string, password: string): Promise<TokenPair> => {
-  const res = await fetch(`${apiUrl}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  });
-  return storePair(await parseResponse<TokenPair>(res));
-};
+export const fetchMe = () => authFetch<AuthUser>(`${apiUrl}/auth/me`, { method: 'GET' });
+export const exportAccount = () => authFetch<unknown>(`${apiUrl}/auth/me/export`);
+export const deleteAccount = (password?: string) =>
+  authFetch<void>(`${apiUrl}/auth/me`, { method: 'DELETE', body: JSON.stringify({ password }) });
 
-export const loginGuest = async (): Promise<TokenPair> => {
-  const res = await fetch(`${apiUrl}/auth/guest`, { method: 'POST' });
-  return storePair(await parseResponse<TokenPair>(res));
-};
-
-export const upgradeGuest = async (
-  email: string,
-  password: string,
-  fullName?: string,
-): Promise<TokenPair> => {
-  const pair = await authFetch<TokenPair>(`${apiUrl}/auth/upgrade`, {
-    method: 'POST',
-    body: JSON.stringify({ email, password, full_name: fullName }),
-  });
-  return storePair(pair);
-};
-
-export const fetchMe = async (): Promise<AuthUser> => {
-  return authFetch<AuthUser>(`${apiUrl}/auth/me`, { method: 'GET' });
-};
-
-export const exchangeCode = async (code: string): Promise<TokenPair> => {
-  const res = await fetch(`${apiUrl}/auth/exchange`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code }),
-  });
-  return storePair(await parseResponse<TokenPair>(res));
-};
-
-/** Begin a password reset (C3). Always succeeds silently server-side (no account
- *  enumeration); surfaces rate-limit (429) via a thrown ApiError. */
 export const requestPasswordReset = async (email: string): Promise<void> => {
-  const res = await fetch(`${apiUrl}/auth/password-reset/request`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email }),
-  });
-  await parseResponse<{ detail: string }>(res);
+  await parseResponse(await sessionPost('password-reset/request', { email }, false));
 };
 
-/** Complete a password reset with the emailed token (C3). Throws ApiError(400) on
- *  an invalid/expired/used token. */
-export const confirmPasswordReset = async (
-  token: string,
-  newPassword: string,
-): Promise<void> => {
-  const res = await fetch(`${apiUrl}/auth/password-reset/confirm`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, new_password: newPassword }),
-  });
-  await parseResponse<{ detail: string }>(res);
+export const confirmPasswordReset = async (token: string, newPassword: string): Promise<void> => {
+  await parseResponse(await sessionPost('password-reset/confirm', { token, new_password: newPassword }, false));
 };
 
-/** (Re)send the current user's verification email (H12). */
-export const resendVerificationEmail = async (): Promise<{ detail: string }> => {
-  return authFetch<{ detail: string }>(`${apiUrl}/auth/verify-email/send`, {
-    method: 'POST',
-  });
+export const confirmEmail = async (code: string): Promise<void> => {
+  await parseResponse(await sessionPost('verify-email/confirm', { code }, false));
 };
+
+export const resendVerificationEmail = () =>
+  authFetch<{ detail: string }>(`${apiUrl}/auth/verify-email/send`, { method: 'POST' });
 
 export const logout = async (): Promise<void> => {
-  const refresh = tokenStore.getRefresh();
-  if (refresh) {
-    try {
-      await fetch(`${apiUrl}/auth/logout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: refresh }),
-      });
-    } catch {
-      // best-effort revoke; clear locally regardless
-    }
-  }
+  const current = owner;
+  const sharedDevice = shared;
   tokenStore.clear();
+  await serialSession(async () => {
+    await parseResponse(await sessionPost('logout', { expected_user_id: current }, sharedDevice));
+  });
 };
 
-export const googleLoginUrl = (): string => `${apiUrl}/auth/google/login`;
+export const googleAvailable = async () => {
+  const status = await parseResponse<{ enabled: boolean; callback_origin?: string }>(
+    await fetch(`${apiUrl}/auth/google/status`, { signal: AbortSignal.timeout(8000), cache: 'no-store' }),
+  );
+  if (!status.enabled) return false;
+  if (status.callback_origin) {
+    // The state cookie is host-only. An upstream proxy's Host header cannot
+    // identify the origin the browser actually used to enter the flow.
+    const callback = new URL(status.callback_origin);
+    const api = new URL(apiUrl, window.location.origin);
+    return api.hostname === callback.hostname && api.protocol === callback.protocol;
+  }
+  return true;
+};
+
+export const googleLoginUrl = (sharedDevice: boolean) =>
+  `${apiUrl}/auth/google/login${sharedDevice ? '?shared=true' : ''}`;
 
 // ---------------------------------------------------------------------------
 // App data endpoints
@@ -348,12 +286,18 @@ export const resetProgress = async (): Promise<UserProgressPayload> => {
   return authFetch<UserProgressPayload>(`${apiUrl}/progress/reset`, { method: 'POST' });
 };
 
-export const generateAIResponse = async (prompt: string): Promise<string> => {
+export const generateAIResponse = async (
+  prompt: string,
+  lesson: { subjectSlug?: string; topicId?: number } = {},
+  signal?: AbortSignal,
+): Promise<string> => {
   // The model is resolved server-side; the client never picks it.
   const data = await authFetch<{ response: string }>(`${apiUrl}/ai/generate`, {
     method: 'POST',
-    body: JSON.stringify({ prompt }),
+    body: JSON.stringify({ prompt, subjectSlug: lesson.subjectSlug, topicId: lesson.topicId }),
+    signal,
   });
+  if (typeof data.response !== 'string' || !data.response.trim()) throw new Error('Empty tutor response');
   return data.response;
 };
 
@@ -368,13 +312,15 @@ export type QuizQuestion = {
  *  (exactly 4 options, correctIndex in range) before returning it. */
 export const generateQuiz = async (params: {
   subject: string;
+  subjectSlug?: string;
   topics?: string[];
   count?: number;
   difficulty?: string;
-}): Promise<QuizQuestion[]> => {
+}, signal?: AbortSignal): Promise<QuizQuestion[]> => {
   const data = await authFetch<{ questions: QuizQuestion[] }>(`${apiUrl}/ai/quiz`, {
     method: 'POST',
     body: JSON.stringify(params),
+    signal,
   });
   return data.questions;
 };

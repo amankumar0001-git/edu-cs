@@ -2,11 +2,14 @@
 import secrets
 from datetime import datetime, timedelta, timezone
 
+from app.core.config import settings
 from app.crud.refresh_token import refresh_token as refresh_token_crud
+from app.models.ai_usage import AiUsage
 from app.models.progress import UserProgress
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.services.maintenance import (
+    purge_old_ai_usage,
     purge_soft_deleted_users,
     purge_stale_guests,
     run_maintenance,
@@ -106,11 +109,28 @@ class TestPurgeExpiredRefreshTokens:
         assert [t.id for t in remaining] == [future.id]
 
 
+def test_usage_cleanup_is_opt_in_and_preserves_current_quota(db_session, monkeypatch):
+    user = _mk_user(db_session)
+    today = _now().date()
+    for age in (0, 1, 29, 30, 31):
+        db_session.add(AiUsage(user_id=user.id, day=today - timedelta(days=age), requests=3))
+    db_session.commit()
+    monkeypatch.setattr(settings, "AI_USAGE_RETENTION_DAYS", 0)
+    assert purge_old_ai_usage(db_session) == 0
+    monkeypatch.setattr(settings, "AI_USAGE_RETENTION_DAYS", 30)
+    assert purge_old_ai_usage(db_session) == 2
+    assert purge_old_ai_usage(db_session) == 0
+    monkeypatch.setattr(settings, "AI_USAGE_RETENTION_DAYS", 1)
+    assert purge_old_ai_usage(db_session) == 2
+    row = db_session.query(AiUsage).filter_by(user_id=user.id).one()
+    assert row.day == today and row.requests == 3
+
+
 class TestRunMaintenance:
     def test_runs_every_job_and_reports_counts(self, db_session):
         results = run_maintenance(db_session)
         assert set(results) == {
-            "email_tokens", "oauth_codes", "refresh_tokens",
+            "email_tokens", "oauth_codes", "refresh_tokens", "ai_usage",
             "stale_guests", "soft_deleted_users",
         }
         # No job errored (a failure would report -1).

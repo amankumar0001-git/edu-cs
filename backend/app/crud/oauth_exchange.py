@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -18,20 +17,16 @@ class CRUDOAuthExchange:
     def consume(self, db: Session, *, jti: str) -> bool:
         """Atomically delete the code by jti. Returns True only if this call is the
         one that removed it (single-use guarantee); False if unknown/already used."""
-        result = db.execute(
-            delete(OAuthExchangeCode).where(OAuthExchangeCode.jti == jti)
-        )
+        count = db.query(OAuthExchangeCode).filter(OAuthExchangeCode.jti == jti).delete()
         db.commit()
-        return (result.rowcount or 0) == 1
+        return count == 1
 
     def purge_expired(self, db: Session) -> int:
-        result = db.execute(
-            delete(OAuthExchangeCode).where(
-                OAuthExchangeCode.expires_at < datetime.now(timezone.utc)
-            )
-        )
+        count = db.query(OAuthExchangeCode).filter(
+            OAuthExchangeCode.expires_at < datetime.now(timezone.utc)
+        ).delete()
         db.commit()
-        return result.rowcount or 0
+        return count
 
 
 oauth_exchange = CRUDOAuthExchange()

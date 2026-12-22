@@ -1,10 +1,48 @@
-import React from 'react';
-import { googleLoginUrl } from '../../api';
+import React, { useState } from 'react';
+import { googleAvailable, googleLoginUrl } from '../../api';
+import { beginGoogle } from '../../session';
+import { Alert, Button } from '../../ui';
 
 /** Full-page navigation to the backend Google login (which 302s to Google). */
-export const GoogleButton: React.FC<{ label: string }> = ({ label }) => (
-  <a
-    href={googleLoginUrl()}
+export const GoogleButton: React.FC<{
+  label: string;
+  shared: boolean;
+  disabled: boolean;
+  onPending: (pending: boolean) => void;
+}> = ({ label, shared, disabled, onPending }) => {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+
+  const start = async () => {
+    setError('');
+    onPending(true);
+    setPending(true);
+    try {
+      if (await googleAvailable()) {
+        try {
+          beginGoogle(shared);
+        } catch {
+          setError('Google sign-in needs browser storage. Allow site data or use email instead.');
+          return;
+        }
+        window.location.assign(googleLoginUrl(shared));
+      } else {
+        setError('Google sign-in isn’t set up here. Use email or continue as a guest.');
+      }
+    } catch {
+      setError('We couldn’t reach Google sign-in. Check your connection and try again.');
+    } finally {
+      onPending(false);
+      setPending(false);
+    }
+  };
+
+  return <>
+  <Button
+    variant="outline"
+    onClick={start}
+    disabled={disabled}
+    loading={pending}
     className="w-full inline-flex items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-[#1A1A1A] shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:bg-gray-50"
   >
     <svg className="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true">
@@ -14,5 +52,7 @@ export const GoogleButton: React.FC<{ label: string }> = ({ label }) => (
       <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C41 35.6 44 30.3 44 24c0-1.2-.1-2.4-.4-3.5z" />
     </svg>
     {label}
-  </a>
-);
+  </Button>
+  {error && <Alert className="mt-2" tone="error">{error}</Alert>}
+  </>;
+};

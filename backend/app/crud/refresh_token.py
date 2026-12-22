@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.core import security
@@ -17,9 +16,9 @@ def _is_expired(obj: RefreshToken) -> bool:
 
 
 class CRUDRefreshToken:
-    def create(
+    def issue(
         self, db: Session, *, user_id: int, family_id: Optional[int] = None
-    ) -> str:
+    ) -> tuple[str, int]:
         """Create a refresh token, store its hash, return the raw token. When
         `family_id` is None this starts a new rotation family (family_id = own id)."""
         raw = security.generate_refresh_token()
@@ -37,8 +36,16 @@ class CRUDRefreshToken:
         db.flush()  # assign id
         if db_obj.family_id is None:
             db_obj.family_id = db_obj.id
-        db.commit()
-        return raw
+        db.flush()
+        return raw, db_obj.family_id
+
+    def active_family(self, db: Session, *, user_id: int, family_id: int) -> bool:
+        return db.query(RefreshToken.id).filter(
+            RefreshToken.family_id == family_id,
+            RefreshToken.user_id == user_id,
+            RefreshToken.revoked.is_(False),
+            RefreshToken.expires_at > datetime.now(timezone.utc),
+        ).first() is not None
 
     def get_by_hash(self, db: Session, *, raw_token: str) -> Optional[RefreshToken]:
         """Look up a token by hash regardless of revoked state (needed to detect
@@ -46,19 +53,21 @@ class CRUDRefreshToken:
         return (
             db.query(RefreshToken)
             .filter(RefreshToken.token_hash == security.hash_refresh_token(raw_token))
+            .populate_existing()
+            .with_for_update()
             .first()
         )
 
-    def get_valid(self, db: Session, *, raw_token: str) -> Optional[RefreshToken]:
-        obj = self.get_by_hash(db, raw_token=raw_token)
-        if not obj or obj.revoked or _is_expired(obj):
-            return None
-        return obj
-
-    def revoke(self, db: Session, *, obj: RefreshToken) -> None:
+    def consume(self, db: Session, *, obj: RefreshToken) -> bool:
+        """Caller holds the row lock until the successor is committed."""
+        if obj.revoked:
+            self.revoke_family(db, family_id=obj.family_id or obj.id)
+            return False
+        if _is_expired(obj):
+            return False
         obj.revoked = True
-        db.add(obj)
-        db.commit()
+        db.flush()
+        return True
 
     def revoke_all_for_user(self, db: Session, *, user_id: int) -> None:
         db.query(RefreshToken).filter(
@@ -76,13 +85,11 @@ class CRUDRefreshToken:
     def purge_expired(self, db: Session) -> int:
         """Delete tokens past their expiry. Revoked-but-unexpired tokens are kept so
         reuse of a rotated token can still be detected until it expires naturally."""
-        result = db.execute(
-            delete(RefreshToken).where(
-                RefreshToken.expires_at < datetime.now(timezone.utc)
-            )
-        )
+        count = db.query(RefreshToken).filter(
+            RefreshToken.expires_at < datetime.now(timezone.utc)
+        ).delete()
         db.commit()
-        return result.rowcount or 0
+        return count
 
 
 refresh_token = CRUDRefreshToken()

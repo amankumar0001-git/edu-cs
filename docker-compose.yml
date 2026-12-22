@@ -1,21 +1,20 @@
 # Full local/production-style stack for Lattice.
-# Ports: frontend 3002 -> nginx 80, backend 8010, Postgres host 5434 -> 5432.
+# Local ports: frontend 3002 -> nginx 8080, backend 8010, Postgres 5434 -> 5432.
 #
-#   docker compose up --build
+#   SEED_ON_START=true docker compose up --build   # first installation only
+#   docker compose up --build                      # subsequent releases
 #
-# For a real deployment set ENVIRONMENT=production plus SECRET_KEY /
-# SESSION_SECRET_KEY (the backend refuses to boot in production without them),
-# and VITE_PUBLIC_SITE_URL for correct SEO/OG tags.
+# Development DB credentials are unsuitable for deployment. See PRODUCTION_CHECKLIST.md.
 services:
   db:
     image: postgres:16-alpine
     container_name: edu-cs-db
-    environment:
+    environment: &postgres-environment
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: roadmap
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - edu_cs_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -32,15 +31,29 @@ services:
       timeout: 3s
       retries: 10
 
-  backend:
-    build:
+  release:
+    build: &backend-build
       context: .
       dockerfile: Dockerfile
+    command: ["release"]
+    healthcheck:
+      disable: true
     depends_on:
       db:
         condition: service_healthy
-      # redis:                    # Temporarily disabled along with REDIS_URL
-      #   condition: service_healthy
+    environment:
+      <<: *postgres-environment
+      POSTGRES_SERVER: db
+      POSTGRES_PORT: "5432"
+      SEED_ON_START: ${SEED_ON_START:-false}
+
+  backend:
+    build: *backend-build
+    depends_on:
+      release:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-development}
       # Required in production (fail-closed); auto-generated in development.
@@ -51,16 +64,20 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: roadmap
-      # REDIS_URL: redis://redis:6379/0  # Temporarily disabled — redis Python pkg missing from cached image; in-memory limiter used instead
+      REDIS_URL: redis://redis:6379/0
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:3002/api/v1/auth/google/callback}
       TRUST_PROXY_HEADERS: "true"
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:3002}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3002}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      AI_USAGE_RETENTION_DAYS: ${AI_USAGE_RETENTION_DAYS:-0}
       # Error monitoring (H4): blank = Sentry off; set to enable.
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
       SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.0}
-      # Email (C3/H12): blank EMAIL_HOST = disabled (messages logged, not sent).
+      # Blank EMAIL_HOST disables delivery.
       EMAIL_HOST: ${EMAIL_HOST:-}
       EMAIL_PORT: ${EMAIL_PORT:-587}
       EMAIL_USERNAME: ${EMAIL_USERNAME:-}
@@ -68,13 +85,12 @@ services:
       EMAIL_FROM: ${EMAIL_FROM:-no-reply@lattice.local}
       EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Lattice}
       EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
-      WEB_CONCURRENCY: "2"
-      SEED_ON_START: ${SEED_ON_START:-true}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
       # Background maintenance jobs (token/guest purge, GDPR hard-purge). Safe with
       # multiple workers — each tick is guarded by a Postgres advisory lock.
       SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
     ports:
-      - "8010:8010"
+      - "127.0.0.1:8010:8010"
 
   frontend:
     build:
@@ -82,11 +98,12 @@ services:
       dockerfile: Dockerfile.frontend
       args:
         VITE_PUBLIC_SITE_URL: ${VITE_PUBLIC_SITE_URL:-http://localhost:3002}
+        VITE_SUPPORT_EMAIL: ${VITE_SUPPORT_EMAIL:-}
     depends_on:
       backend:
         condition: service_healthy
     ports:
-      - "3002:8080"
+      - "127.0.0.1:3002:8080"
 
   # Off-site nightly backup (C2). OPT-IN: only runs when explicitly enabled with
   #   docker compose --profile backup up -d backup

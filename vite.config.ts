@@ -44,10 +44,16 @@ function latticeAssets(siteUrl: string, cacheVersion: string): Plugin {
     transformIndexHtml(html) {
       return html.replaceAll('__PUBLIC_SITE_URL__', siteUrl);
     },
-    generateBundle() {
+    generateBundle(_, bundle) {
+      // Include lazy lesson routes and the offline catalog, even on a first visit.
+      const assets = Object.keys(bundle)
+        .filter((name) => /^assets\/.*\.(js|css|woff2)$/.test(name))
+        .map((name) => JSON.stringify('/' + name) + ',')
+        .join('\n');
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: buildRobots(siteUrl) });
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: buildSitemap(siteUrl) });
-      this.emitFile({ type: 'asset', fileName: 'service-worker.js', source: swSource() });
+      this.emitFile({ type: 'asset', fileName: 'service-worker.js',
+        source: swSource().replace('/*__PRECACHE_ASSETS__*/', () => assets) });
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -74,13 +80,16 @@ function latticeAssets(siteUrl: string, cacheVersion: string): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, '.', '');
+  const env = loadEnv(mode, '.', 'VITE_');
   // Public origin for OG/canonical/sitemap. Set VITE_PUBLIC_SITE_URL to the real
   // domain at build/deploy; defaults to the local dev origin.
   const siteUrl = (env.VITE_PUBLIC_SITE_URL || 'http://localhost:3002').replace(/\/+$/, '');
+  if (!/^https?:\/\//.test(siteUrl) || new URL(siteUrl).origin !== siteUrl) {
+    throw new Error('VITE_PUBLIC_SITE_URL must be a plain HTTP or HTTPS origin.');
+  }
   // Per-build cache-buster for the service worker. CI/deploy can pin it to the git
   // SHA via VITE_BUILD_ID for reproducibility; otherwise a build timestamp.
-  const cacheVersion = env.VITE_BUILD_ID || Date.now().toString(36);
+  const cacheVersion = (env.VITE_BUILD_ID || Date.now().toString(36)).replace(/[^\w.-]/g, '_');
 
   return {
     plugins: [react(), tailwindcss(), latticeAssets(siteUrl, cacheVersion)],
@@ -89,7 +98,10 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    preview: { port: 3002, strictPort: true },
     server: {
+      port: 3002,
+      strictPort: true,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
@@ -97,8 +109,8 @@ export default defineConfig(({ mode }) => {
         '/api': {
           // Backend runs on 8010 (8000 is taken by another project on this machine).
           target: 'http://127.0.0.1:8010',
-          changeOrigin: true,
-          secure: false,
+          changeOrigin: false,
+          proxyTimeout: 45000,
         },
       },
     },

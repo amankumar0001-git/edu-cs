@@ -16,12 +16,16 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    # De-duplicate any existing rows before adding the constraint (keep lowest id).
+    # Legacy progress records can diverge. Reconciliation needs an owner's review.
     op.execute(
         """
-        DELETE FROM user_progress a
-        USING user_progress b
-        WHERE a.user_id = b.user_id AND a.id > b.id
+        DO $$
+        BEGIN
+          IF EXISTS (SELECT 1 FROM user_progress GROUP BY user_id HAVING count(*) > 1) THEN
+            RAISE EXCEPTION 'Duplicate learner progress requires manual reconciliation'
+              USING ERRCODE = '23505', CONSTRAINT = 'uq_user_progress_user_id';
+          END IF;
+        END $$;
         """
     )
     op.create_unique_constraint(

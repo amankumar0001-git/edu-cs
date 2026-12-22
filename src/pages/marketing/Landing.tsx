@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import {
   ArrowRight,
   Bot,
@@ -63,13 +64,29 @@ const STEPS = [
 
 const FEATURES = [
   { icon: <TrendingUp className="h-5 w-5" />, title: 'Topic-level progress', desc: 'Granular tracking that rolls up into subject and track completion.' },
-  { icon: <Sparkles className="h-5 w-5" />, title: 'AI tutor in context', desc: 'Explain, quiz, summarize, and compare — on every subject.' },
-  { icon: <RefreshCw className="h-5 w-5" />, title: 'Cloud sync', desc: 'Start on your laptop, continue on your phone. Nothing lost.' },
+  { icon: <Sparkles className="h-5 w-5" />, title: 'Study help', desc: 'Practice on this device or ask the optional AI tutor for a worked example.' },
+  { icon: <RefreshCw className="h-5 w-5" />, title: 'Cloud sync', desc: 'Sign in and sync your progress to continue on another device.' },
   { icon: <GraduationCap className="h-5 w-5" />, title: 'University-grade path', desc: 'Modeled on MIT, Stanford, CMU, Berkeley, and OSSU.' },
 ];
 
 export const Landing: React.FC = () => {
   usePageTitle();
+  const { continueAsGuest } = useAuth();
+  const navigate = useNavigate();
+  const [shared, setShared] = React.useState(false);
+  const [starting, setStarting] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  async function startLesson() {
+    if (starting) return;
+    setStarting(true);
+    try {
+      await continueAsGuest(shared);
+      navigate('/app/curriculum/intro-programming');
+    } catch {
+      setStarting(false);
+      setFailed(true);
+    }
+  }
   return (
   <div>
     {/* Hero */}
@@ -85,26 +102,31 @@ export const Landing: React.FC = () => {
             <span className="bg-gradient-to-br from-accent to-accent-2 bg-clip-text text-transparent">in the right order.</span>
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-muted">
-            Lattice lays out Computer Science, AI/ML, and Robotics as one clear path — so you learn deeply, in the
-            right order, with a patient AI tutor on every subject and your progress always saved.
+            Start with a short programming lesson. Try an example, check your understanding and
+            build toward computer science, AI and robotics at your own pace.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              to="/signup"
+            <button
+              type="button" disabled={starting} onClick={startLesson}
               className="inline-flex items-center gap-2 rounded-full bg-contrast px-6 py-3 text-sm font-semibold text-contrast-fg shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-fg hover:shadow-glow"
             >
-              Get started free <ArrowRight className="h-4 w-4" />
-            </Link>
+              {starting ? 'Opening lesson…' : 'Start first lesson'} <ArrowRight className="h-4 w-4" />
+            </button>
             <Link
               to="/login"
               className="inline-flex items-center gap-2 rounded-full border border-strong bg-card px-6 py-3 text-sm font-semibold text-ink-muted shadow-card transition-all duration-200 hover:border-accent hover:text-accent"
             >
-              <Compass className="h-4 w-4" /> Explore the roadmap
+              <Compass className="h-4 w-4" /> Sign in
             </Link>
           </div>
-          <p className="mt-4 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-subtle">
-            No account required to start · 29 subjects · 4 tracks
+          <label className="mt-4 flex min-h-11 items-center gap-2 text-sm font-medium text-ink">
+            <input type="checkbox" checked={shared} disabled={starting} onChange={(event) => setShared(event.target.checked)} />
+            I'm using a shared device
+          </label>
+          <p className="text-sm text-ink-muted" aria-live="polite">
+            No account required. {shared ? 'Guest progress stays in this tab. Sign out when finished.' : 'Guest progress stays in this browser until you clear it or choose to sync.'}
           </p>
+          {failed && <p role="alert">We couldn't open your lesson. Please try again.</p>}
         </div>
 
         {/* Visual: a miniature lattice with unlock states */}

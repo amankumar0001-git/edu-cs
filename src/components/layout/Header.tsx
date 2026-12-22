@@ -49,10 +49,16 @@ export const Header: React.FC<{ onOpenPalette?: () => void }> = ({ onOpenPalette
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        {sync === 'offline' ? (
+        {sync === 'local' ? (
+          <span className="text-xs font-medium text-ink-muted" role="status" title={syncLabel}>
+            <span className="sm:hidden">{syncLabel === 'Unsaved' ? syncLabel : 'Guest'}</span>
+            <span className="hidden sm:inline">{syncLabel}</span>
+          </span>
+        ) : sync === 'offline' ? (
           <button
             type="button"
             onClick={() => saveNow()}
+            aria-label="Retry sync"
             title="Progress isn't syncing to the cloud. Tap to retry."
             className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
           >

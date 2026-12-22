@@ -9,7 +9,7 @@ gin_fts index) so indexing is always current without an explicit refresh step.
 """
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import Optional
 
 from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import text
@@ -31,7 +31,7 @@ _MAX_RESULTS = 25
 async def search(
     request: Request,
     q: str = Query(..., min_length=1, max_length=200, description="Search query"),
-    track: Optional[str] = Query(default=None, description="Filter by track slug"),
+    track: Optional[str] = Query(default=None, max_length=100, description="Filter by track slug"),
     limit: int = Query(default=10, ge=1, le=_MAX_RESULTS),
     db: Session = Depends(get_db),
 ) -> schemas.SearchResultsOut:

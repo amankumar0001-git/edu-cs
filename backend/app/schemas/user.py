@@ -11,7 +11,7 @@ class UserBase(BaseModel):
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
-    full_name: Optional[str] = None
+    full_name: Optional[str] = Field(default=None, max_length=120)
 
 
 class UserUpdate(BaseModel):
@@ -53,21 +53,22 @@ class TokenPair(BaseModel):
 
 class LoginRequest(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(min_length=1, max_length=512)
 
 
 class RefreshRequest(BaseModel):
-    refresh_token: str
+    refresh_token: Optional[str] = Field(default=None, min_length=1, max_length=512)
+    expected_user_id: Optional[int] = Field(default=None, gt=0)
 
 
 class ExchangeRequest(BaseModel):
-    code: str
+    code: str = Field(min_length=1, max_length=1024)
 
 
 class GuestUpgradeRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
-    full_name: Optional[str] = None
+    full_name: Optional[str] = Field(default=None, max_length=120)
 
 
 class TokenData(BaseModel):

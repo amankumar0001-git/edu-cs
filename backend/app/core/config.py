@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Annotated, List, Optional
 from urllib.parse import urlparse, urlunparse
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -114,10 +114,11 @@ class Settings(BaseSettings):
     # validator below can split the comma-separated string itself.
     BACKEND_CORS_ORIGINS: Annotated[List[str], NoDecode] = [
         "http://localhost:3002",  # Vite dev server (this project's port)
+        "http://127.0.0.1:3002",
         "http://localhost:3000",  # React dev server (legacy)
         "http://localhost:5173",  # Vite default
     ]
-    BACKEND_CORS_ALLOW_REGEX: Optional[str] = r"https://.*\.vercel\.app"
+    BACKEND_CORS_ALLOW_REGEX: Optional[str] = None
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
@@ -295,10 +296,8 @@ class Settings(BaseSettings):
     AI_DAILY_TOKEN_CAP: int = 200_000
 
     # Email (SMTP) — password reset (C3) + email verification (H12).
-    # Provider-agnostic: point EMAIL_HOST at Resend / Postmark / SES / any SMTP
-    # relay. When EMAIL_HOST is unset, email is DISABLED and messages are logged
-    # instead — dev-friendly, and the flows still work end-to-end (grab the link
-    # from the logs) without leaking whether an account exists.
+    # Missing SMTP emits a delivery failure without logging the message.
+    # Use a test relay to exercise the full recovery flow in development.
     EMAIL_HOST: Optional[str] = None
     EMAIL_PORT: int = 587
     EMAIL_USERNAME: Optional[str] = None
@@ -324,13 +323,14 @@ class Settings(BaseSettings):
     MAINTENANCE_INTERVAL_MINUTES: int = 360  # every 6 hours
     # Guest accounts with no activity for this long are garbage-collected.
     GUEST_RETENTION_DAYS: int = 30
+    # Opt in after confirming retention. Count UTC calendar days including today.
+    AI_USAGE_RETENTION_DAYS: int = Field(default=0, ge=0, le=36500)
     # Soft-deleted accounts (C4) are hard-purged this long after the delete request.
     DELETED_USER_GRACE_DAYS: int = 30
 
     @property
     def email_enabled(self) -> bool:
-        """True when an SMTP host is configured. When False, send_email logs the
-        message instead of delivering it (so dev/test flows still function)."""
+        """True when an SMTP host is configured."""
         return bool(self.EMAIL_HOST and self.EMAIL_HOST.strip())
 
     # Error monitoring (H4). Sentry stays OFF unless SENTRY_DSN is set — with no

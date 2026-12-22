@@ -1,20 +1,22 @@
-import React, { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
 import { confirmPasswordReset, ApiError } from '../../api';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { Alert, Button, Input } from '../../ui';
 
-/** C3: complete a password reset. The single-use token arrives in the URL
- *  fragment (#token=…) so it never lands in server logs or the Referer header. */
+/** Accept older email fragments until they expire. New messages use a pasted code. */
 export const ResetPassword: React.FC = () => {
   usePageTitle('Set a new password');
-  const navigate = useNavigate();
-  const token = useMemo(
+  const [token, setToken] = useState(
     () => new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token') ?? '',
-    [],
   );
+  useEffect(() => {
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
+  }, []);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,13 +36,15 @@ export const ResetPassword: React.FC = () => {
     }
     setBusy(true);
     try {
-      await confirmPasswordReset(token, password);
+      await confirmPasswordReset(token.trim(), password);
+      setToken('');
+      setPassword('');
+      setConfirm('');
       setDone(true);
-      window.setTimeout(() => navigate('/login', { replace: true }), 2500);
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 400
-          ? 'This reset link is invalid or has expired. Request a new one.'
+          ? 'This reset code is invalid or has expired. Request a new one.'
           : 'Something went wrong. Please try again.',
       );
     } finally {
@@ -52,7 +56,7 @@ export const ResetPassword: React.FC = () => {
     <AuthLayout
       eyebrow="Reset password"
       title="Set a new password"
-      subtitle="Choose a strong password you don't use elsewhere."
+      subtitle={done ? 'Sign in with your new password to continue.' : 'Paste your reset code and choose a password you don’t use elsewhere.'}
       footer={
         <p>
           <Link to="/login" className="font-bold text-accent hover:underline">
@@ -61,17 +65,9 @@ export const ResetPassword: React.FC = () => {
         </p>
       }
     >
-      {!token ? (
-        <Alert tone="error" icon={<AlertCircle className="h-4 w-4" />}>
-          This link is missing its reset token.{' '}
-          <Link to="/forgot-password" className="font-bold underline">
-            Request a new link
-          </Link>
-          .
-        </Alert>
-      ) : done ? (
+      {done ? (
         <Alert tone="success" icon={<CheckCircle2 className="h-4 w-4" />}>
-          Password updated. Redirecting you to sign in…
+          Password updated.
         </Alert>
       ) : (
         <>
@@ -82,7 +78,13 @@ export const ResetPassword: React.FC = () => {
           )}
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <Input
+              id="reset-code" label="Reset code" type="text" required maxLength={512}
+              autoComplete="one-time-code" autoCapitalize="none" spellCheck={false}
+              value={token} onChange={(event) => setToken(event.target.value)}
+            />
+            <Input
               id="new-password"
+              maxLength={128}
               label="New password"
               type="password"
               required
@@ -93,6 +95,7 @@ export const ResetPassword: React.FC = () => {
             />
             <Input
               id="confirm-password"
+              maxLength={128}
               label="Confirm password"
               type="password"
               required
@@ -101,9 +104,12 @@ export const ResetPassword: React.FC = () => {
               onChange={(e) => setConfirm(e.target.value)}
               placeholder="••••••••"
             />
-            <Button type="submit" loading={busy} className="mt-1">
+            <Button type="submit" loading={busy} disabled={!token.trim()} className="mt-1">
               Update password
             </Button>
+            <Link to="/forgot-password" className="text-center text-sm font-semibold text-accent hover:underline">
+              Request a new code
+            </Link>
           </form>
         </>
       )}

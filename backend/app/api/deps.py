@@ -1,6 +1,6 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError
+from jwt import InvalidTokenError
 from sqlalchemy.orm import Session
 
 from app import crud, models
@@ -24,7 +24,7 @@ def get_current_user(
 ) -> models.User:
     try:
         payload = security.decode_access_token(token)
-    except JWTError:
+    except InvalidTokenError:
         raise _credentials_exception
 
     if payload.get("type") != "access":
@@ -32,6 +32,15 @@ def get_current_user(
     subject = payload.get("sub")
     # Access tokens are always minted with the numeric user id — reject anything else.
     if subject is None or not str(subject).isdigit():
+        raise _credentials_exception
+
+    # Newly issued access tokens share the refresh family's lifetime. Preserve
+    # the short expiry window of previously issued v1 access tokens.
+    sid = payload.get("sid")
+    if sid is not None and (
+        not isinstance(sid, int)
+        or not crud.refresh_token.active_family(db, user_id=int(subject), family_id=sid)
+    ):
         raise _credentials_exception
 
     user = crud.user.get(db, id=int(subject))

@@ -88,14 +88,8 @@ def enforce_shared_store(s: Settings = settings) -> None:
 
 enforce_shared_store()
 
-_limiter_kwargs = {
-    "key_func": client_ip,
-    "enabled": settings.RATE_LIMIT_ENABLED,
-    # headers_enabled stays off: injecting X-RateLimit-* headers would require a
-    # `response: Response` param on every decorated endpoint. The 429 response
-    # (with Retry-After) is still emitted by the registered exception handler.
-}
-if settings.RATE_LIMIT_STORAGE_URI:
-    _limiter_kwargs["storage_uri"] = settings.RATE_LIMIT_STORAGE_URI
-
-limiter = Limiter(**_limiter_kwargs)
+limiter = Limiter(
+    key_func=client_ip,
+    enabled=settings.RATE_LIMIT_ENABLED,
+    storage_uri=settings.RATE_LIMIT_STORAGE_URI,
+)

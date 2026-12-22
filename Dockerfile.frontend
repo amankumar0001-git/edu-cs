@@ -1,12 +1,16 @@
 # syntax=docker/dockerfile:1
 # --- Frontend image: build the SPA, serve it with nginx (SPA fallback + /api proxy) ---
 
-FROM node:20-alpine AS build
+FROM node:24.14.0-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev
-COPY . .
+COPY index.html tsconfig.json vite.config.ts ./
+COPY public/ public/
+COPY src/ src/
 ARG VITE_PUBLIC_SITE_URL=""
+ARG VITE_SUPPORT_EMAIL=""
+ENV VITE_SUPPORT_EMAIL=${VITE_SUPPORT_EMAIL}
 ENV VITE_PUBLIC_SITE_URL=${VITE_PUBLIC_SITE_URL}
 RUN npm run build
 

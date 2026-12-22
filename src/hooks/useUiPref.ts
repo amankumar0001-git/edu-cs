@@ -1,5 +1,5 @@
 import { useAuth } from '../context/AuthContext';
-import { usePersistentState } from './usePersistentState';
+import { progressScope, usePersistentState } from './usePersistentState';
 
 /**
  * A small, per-user local UI preference (e.g. "has dismissed the welcome card").
@@ -8,7 +8,7 @@ import { usePersistentState } from './usePersistentState';
  * purely local, this-device niceties.
  */
 export function useUiPref<T>(key: string, initial: T) {
-  const { user } = useAuth();
-  const scope = `u${user?.id ?? 'anon'}`;
+  const { user, sharedDevice } = useAuth();
+  const scope = progressScope(user?.id, sharedDevice);
   return usePersistentState<T>(scope, `ui:${key}`, initial);
 }

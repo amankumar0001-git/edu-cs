@@ -1,95 +1,76 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import type { SubjectDetail } from '../types';
+import type { CurriculumTopic } from '../types';
 import type { TopicStatus } from '../../api';
+import { useAuth } from '../../context/AuthContext';
 import { Markdown } from '../Markdown';
 import { TopicStatusControl } from '../TopicStatusControl';
 import { AiTutorPanel } from '../AiTutorPanel';
-import { ResourceRow } from './ResourceRow';
+import { openingExample } from '../localPractice';
+import { ResourceList } from './ResourceRow';
 
-export type TopicDetail = SubjectDetail['chapters'][number]['topics'][number];
-
-const importanceStyle: Record<string, string> = {
-  high: 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 border-red-100 dark:border-red-500/20',
-  medium: 'bg-accent-soft text-accent-soft-fg border-accent-soft',
-  low: 'bg-muted text-ink-muted border-subtle',
-};
-
-export const TopicRow: React.FC<{
-  topic: TopicDetail;
+/** Render only the selected lesson, keeping reference material available on demand. */
+export function TopicRow({ topic, subjectTitle, subjectSlug, status, isWeak, onCycleStatus, onSetStatus, onToggleWeak }: {
+  topic: CurriculumTopic;
   subjectTitle: string;
-  done: boolean;
+  subjectSlug: string;
+  status?: TopicStatus;
   isWeak: boolean;
-  status: TopicStatus | undefined;
-  aiOpen: boolean;
-  onToggleAi: () => void;
   onCycleStatus: () => void;
   onSetStatus: (status: TopicStatus | 'not-started') => void;
   onToggleWeak: () => void;
-}> = ({
-  topic,
-  subjectTitle,
-  done,
-  isWeak,
-  status,
-  aiOpen,
-  onToggleAi,
-  onCycleStatus,
-  onSetStatus,
-  onToggleWeak,
-}) => (
-  <div className="px-4 py-4">
-    <div className="flex flex-wrap items-start justify-between gap-2">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={`font-semibold ${done ? 'text-ink-subtle' : 'text-ink'}`}>{topic.title}</span>
-          <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize tracking-normal ${importanceStyle[topic.importance]}`}>
-            {topic.importance}
-          </span>
+}) {
+  const { isGuest } = useAuth();
+  const [open, setOpen] = useState(false);
+  const example = openingExample(subjectSlug, topic.title);
+  const paragraphs = topic.notes?.trim().split(/\n\s*\n/) || [];
+  const preview = paragraphs[0];
+  const more = paragraphs.slice(1).join('\n\n');
+
+  return (
+    <div className="min-w-0 space-y-4 [overflow-wrap:anywhere]">
+      <h3 className="font-display text-xl font-semibold leading-snug tracking-tight text-ink">{topic.title}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <TopicStatusControl status={status} isWeak={isWeak} onCycle={onCycleStatus}
+          onSet={onSetStatus} onToggleWeak={onToggleWeak} />
+        <span className="text-xs text-ink-muted">{topic.importance === 'high' ? 'Core idea' : topic.importance === 'medium' ? 'Build your skills' : 'Go further'}</span>
+      </div>
+      {preview && <Markdown text={preview} className="text-[15px] leading-7 text-ink" />}
+      {!open && example && (
+        <div className="space-y-1 rounded-xl bg-muted px-4 py-3 text-sm leading-relaxed text-ink">
+          <h4 className="font-semibold">Try it yourself</h4>
+          <p>{example.setup}</p>
+          <p className="font-medium">{example.question}</p>
         </div>
-      </div>
-      <TopicStatusControl
-        status={status}
-        isWeak={isWeak}
-        onCycle={onCycleStatus}
-        onSet={onSetStatus}
-        onToggleWeak={onToggleWeak}
-      />
-    </div>
-    <div className="mt-2">
-      <div className="min-w-0 flex-1">
-        {topic.notes && <Markdown text={topic.notes} className="mt-2 text-sm leading-relaxed text-ink-muted" />}
-        {topic.subtopics.length > 0 && (
-          <ul className="mt-2 space-y-1">
-            {topic.subtopics.map((st) => (
-            <li key={st.id} className="text-[15px] leading-relaxed text-ink-muted">
-                <span className="font-semibold text-ink">• {st.title}</span>
-                {st.notes && <span className="text-ink-muted"> — {st.notes}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-        {topic.resources.length > 0 && (
-          <div className="mt-2">
-            {topic.resources.map((r) => (
-              <ResourceRow key={r.id} resource={r} />
-            ))}
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={onToggleAi}
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          {aiOpen ? 'Hide AI tutor' : 'Ask the AI tutor'}
+      )}
+      <div>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-soft px-4 text-sm font-semibold text-accent-soft-fg hover:underline">
+          <Sparkles className="h-4 w-4" />
+          {open ? 'Hide practice' : isGuest ? 'Practice this lesson' : 'Ask the AI tutor'}
         </button>
-        {aiOpen && (
-          <div className="mt-3">
-            <AiTutorPanel context={`${subjectTitle} → ${topic.title}`} />
-          </div>
+        {open && (
+          <AiTutorPanel context={`${subjectTitle} → ${topic.title}`} subjectSlug={subjectSlug}
+            topicTitle={topic.title} topicId={topic.id} notes={topic.notes ?? undefined} />
         )}
       </div>
+      {(more || topic.subtopics.length > 0) && (
+        <details className="border-t border-subtle pt-2">
+          <summary className="cursor-pointer py-2 text-sm font-semibold text-ink">Read the full explanation</summary>
+          {more && <Markdown text={more} className="mt-1 text-[15px] leading-7 text-ink" />}
+          {topic.subtopics.length > 0 && (
+            <ul className="mt-3 space-y-2">
+              {topic.subtopics.map(st => (
+                <li key={st.id} className="text-sm leading-relaxed text-ink-muted">
+                  <span className="font-semibold text-ink">{st.title}</span>
+                  {st.notes && <Markdown text={st.notes} className="mt-1" />}
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
+      )}
+      <ResourceList resources={topic.resources} />
     </div>
-  </div>
-);
+  );
+}

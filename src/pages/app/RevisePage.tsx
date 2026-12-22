@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, RotateCcw, CheckCircle2 } from 'lucide-react';
 import { useCurriculum, useProgress, useProgressActions } from '../../context/AppDataContext';
+import { useAuth } from '../../context/AuthContext';
 import { fetchSubjectDetail } from '../../curriculum/api';
 import { topicKey } from '../../curriculum/progress';
 import { dueTopicKeys } from '../../curriculum/spacedRepetition';
@@ -12,12 +13,13 @@ import { EMPTY_STATES } from '../../content/voice';
 
 const SESSION_CAP = 20;
 
-type LoadState = 'building' | 'ready' | 'empty';
+type LoadState = 'building' | 'ready' | 'empty' | 'failed';
 
 export const RevisePage: React.FC = () => {
   usePageTitle('Revise');
   const navigate = useNavigate();
   const { bySlug, tracks } = useCurriculum();
+  const { isLocalGuest } = useAuth();
   const { weakTopicIds, srMeta } = useProgress();
   const { gradeReview } = useProgressActions();
 
@@ -58,9 +60,13 @@ export const RevisePage: React.FC = () => {
       // Fetch each needed subject's detail once for topic titles + notes.
       const slugs = Array.from(new Set(ids.map((id) => topicToSlug.get(id)!)));
       const details = await Promise.all(
-        slugs.map((slug) => fetchSubjectDetail(slug).catch(() => null)),
+        slugs.map((slug) => fetchSubjectDetail(slug, isLocalGuest).catch(() => null)),
       );
       if (cancelled) return;
+      if (details.every((subject) => !subject)) {
+        setState('failed');
+        return;
+      }
       const topicInfo = new Map<number, { title: string; notes?: string | null }>();
       const subjectTitle = new Map<string, string>();
       details.forEach((detail) => {
@@ -95,7 +101,7 @@ export const RevisePage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [tracks, bySlug, weakTopicIds, srMeta, state]);
+  }, [tracks, bySlug, weakTopicIds, srMeta, state, isLocalGuest]);
 
   return (
     <div className="w-full py-0">
@@ -110,6 +116,12 @@ export const RevisePage: React.FC = () => {
       </header>
 
       <div className="mt-8">
+        {state === 'failed' && (
+          <div role="alert" className="text-sm text-ink-muted">
+            The lessons could not load. Your review list is still here.{' '}
+            <button type="button" className="font-semibold text-accent" onClick={() => setState('building')}>Retry</button>
+          </div>
+        )}
         {state === 'building' && (
           <div className="flex flex-col items-center gap-3 py-16 text-ink-muted">
             <Loader2 className="h-8 w-8 animate-spin text-accent" />

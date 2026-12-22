@@ -3,9 +3,10 @@
 Reconciles one subject's authored content (metadata + chapters/topics/subtopics/
 resources) in place, matching existing rows by NATURAL KEY so integer ids are
 PRESERVED — learner progress keys on `topic:<id>`, so churning ids would orphan
-everyone's progress. This mirrors seed_curriculum.py's reconciliation (kept
-separate so editing the seed script and the admin path stay decoupled).
+everyone's progress. The release seed only installs an empty catalog.
+Subsequent edits go through this admin path.
 """
+from functools import partial
 from typing import Any, Callable, Dict
 
 from sqlalchemy.orm import Session
@@ -157,7 +158,7 @@ def upsert_subject_content(db: Session, subject: Subject, content: Dict[str, Any
             content["chapters"],
             key_in=lambda ch: ch["title"],
             key_row=lambda r: r.title,
-            make=lambda subject_id=subject.id: Chapter(subject_id=subject_id),
+            make=partial(Chapter, subject_id=subject.id),
             apply=_apply_chapter,
         ):
             if "topics" not in ch:
@@ -168,7 +169,7 @@ def upsert_subject_content(db: Session, subject: Subject, content: Dict[str, Any
                 ch["topics"],
                 key_in=lambda tp: tp["title"],
                 key_row=lambda r: r.title,
-                make=lambda chapter_id=ch_row.id: Topic(chapter_id=chapter_id),
+                make=partial(Topic, chapter_id=ch_row.id),
                 apply=_apply_topic,
             ):
                 if "subtopics" in tp:
@@ -178,7 +179,7 @@ def upsert_subject_content(db: Session, subject: Subject, content: Dict[str, Any
                         tp["subtopics"],
                         key_in=lambda st: st["title"],
                         key_row=lambda r: r.title,
-                        make=lambda topic_id=tp_row.id: Subtopic(topic_id=topic_id),
+                        make=partial(Subtopic, topic_id=tp_row.id),
                         apply=_apply_subtopic,
                     )
                 if "resources" in tp:

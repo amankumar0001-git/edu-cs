@@ -31,7 +31,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         <p className="font-mono text-5xl font-black tracking-tight">Oops</p>
         <h1 className="mt-3 text-2xl font-black tracking-tight">Something went wrong</h1>
         <p className="mt-2 max-w-md text-ink-muted">
-          An unexpected error interrupted the page. Reloading usually fixes it — your saved progress is safe.
+          An unexpected error interrupted the page. Try reloading. Changes that haven't synced may be lost.
         </p>
         <button
           type="button"

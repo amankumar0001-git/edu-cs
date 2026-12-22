@@ -20,10 +20,22 @@ from app.core.config import settings
 from app.crud.email_token import email_token as email_token_crud
 from app.crud.oauth_exchange import oauth_exchange as oauth_exchange_crud
 from app.crud.refresh_token import refresh_token as refresh_token_crud
+from app.models.ai_usage import AiUsage
 from app.models.progress import UserProgress
 from app.models.user import User
 
 logger = structlog.get_logger("maintenance")
+
+
+def purge_old_ai_usage(db: Session) -> int:
+    """Optionally expire old daily counts. Always preserve today's quota."""
+    days = settings.AI_USAGE_RETENTION_DAYS
+    if days <= 0:
+        return 0
+    cutoff = datetime.now(timezone.utc).date() - timedelta(days=days)
+    count = db.query(AiUsage).filter(AiUsage.day <= cutoff).delete(synchronize_session=False)
+    db.commit()
+    return count
 
 
 def purge_stale_guests(db: Session, *, days: int | None = None) -> int:
@@ -86,6 +98,7 @@ _JOBS = (
     ("email_tokens", lambda db: email_token_crud.purge_expired(db)),
     ("oauth_codes", lambda db: oauth_exchange_crud.purge_expired(db)),
     ("refresh_tokens", lambda db: refresh_token_crud.purge_expired(db)),
+    ("ai_usage", purge_old_ai_usage),
     ("stale_guests", purge_stale_guests),
     ("soft_deleted_users", purge_soft_deleted_users),
 )
@@ -102,7 +115,7 @@ def run_maintenance(db: Session) -> dict[str, int]:
         except Exception as exc:  # noqa: BLE001 - one job must not sink the rest
             db.rollback()
             results[label] = -1
-            logger.error("maintenance_job_failed", job=label, error=str(exc))
+            logger.error("maintenance_job_failed", job=label, error_type=type(exc).__name__)
     logger.info("maintenance_run_complete", **results)
     return results
 

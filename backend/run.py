@@ -13,6 +13,7 @@ def main() -> None:
         port=8010,
         reload=reload_enabled,
         log_level="info",
+        access_log=False,  # RequestIDMiddleware emits one safe structured access log.
     )
 
 

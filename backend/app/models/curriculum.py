@@ -6,14 +6,13 @@ plain strings and validated at the application layer to keep migrations simple.
 """
 from sqlalchemy import (
     JSON,
-    Column,
     ForeignKey,
     Integer,
     String,
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base_class import Base, TimestampMixin
 
@@ -21,12 +20,12 @@ from app.db.base_class import Base, TimestampMixin
 class Track(Base, TimestampMixin):
     __tablename__ = "track"
 
-    id = Column(Integer, primary_key=True, index=True)
-    slug = Column(String, unique=True, index=True, nullable=False)
-    title = Column(String, nullable=False)
-    description = Column(Text, nullable=True)
-    kind = Column(String, nullable=False)  # foundation | core | ai_ml | robotics
-    position = Column(Integer, nullable=False, default=0)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    slug: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    kind: Mapped[str] = mapped_column(String, nullable=False)  # foundation | core | ai_ml | robotics
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     subjects = relationship(
         "Subject",
@@ -39,29 +38,29 @@ class Track(Base, TimestampMixin):
 class Subject(Base, TimestampMixin):
     __tablename__ = "subject"
 
-    id = Column(Integer, primary_key=True, index=True)
-    slug = Column(String, unique=True, index=True, nullable=False)
-    code = Column(String, nullable=True)
-    title = Column(String, nullable=False)
-    description = Column(Text, nullable=True)
-    track_id = Column(Integer, ForeignKey("track.id", ondelete="CASCADE"), nullable=False, index=True)
-    difficulty = Column(Integer, nullable=False, default=1)  # 1..5
-    est_hours = Column(Integer, nullable=True)
-    position = Column(Integer, nullable=False, default=0)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    slug: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
+    code: Mapped[str | None] = mapped_column(String, nullable=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    track_id: Mapped[int] = mapped_column(Integer, ForeignKey("track.id", ondelete="CASCADE"), nullable=False, index=True)
+    difficulty: Mapped[int] = mapped_column(Integer, nullable=False, default=1)  # 1..5
+    est_hours: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     # Bumped whenever this subject's content is edited via the admin API (H11/M14),
     # so clients can detect "curriculum updated" and answer "which version did this
     # learner complete?".
-    content_version = Column(Integer, nullable=False, default=1)
+    content_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 
     # Rich JSON fields carried over from the original roadmap content shape.
-    textbooks = Column(JSON, nullable=False, default=list)
-    concepts = Column(JSON, nullable=False, default=list)
-    outcomes = Column(JSON, nullable=False, default=list)
-    prerequisites_note = Column(JSON, nullable=False, default=list)
-    practice_focus = Column(JSON, nullable=False, default=list)
-    pitfalls = Column(JSON, nullable=False, default=list)
-    project_ideas = Column(JSON, nullable=False, default=list)
-    ai_world_connection = Column(JSON, nullable=False, default=list)
+    textbooks: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    concepts: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    outcomes: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    prerequisites_note: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    practice_focus: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    pitfalls: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    project_ideas: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    ai_world_connection: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
 
     track = relationship("Track", back_populates="subjects")
     chapters = relationship(
@@ -89,11 +88,11 @@ class Subject(Base, TimestampMixin):
 class Chapter(Base, TimestampMixin):
     __tablename__ = "chapter"
 
-    id = Column(Integer, primary_key=True, index=True)
-    subject_id = Column(Integer, ForeignKey("subject.id", ondelete="CASCADE"), nullable=False, index=True)
-    title = Column(String, nullable=False)
-    summary = Column(Text, nullable=True)
-    position = Column(Integer, nullable=False, default=0)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    subject_id: Mapped[int] = mapped_column(Integer, ForeignKey("subject.id", ondelete="CASCADE"), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     subject = relationship("Subject", back_populates="chapters")
     topics = relationship(
@@ -107,12 +106,12 @@ class Chapter(Base, TimestampMixin):
 class Topic(Base, TimestampMixin):
     __tablename__ = "topic"
 
-    id = Column(Integer, primary_key=True, index=True)
-    chapter_id = Column(Integer, ForeignKey("chapter.id", ondelete="CASCADE"), nullable=False, index=True)
-    title = Column(String, nullable=False)
-    importance = Column(String, nullable=False, default="medium")  # high | medium | low
-    notes = Column(Text, nullable=True)  # written study/theory content (markdown)
-    position = Column(Integer, nullable=False, default=0)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    chapter_id: Mapped[int] = mapped_column(Integer, ForeignKey("chapter.id", ondelete="CASCADE"), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    importance: Mapped[str] = mapped_column(String, nullable=False, default="medium")  # high | medium | low
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)  # written study/theory content (markdown)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     chapter = relationship("Chapter", back_populates="topics")
     subtopics = relationship(
@@ -133,11 +132,11 @@ class Topic(Base, TimestampMixin):
 class Subtopic(Base, TimestampMixin):
     __tablename__ = "subtopic"
 
-    id = Column(Integer, primary_key=True, index=True)
-    topic_id = Column(Integer, ForeignKey("topic.id", ondelete="CASCADE"), nullable=False, index=True)
-    title = Column(String, nullable=False)
-    notes = Column(Text, nullable=True)
-    position = Column(Integer, nullable=False, default=0)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    topic_id: Mapped[int] = mapped_column(Integer, ForeignKey("topic.id", ondelete="CASCADE"), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     topic = relationship("Topic", back_populates="subtopics")
 
@@ -145,14 +144,14 @@ class Subtopic(Base, TimestampMixin):
 class Resource(Base, TimestampMixin):
     __tablename__ = "resource"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     # Attached to either a subject or a topic (exactly one in practice).
-    subject_id = Column(Integer, ForeignKey("subject.id", ondelete="CASCADE"), nullable=True, index=True)
-    topic_id = Column(Integer, ForeignKey("topic.id", ondelete="CASCADE"), nullable=True, index=True)
-    name = Column(String, nullable=False)
-    url = Column(String, nullable=True)
-    type = Column(String, nullable=False, default="course")  # book | course | practice | video
-    position = Column(Integer, nullable=False, default=0)
+    subject_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("subject.id", ondelete="CASCADE"), nullable=True, index=True)
+    topic_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("topic.id", ondelete="CASCADE"), nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    url: Mapped[str | None] = mapped_column(String, nullable=True)
+    type: Mapped[str] = mapped_column(String, nullable=False, default="course")  # book | course | practice | video
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     subject = relationship("Subject", back_populates="resources", foreign_keys=[subject_id])
     topic = relationship("Topic", back_populates="resources", foreign_keys=[topic_id])
@@ -166,9 +165,9 @@ class Prerequisite(Base, TimestampMixin):
         UniqueConstraint("subject_id", "prereq_subject_id", name="uq_prerequisite_edge"),
     )
 
-    id = Column(Integer, primary_key=True, index=True)
-    subject_id = Column(Integer, ForeignKey("subject.id", ondelete="CASCADE"), nullable=False, index=True)
-    prereq_subject_id = Column(Integer, ForeignKey("subject.id", ondelete="CASCADE"), nullable=False, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    subject_id: Mapped[int] = mapped_column(Integer, ForeignKey("subject.id", ondelete="CASCADE"), nullable=False, index=True)
+    prereq_subject_id: Mapped[int] = mapped_column(Integer, ForeignKey("subject.id", ondelete="CASCADE"), nullable=False, index=True)
 
     subject = relationship("Subject", foreign_keys=[subject_id], back_populates="prerequisites")
     prereq_subject = relationship("Subject", foreign_keys=[prereq_subject_id])

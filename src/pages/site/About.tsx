@@ -27,16 +27,14 @@ export const About: React.FC = () => (
         from introductory programming to SLAM and reinforcement learning.
       </li>
       <li>
-        <strong>Prerequisite gating.</strong> A subject unlocks only once every prerequisite is complete, so you
-        never build on a shaky foundation.
+        <strong>Prerequisite guidance.</strong> Preview a subject or start with the recommended foundations.
       </li>
       <li>
-        <strong>Topic-level progress.</strong> Track what you've learned down to individual topics, with your
-        progress synced across every device.
+        <strong>Topic-level progress.</strong> Track each topic here. Sign in and connect to the internet
+        to sync progress across devices.
       </li>
       <li>
-        <strong>An AI tutor on every subject.</strong> Ask for a simpler explanation, a quick quiz, or a
-        chapter summary, in context.
+        <strong>Study help.</strong> Try local practice, or sign in to use the AI tutor where available.
       </li>
     </ul>
 
@@ -50,8 +48,8 @@ export const About: React.FC = () => (
 
     <h2>Get started</h2>
     <p>
-      You can begin immediately — no account required — and{' '}
-      <Link to="/signup">create an account</Link> whenever you want to save your progress to the cloud.
+      <Link to="/">Start a lesson</Link> as a guest. To move your progress to a new account,
+      choose <strong>Create an account</strong> from your guest menu and approve the transfer.
       Curious what's ahead? <Link to="/help">Read the FAQ</Link> or{' '}
       <Link to="/contact">get in touch</Link>.
     </p>

@@ -6,10 +6,9 @@ from app.db.base_class import Base
 class AiUsage(Base):
     """Per-user, per-day AI usage counters for cost-quota enforcement (H3).
 
-    One row per (user, UTC day). `requests` and token counters accumulate via an
-    upsert after each AI call; the endpoint checks the day's totals before calling
-    Groq and returns 429 once a cap is hit — bounding burnable spend beyond the
-    per-minute rate limit."""
+    A conditional upsert reserves a request and token budget per provider
+    attempt. Usage reconciliation releases unused capacity, while incomplete
+    calls keep their reservation until the UTC day rolls over."""
 
     __tablename__ = "ai_usage"
     __table_args__ = (PrimaryKeyConstraint("user_id", "day", name="pk_ai_usage"),)

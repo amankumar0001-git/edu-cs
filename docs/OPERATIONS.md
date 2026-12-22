@@ -60,7 +60,7 @@ docker compose --profile backup run --rm backup sh /scripts/backup.sh
 
 ## 2. Restore
 
-`scripts/restore.sh` restores a gzipped dump into a target database.
+`scripts/restore.sh` requires an explicit, new `RESTORE_DB` on a verified recovery host. It refuses an existing database. Obtain operator approval, verify the dump and use a separate database for each drill. See [rollback and recovery](../ROLLBACK_PLAN.md).
 
 ```bash
 # 1. Pull the dump you want from off-site (list first if unsure):
@@ -71,7 +71,7 @@ rclone copy b2:lattice-backups/lattice-roadmap-<stamp>.sql.gz .
 docker compose --profile backup run --rm -v "$PWD:/dumps" backup \
   sh -c 'RESTORE_DB=roadmap_restore sh /scripts/restore.sh /dumps/lattice-roadmap-<stamp>.sql.gz'
 
-# 3. Verify, then promote (point the app at roadmap_restore, or dump→load into roadmap).
+# 3. Verify, reconcile changes and request approval before switching traffic.
 ```
 
 `restore.sh` uses `--single-transaction` + `ON_ERROR_STOP=on`, so a bad dump
@@ -106,7 +106,8 @@ ran it at the bottom of this file.
 
 ## 4. Secret rotation SOP (M21)
 
-`SECRET_KEY` signs JWT access/refresh/exchange tokens; `SESSION_SECRET_KEY` signs
+`SECRET_KEY` signs access and exchange JWTs. Refresh tokens are opaque and stored
+as hashes. `SESSION_SECRET_KEY` signs
 the OAuth session cookie. Rotating either naively invalidates every outstanding
 token/session at once (all users force-logged-out, in-flight OAuth flows break).
 
@@ -141,14 +142,44 @@ and deploy. Every user re-authenticates — acceptable cost to burn a leaked key
 
 ## 5. First deploy & environment checklist
 
-The whole stack (db + redis + backend + frontend) is one command:
+### Release before starting API replicas
+
+Use a trusted runner with the exact application revision and the intended target
+database. Confirm the database identity without logging its connection string.
+Check the backup and verify that the previous application can run against the new
+schema during the rollout. Defer incompatible changes to a later release.
+
+From `backend/`, run **one** of the following commands per release.
+
+- For an empty installation, run `python release.py --seed`.
+- For an existing installation, run `python release.py`.
+
+Then run `python release.py --check`. The release holds a PostgreSQL advisory
+lock during the migration and optional initial import. A repeated seed preserves
+existing content. An incomplete catalog or duplicate progress requires operator
+review. Stop rollout on any failed check. Reconcile data on a scratch copy
+before attempting a repair. Do not delete learner rows or force a revision stamp.
+
+The API entrypoint checks the schema and catalog read-only before Gunicorn
+starts. Keep old replicas serving until the replacement passes readiness. On
+failure, retain the previous compatible image and diagnose the failed step.
+If an older image still seeds on startup, explicitly set `SEED_ON_START=false`
+before restarting it to preserve editor changes.
+Obtain approval before any destructive downgrade or restore.
+
+The Docker image accepts `release --seed`, `release` and `release --check`
+as arguments. Compose waits for the one-shot release service before starting
+the API. For a fresh local Compose database, run the first command below.
+For subsequent releases, leave `SEED_ON_START` unset or false.
 
 ```bash
-docker compose up --build            # frontend :3002 → nginx, backend :8010, Postgres :5434
+SEED_ON_START=true docker compose up --build  # initial install only
+docker compose up --build                    # subsequent releases
 ```
 
-The backend runs `alembic upgrade head` on start and (with `SEED_ON_START=true`,
-the default) seeds the curriculum idempotently. Before pointing DNS at it, confirm:
+The free Render blueprint disables automatic deployments. Run the release and
+check commands from a trusted runner before manually deploying that revision.
+Confirm the actual dashboard configuration before sending traffic.
 
 **Required in production** (the backend fail-closes without the first two):
 
@@ -166,8 +197,35 @@ the default) seeds the curriculum idempotently. Before pointing DNS at it, confi
 - [ ] `GROQ_API_KEY` — enables the AI tutor + quiz (both 503 gracefully when unset).
 - [ ] `SENTRY_DSN` — error monitoring (off when blank).
 - [ ] `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` — Google sign-in.
-- [ ] Email (`EMAIL_HOST`, …) — password reset + verification send real mail (else logged only).
+- [ ] Configure an SMTP relay for password reset and verification. Missing SMTP causes
+      a delivery failure. Check the redacted event and test delivery to a synthetic inbox.
 - [ ] Enable nightly backups (§1) and **run the restore drill (§3) at least once**.
 
 **Post-deploy smoke test:** `GET /health` (liveness), `GET /readyz` (DB ping + AI/redis
 config), then load the SPA and confirm sign-in + progress sync.
+
+## 6. Phase 1 privacy and release checks
+
+1. In a clean checkout build both CI images, then run
+   `python scripts/check_log_privacy.py` from the root. Use an isolated Docker
+   host. Check the same paths through the staging load balancer with synthetic
+   requests. Inspect results using the provider's restricted tools. Confirm the
+   status, latency and request ID remain visible without query strings, email,
+   bodies, authorization, cookies, provider replies or reset links. Verify
+   worker, proxy, hosting access logs and telemetry separately.
+2. Have the security owner review access and retention for historical application,
+   proxy, hosting and error-monitoring logs. Determine the exposure window and
+   whether recovery links were accessible while valid. Follow the incident
+   process to invalidate affected material and document containment. Keep raw
+   records out of issues, build artifacts, chat and this repository.
+3. For each historical scanner hit, use a restricted incident record containing
+   the redacted identifier, rule, owner, disposition and evidence. Obtain
+   revocation or rotation confirmation from the issuer for real credentials.
+   Require individual review of suspected dependency fixtures. A clean current
+   tree alone cannot close history. Get approval before rewriting history.
+4. On the proposed revision, require the checks from
+   [CI](../.github/workflows/ci.yml) on protected branches. Include
+   `secret-scan`, `backend-static (lint)`, `backend-static (types)`,
+   `backend-static (dependencies)`, `backend`, `frontend` and `docker-build`.
+   Check the displayed job names and retain the run URLs with the release SHA.
+   Block promotion while a finding remains unresolved or a required job fails.

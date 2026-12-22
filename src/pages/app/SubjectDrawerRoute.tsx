@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { SubjectDrawer } from '../../curriculum/SubjectDrawer';
 import { missingPrereqs, prereqsMet } from '../../curriculum/progress';
@@ -9,6 +9,7 @@ import { useCurriculum, useProgress, useProgressActions } from '../../context/Ap
 export const SubjectDrawerRoute: React.FC = () => {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { bySlug } = useCurriculum();
   // Synchronous full read (the notes textarea is controlled), plus stable actions.
   const { completed, weak, topicStatus, notes } = useProgress();
@@ -18,12 +19,16 @@ export const SubjectDrawerRoute: React.FC = () => {
   const locked = summary ? !prereqsMet(summary, bySlug, completed) : false;
   const missing = summary ? missingPrereqs(summary, bySlug, completed) : [];
 
-  const close = () => navigate('/app/curriculum');
+  const close = () => {
+    if (location.state?.openedSubject) navigate(-1);
+    else navigate('/app/curriculum', { replace: true });
+  };
 
   return (
     <AnimatePresence>
       {slug && (
         <SubjectDrawer
+          key={slug}
           slug={slug}
           completed={completed}
           weak={weak}

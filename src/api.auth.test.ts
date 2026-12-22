@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
+  confirmEmail,
   confirmPasswordReset,
+  googleAvailable,
   requestPasswordReset,
   resendVerificationEmail,
   saveProgress,
@@ -32,7 +34,12 @@ beforeEach(() => {
   localStorage.clear();
   vi.restoreAllMocks();
   setAuthLostHandler(null);
-  tokenStore.set('access', 'refresh');
+  tokenStore.set('access');
+});
+
+afterEach(() => {
+  tokenStore.clear();
+  vi.unstubAllGlobals();
 });
 
 describe('ApiError', () => {
@@ -45,6 +52,18 @@ describe('ApiError', () => {
     await expect(confirmPasswordReset('tok', 'newpassword123')).rejects.toMatchObject({
       status: 400,
     });
+  });
+});
+
+describe('Google sign-in availability', () => {
+  it('checks the public state-cookie host independently of the server proxy', async () => {
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(makeResponse(200, { enabled: true, callback_origin: window.location.origin }))
+      .mockResolvedValueOnce(makeResponse(200, { enabled: true, callback_origin: 'https://other.example' }))
+      .mockResolvedValueOnce(makeResponse(200, { enabled: false })));
+    await expect(googleAvailable()).resolves.toBe(true);
+    await expect(googleAvailable()).resolves.toBe(false);
+    await expect(googleAvailable()).resolves.toBe(false);
   });
 });
 
@@ -73,6 +92,20 @@ describe('saveProgress optimistic concurrency (H9)', () => {
 });
 
 describe('password-reset + verification clients (C3/H12)', () => {
+  it('posts recovery and verification codes only inside request bodies', async () => {
+    const requests = vi.fn(async (_url: string, _init: RequestInit) => makeResponse(200, {}));
+    vi.stubGlobal('fetch', requests);
+    await confirmPasswordReset('synthetic-reset', 'example-password');
+    await confirmEmail('synthetic-verify');
+    expect(requests).toHaveBeenCalledWith('/api/v1/auth/password-reset/confirm', expect.objectContaining({
+      method: 'POST', body: JSON.stringify({ token: 'synthetic-reset', new_password: 'example-password' }),
+    }));
+    expect(requests).toHaveBeenCalledWith('/api/v1/auth/verify-email/confirm', expect.objectContaining({
+      method: 'POST', body: JSON.stringify({ code: 'synthetic-verify' }),
+    }));
+    for (const [url] of requests.mock.calls) expect(url).not.toMatch(/[?#]/);
+  });
+
   it('requestPasswordReset posts the email to the request endpoint', async () => {
     const fetchMock = vi.fn(async (_url?: string, _init?: RequestInit) => makeResponse(202, { detail: 'sent' }));
     vi.stubGlobal('fetch', fetchMock);

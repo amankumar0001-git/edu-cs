@@ -74,7 +74,7 @@ export const Dashboard: React.FC<{
 
   const lastSubject = lastSubjectId ? bySlug.get(lastSubjectId) : undefined;
   const lastProg = lastSubject ? subjectProgress(lastSubject.topicIds, completed) : undefined;
-  const showContinue = lastSubject && lastProg && lastProg.started && !lastProg.complete;
+  const showContinue = lastSubject && lastProg && !lastProg.complete;
 
   const enc = pickEncouragement({
     topicsDone,
@@ -83,7 +83,7 @@ export const Dashboard: React.FC<{
     streakDays: streak,
     daysSinceLastActive,
   });
-  const showWelcome = topicsDone === 0 && !welcomeDismissed;
+  const showWelcome = topicsDone === 0 && !showContinue && !welcomeDismissed;
 
   // Motion — one orchestrated page-load with a staggered reveal (honors reduced-motion).
   const container = reduce

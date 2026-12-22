@@ -1,44 +1,57 @@
-"""Request body-size cap (H2).
+"""Bound the real request stream before parsing forms or JSON."""
+from asyncio import timeout
 
-Rejects oversized request bodies with 413 *before* they are parsed, so a client
-cannot post a 50 MB JSON blob and force the app to buffer/parse it. The check is
-on the declared ``Content-Length``; every mainstream HTTP client (browsers,
-fetch, axios, httpx, requests) sends it for a JSON body, which is the threat this
-guards. Bodies sent without a Content-Length (chunked transfer) bypass this
-header check and are instead bounded by the per-field Pydantic caps on the
-schemas (e.g. ``notes`` in ``schemas/progress.py``) and the ASGI server limits.
-"""
-import structlog
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-logger = structlog.get_logger("request")
-
-# 512 KB: generous for progress/notes/AI-prompt payloads, tiny vs. an abuse blob.
 DEFAULT_MAX_BODY_BYTES = 512 * 1024
 
 
-class BodySizeLimitMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app, *, max_body_bytes: int = DEFAULT_MAX_BODY_BYTES) -> None:
-        super().__init__(app)
+class BodySizeLimitMiddleware:
+    def __init__(self, app: ASGIApp, *, max_body_bytes: int = DEFAULT_MAX_BODY_BYTES) -> None:
+        self.app = app
         self.max_body_bytes = max_body_bytes
 
-    async def dispatch(self, request: Request, call_next) -> Response:
-        content_length = request.headers.get("content-length")
-        if content_length is not None:
-            try:
-                declared = int(content_length)
-            except ValueError:
-                declared = None
-            if declared is not None and declared > self.max_body_bytes:
-                logger.warning(
-                    "request_body_too_large",
-                    declared_bytes=declared,
-                    limit_bytes=self.max_body_bytes,
-                )
-                return JSONResponse(
-                    status_code=413,
-                    content={"detail": "Request body too large"},
-                )
-        return await call_next(request)
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def reject(status: int, message: str) -> None:
+            await JSONResponse({"detail": message}, status_code=status)(scope, receive, send)
+
+        lengths = [v for k, v in scope["headers"] if k == b"content-length"]
+        if lengths:
+            if len(lengths) != 1 or not lengths[0].isdigit() or len(lengths[0]) > 20:
+                return await reject(400, "Invalid request length")
+            if int(lengths[0]) > self.max_body_bytes:
+                return await reject(413, "Request body too large")
+
+        body = bytearray()
+        try:
+            async with timeout(30):
+                while True:
+                    event = await receive()
+                    if event["type"] == "http.disconnect":
+                        return
+                    chunk = event.get("body", b"")
+                    if len(body) + len(chunk) > self.max_body_bytes:
+                        return await reject(413, "Request body too large")
+                    body.extend(chunk)
+                    if not event.get("more_body", False):
+                        break
+        except TimeoutError:
+            return await reject(408, "Request timed out")
+        if lengths and len(body) != int(lengths[0]):
+            return await reject(400, "Invalid request length")
+
+        delivered = False
+
+        async def replay() -> Message:
+            nonlocal delivered
+            if delivered:
+                return await receive()
+            delivered = True
+            return {"type": "http.request", "body": bytes(body), "more_body": False}
+
+        await self.app(scope, replay, send)

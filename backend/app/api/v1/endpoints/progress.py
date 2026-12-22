@@ -1,11 +1,12 @@
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api.deps import get_current_user
-from app.crud.progress import StaleWriteError
+from app.core.limiter import limiter, user_or_ip_key
+from app.crud.progress import ProgressLimitError, StaleWriteError
 from app.db.session import get_db
 
 router = APIRouter()
@@ -44,11 +45,11 @@ DEFAULT_PROGRESS = {
 
 
 def _default_create() -> schemas.UserProgressCreate:
-    return schemas.UserProgressCreate(**DEFAULT_PROGRESS)
+    return schemas.UserProgressCreate.model_validate(DEFAULT_PROGRESS)
 
 
 @router.get("/me", response_model=schemas.UserProgress)
-async def get_progress(
+def get_progress(
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -62,7 +63,9 @@ async def get_progress(
 
 
 @router.post("/me", response_model=schemas.UserProgress)
-async def save_progress(
+@limiter.limit("60/minute", key_func=user_or_ip_key)
+def save_progress(
+    request: Request,
     progress_in: schemas.UserProgressCreate,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -84,11 +87,14 @@ async def save_progress(
             expected_version=expected_version,
         )
     except StaleWriteError as exc:
+        db.rollback()
         raise _conflict(exc)
 
 
 @router.patch("/me", response_model=schemas.UserProgress)
-async def patch_progress(
+@limiter.limit("60/minute", key_func=user_or_ip_key)
+def patch_progress(
+    request: Request,
     patch_in: schemas.UserProgressPatch,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -110,16 +116,22 @@ async def patch_progress(
             default_obj_in=_default_create(),
             expected_version=expected_version,
         )
+    except ProgressLimitError:
+        db.rollback()
+        raise HTTPException(status_code=413, detail="Progress is too large. Shorten your notes and retry.")
     except StaleWriteError as exc:
+        db.rollback()
         raise _conflict(exc)
 
 
 @router.post("/reset", response_model=schemas.UserProgress)
-async def reset_progress(
+@limiter.limit("5/minute", key_func=user_or_ip_key)
+def reset_progress(
+    request: Request,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    crud.progress.remove_by_user(db, user_id=current_user.id)
-    return crud.progress.create_with_user(
+    # Retain the row and advance its version to reject stale saves from other tabs.
+    return crud.progress.save_full(
         db, obj_in=_default_create(), user_id=current_user.id
     )

@@ -15,6 +15,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 import { useCurriculum } from '../context/AppDataContext';
 import { searchCurriculum, type SearchHit } from '../curriculum/api';
 import { useModalA11y } from './useModalA11y';
@@ -43,6 +44,7 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { bySlug } = useCurriculum();
+  const { isLocalGuest } = useAuth();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -137,7 +139,7 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
       Array.from(bySlug.values()).map((s) => ({
         id: `subject-${s.slug}`,
         label: s.title,
-        keywords: s.code ?? undefined,
+        keywords: [s.code, ...s.concepts].join(' '),
         icon: <BookOpen className="h-4 w-4" />,
         action: () => nav(`/app/curriculum/${s.slug}`),
         group: 'Subjects',
@@ -156,7 +158,7 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
   const [serverHits, setServerHits] = useState<SearchHit[]>([]);
   const trimmedQuery = query.trim();
   useEffect(() => {
-    if (trimmedQuery.length < 2) {
+    if (!open || isLocalGuest || trimmedQuery.length < 2) {
       setServerHits([]);
       return;
     }
@@ -173,7 +175,7 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [trimmedQuery]);
+  }, [trimmedQuery, isLocalGuest, open]);
 
   const serverCommands: Command[] = useMemo(
     () =>

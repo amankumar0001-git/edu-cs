@@ -43,16 +43,14 @@ export const WelcomeCard: React.FC<WelcomeCardProps> = ({ firstSubjectTitle, onS
         </span>
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-wide text-accent">
-            A quick hello
+            First lesson
           </p>
           <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink">Welcome to Lattice.</h2>
           <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-muted">
-            This is a full path through Computer Science, AI, and robotics — but you only ever take one step at a time,
-            and every subject opens up once you’re ready for it. You’re not behind, and there’s no clock.
+            {firstSubjectTitle ? `Begin with ${firstSubjectTitle}. ` : ''}Read one idea, try a short example, then check your answer.
           </p>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-muted">
-            Nothing here is required and you can’t break anything — start wherever feels right, and your progress
-            follows you across devices.
+            Use the flag on any lesson you want to revisit. You’ll find it in Revision.
           </p>
 
           {firstSubjectTitle && onStart && (
@@ -61,7 +59,7 @@ export const WelcomeCard: React.FC<WelcomeCardProps> = ({ firstSubjectTitle, onS
               onClick={onStart}
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-contrast px-5 py-2.5 text-sm font-semibold text-contrast-fg shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-fg hover:shadow-glow"
             >
-              Start here · {firstSubjectTitle} <ArrowRight className="h-4 w-4" />
+              Start first lesson <ArrowRight className="h-4 w-4" />
             </button>
           )}
         </div>

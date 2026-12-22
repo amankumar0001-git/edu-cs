@@ -3,21 +3,25 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
 import { GoogleButton } from './GoogleButton';
+import { SharedDevice } from './SharedDevice';
+import { ApiError } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { Alert, Button, Input } from '../../ui';
 
 const OAUTH_ERRORS: Record<string, string> = {
+  google_unavailable: 'Google sign-in is unavailable. Use email or continue as a guest.',
   google_auth_failed: 'Google sign-in was cancelled or failed. Please try again.',
   google_no_userinfo: 'Google did not return your profile. Please try again.',
   google_no_subject: 'Google did not return an account id. Please try again.',
   account_exists_use_password:
-    'An account with this email already exists. Please sign in with your email and password.',
+    'Please sign in using the method you used when you created your account.',
 };
 
 export const Login: React.FC = () => {
   usePageTitle('Sign in');
-  const { login, continueAsGuest } = useAuth();
+  const { login, continueAsGuest, sessionNotice } = useAuth();
+  const [shared, setShared] = useState(false);
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [email, setEmail] = useState('');
@@ -25,17 +29,23 @@ export const Login: React.FC = () => {
   const [error, setError] = useState<string | null>(
     params.get('error') ? OAUTH_ERRORS[params.get('error')!] ?? 'Sign-in failed.' : null,
   );
-  const [busy, setBusy] = useState<'login' | 'guest' | null>(null);
+  const [busy, setBusy] = useState<'login' | 'guest' | 'google' | null>(null);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
     setBusy('login');
     try {
-      await login(email, password);
+      await login(email.trim(), password, shared);
       navigate('/app/dashboard', { replace: true });
-    } catch {
-      setError('Incorrect email or password.');
+    } catch (err) {
+      if (err instanceof ApiError && [400, 401, 422].includes(err.status)) {
+        setError('Incorrect email or password.');
+      } else if (err instanceof ApiError && err.status === 429) {
+        setError('Too many attempts. Wait a moment and try again.');
+      } else {
+        setError('We couldn’t sign you in. Check your connection and try again, or continue as a guest.');
+      }
     } finally {
       setBusy(null);
     }
@@ -45,10 +55,10 @@ export const Login: React.FC = () => {
     setError(null);
     setBusy('guest');
     try {
-      await continueAsGuest();
+      await continueAsGuest(shared);
       navigate('/app/dashboard', { replace: true });
     } catch {
-      setError('Could not start a guest session. Is the server running?');
+      setError('Could not start a guest session. Reload the page and try again.');
     } finally {
       setBusy(null);
     }
@@ -68,9 +78,9 @@ export const Login: React.FC = () => {
         </p>
       }
     >
-      {error && (
+      {(error || sessionNotice) && (
         <Alert tone="error" icon={<AlertCircle className="h-4 w-4" />} className="mb-4">
-          {error}
+          {error || sessionNotice}
         </Alert>
       )}
 
@@ -96,10 +106,12 @@ export const Login: React.FC = () => {
           type="password"
           required
           autoComplete="current-password"
+          maxLength={512}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
         />
+        <SharedDevice checked={shared} disabled={Boolean(busy)} onChange={setShared} />
         <Button type="submit" loading={busy === 'login'} disabled={busy !== null} className="mt-1">
           Sign in
         </Button>
@@ -112,7 +124,8 @@ export const Login: React.FC = () => {
       </div>
 
       <div className="flex flex-col gap-3">
-        <GoogleButton label="Continue with Google" />
+        <GoogleButton label="Continue with Google" shared={shared} disabled={Boolean(busy)}
+          onPending={(value) => setBusy(value ? 'google' : null)} />
         <Button
           variant="outline"
           onClick={handleGuest}
@@ -122,6 +135,9 @@ export const Login: React.FC = () => {
         >
           Continue as guest
         </Button>
+        <p className="text-xs text-ink-muted text-center">
+          {shared ? 'Guest progress ends when you sign out or close this tab.' : 'Guest progress stays in this browser until you clear it or choose to sync.'}
+        </p>
       </div>
     </AuthLayout>
   );

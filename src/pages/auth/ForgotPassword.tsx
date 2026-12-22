@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, MailCheck } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
-import { requestPasswordReset } from '../../api';
+import { ApiError, requestPasswordReset } from '../../api';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { Alert, Button, Input } from '../../ui';
 
-/** C3: request a password-reset link. Always shows the same confirmation, whether
+/** C3: request a password-reset code. Always shows the same confirmation, whether
  *  or not the email maps to an account (no account enumeration). */
 export const ForgotPassword: React.FC = () => {
   usePageTitle('Reset your password');
@@ -20,11 +20,12 @@ export const ForgotPassword: React.FC = () => {
     setError(null);
     setBusy(true);
     try {
-      await requestPasswordReset(email);
+      await requestPasswordReset(email.trim());
       setSent(true);
-    } catch {
-      // Only reached on rate-limit / server error; the normal path is always 202.
-      setError('Too many attempts. Please wait a bit and try again.');
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 429
+        ? 'Too many attempts. Please wait a bit and try again.'
+        : 'We couldn’t request a code. Check your email address and connection, then try again.');
     } finally {
       setBusy(false);
     }
@@ -34,7 +35,7 @@ export const ForgotPassword: React.FC = () => {
     <AuthLayout
       eyebrow="Forgot password"
       title="Reset your password"
-      subtitle="Enter your email and we'll send you a link to set a new password."
+      subtitle="Enter the email you used to sign up. You’ll need the code from your inbox."
       footer={
         <p>
           Remembered it?{' '}
@@ -46,8 +47,9 @@ export const ForgotPassword: React.FC = () => {
     >
       {sent ? (
         <Alert tone="success" icon={<MailCheck className="h-4 w-4" />}>
-          If an account exists for <strong>{email}</strong>, a reset link is on its way. Check your
-          inbox (and spam).
+          If an account exists for this email and uses a password, check your inbox and spam folder
+          for a reset code.{' '}
+          <Link to="/reset-password" className="font-semibold underline">Enter reset code</Link>
         </Alert>
       ) : (
         <>
@@ -68,8 +70,11 @@ export const ForgotPassword: React.FC = () => {
               placeholder="you@example.com"
             />
             <Button type="submit" loading={busy} className="mt-1">
-              Send reset link
+              Send reset code
             </Button>
+            <Link to="/reset-password" className="text-center text-sm font-semibold text-accent hover:underline">
+              I already have a code
+            </Link>
           </form>
         </>
       )}
