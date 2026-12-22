@@ -2,8 +2,9 @@ from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
+from sqlalchemy.engine import make_url
 
-from app.core.config import Settings
+from app.core.config import Settings, _default_env_files
 
 
 def test_settings_sanitizes_invalid_postgres_port() -> None:
@@ -26,10 +27,43 @@ def test_settings_falls_back_to_postgres_parts_when_database_url_is_invalid() ->
     )
 
 
-def test_settings_loads_env_file_from_backend_directory() -> None:
-    env_path = Path(__file__).resolve().parents[1] / ".env"
-    settings = Settings(_env_file=env_path, GROQ_API_KEY="")
-    assert settings.GROQ_API_KEY == ""
+def test_local_settings_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ENVIRONMENT", "test")
+    assert _default_env_files() is None
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    backend = Path(__file__).resolve().parents[1]
+    assert _default_env_files() == (backend.parent / ".env", backend / ".env")
+    # Verify precedence using synthetic fixtures without opening either real path.
+    root, override = tmp_path / "root.conf", tmp_path / "backend.conf"
+    root.write_text("GROQ_API_KEY=sample-root\n", encoding="utf-8-sig")
+    override.write_text("GROQ_API_KEY=sample-override\n", encoding="utf-8")
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    assert Settings(_env_file=root).GROQ_API_KEY == "sample-root"
+    assert Settings(_env_file=(root, override)).GROQ_API_KEY == "sample-override"
+    monkeypatch.setenv("GROQ_API_KEY", "sample-process")
+    assert Settings(_env_file=(root, override)).GROQ_API_KEY == "sample-process"
+    assert Settings(_env_file=(root, override), GROQ_API_KEY="   ").GROQ_API_KEY == ""
+
+
+def test_no_default_database_password_and_safe_url_encoding() -> None:
+    with pytest.raises(ValueError, match="POSTGRES_PASSWORD"):
+        _ = Settings(_env_file=None, DATABASE_URL="", POSTGRES_PASSWORD="").SQLALCHEMY_DATABASE_URI
+    password = "example@/?:%#"
+    cfg = Settings(_env_file=None, DATABASE_URL="", POSTGRES_PASSWORD=password)
+    assert make_url(cfg.SQLALCHEMY_DATABASE_URI).password == password
+
+
+def test_settings_hide_credentials_from_diagnostics() -> None:
+    fields = {
+        "GROQ_API_KEY", "GOOGLE_CLIENT_SECRET", "EMAIL_PASSWORD", "DATABASE_URL",
+        "POSTGRES_PASSWORD", "SECRET_KEY", "SESSION_SECRET_KEY", "REDIS_URL", "SENTRY_DSN",
+    }
+    cfg = Settings(_env_file=None, **{key: "private-test-value" for key in fields})
+    assert "private-test-value" not in repr(cfg)
+    assert fields.isdisjoint(cfg.model_dump())
+    with pytest.raises(ValidationError) as error:
+        Settings(_env_file=None, GROQ_API_KEY="private-test-value", GROQ_TIMEOUT="invalid")
+    assert "private-test-value" not in str(error.value)
 
 
 def test_postgres_scheme_alias_normalized() -> None:

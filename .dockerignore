@@ -3,6 +3,8 @@
 .env.*
 **/.env
 **/.env.*
+**/*.env
+**/*.env.*
 **/.aws/
 **/.ssh/
 **/.continue/
@@ -10,6 +12,11 @@
 **/.npmrc
 **/.pypirc
 **/credentials*
+**/client_secret*.json
+**/application_default_credentials.json
+**/*service-account*.json
+**/*service_account*.json
+**/token.json
 **/id_rsa*
 **/id_ed25519*
 **/rclone.conf

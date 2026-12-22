@@ -1,5 +1,13 @@
 # Lattice production readiness audit
 
+**Public repository follow-up, 22 December 2026.** A redacted review of first-party
+sources and templates across 40 commits reachable from the public branches found
+historical Groq and NVIDIA key patterns. Neither pattern appeared at either branch
+tip. Provider validity, usage and revocation remain unverified. The review excluded
+private files and vendored dependencies, so the original history gate remains open.
+Keep incident details private. Revoke affected keys, review usage and obtain explicit
+approval before any coordinated history rewrite.
+
 For changes since this baseline, see the [December 2026 review](../SECURITY_REVIEW.md), [test results](../TEST_RESULTS.md) and [remaining release checks](../PRODUCTION_CHECKLIST.md). Historical findings remain here for traceability.
 
 **Scope.** The baseline tables document repository `761fd66`, reviewed 9–11 December 2026 in `FULL_BOOTSTRAP` mode. Their file positions and findings describe that revision. The [Phase 1 results](#phase-1-verification) supersede those entries for the current working tree. The original SMTP fallback wrote usable recovery links to logs. The security owner still needs to assess historical exposure and scanner findings.

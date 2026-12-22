@@ -4,21 +4,21 @@
 #   SEED_ON_START=true docker compose up --build   # first installation only
 #   docker compose up --build                      # subsequent releases
 #
-# Development DB credentials are unsuitable for deployment. See PRODUCTION_CHECKLIST.md.
+# Set POSTGRES_PASSWORD in the untracked root .env before starting Compose.
 services:
   db:
     image: postgres:16-alpine
     container_name: edu-cs-db
     environment: &postgres-environment
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: roadmap
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
+      POSTGRES_DB: ${POSTGRES_DB:-roadmap}
     ports:
       - "127.0.0.1:5434:5432"
     volumes:
       - edu_cs_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d roadmap"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -55,15 +55,13 @@ services:
       redis:
         condition: service_healthy
     environment:
+      <<: *postgres-environment
       ENVIRONMENT: ${ENVIRONMENT:-development}
       # Required in production (fail-closed); auto-generated in development.
       SECRET_KEY: ${SECRET_KEY:-}
       SESSION_SECRET_KEY: ${SESSION_SECRET_KEY:-}
       POSTGRES_SERVER: db
       POSTGRES_PORT: "5432"
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: roadmap
       REDIS_URL: redis://redis:6379/0
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
@@ -72,6 +70,19 @@ services:
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:3002}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3002}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # Pass configured overrides through. FastAPI owns the defaults.
+      GROQ_API_URL:
+      GROQ_MODEL:
+      GROQ_QUIZ_MODEL:
+      GROQ_ALLOWED_MODELS:
+      GROQ_MAX_TOKENS:
+      GROQ_QUIZ_MAX_TOKENS:
+      GROQ_TIMEOUT:
+      AI_PROMPT_MAX_CHARS:
+      AI_QUIZ_MAX_QUESTIONS:
+      AI_QUOTA_ENABLED:
+      AI_DAILY_REQ_CAP:
+      AI_DAILY_TOKEN_CAP:
       AI_USAGE_RETENTION_DAYS: ${AI_USAGE_RETENTION_DAYS:-0}
       # Error monitoring (H4): blank = Sentry off; set to enable.
       SENTRY_DSN: ${SENTRY_DSN:-}
@@ -116,11 +127,9 @@ services:
       db:
         condition: service_healthy
     environment:
+      <<: *postgres-environment
       POSTGRES_SERVER: db
       POSTGRES_PORT: "5432"
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: roadmap
       # e.g. b2:lattice-backups  or  s3:my-bucket/lattice
       RCLONE_REMOTE: ${RCLONE_REMOTE:-}
       BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}

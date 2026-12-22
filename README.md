@@ -29,6 +29,11 @@ in a dependency graph that shows what to study next. You can preview a subject w
 
 Ports: **backend 8010**, **Postgres 5434** (Docker maps host 5434 → container 5432), **frontend 3002**.
 
+Create a private `.env` in the project root using [the example](.env.example) as a guide.
+Set `POSTGRES_PASSWORD` before running Compose. For an existing database, use its current
+password. Changing the file alone does not change the database login.
+See [local configuration](ENVIRONMENT_SETUP.md#private-configuration) for precedence and key handling.
+
 ```bash
 # 1. Database (from repo root) — starts postgres:16-alpine (container edu-cs-db)
 docker compose up -d db
@@ -36,7 +41,6 @@ docker compose up -d db
 # 2. Backend  (from ./backend)
 python -m venv .venv && . .venv/Scripts/activate    # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
-cp .env.example .env            # then fill in secrets (see below)
 python release.py --seed        # fresh database only. Use python release.py on upgrades.
 python release.py --check       # verify the schema and curriculum before serving
 python run.py                   # serves the API on http://127.0.0.1:8010

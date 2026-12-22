@@ -27,7 +27,7 @@ case "${TARGET_DB}" in
     echo "[restore] choose a separate database with a simple name" >&2
     exit 2 ;;
 esac
-export PGPASSWORD="${POSTGRES_PASSWORD:-postgres}"
+export PGPASSWORD="${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before using this command}"
 
 gzip -t < "${DUMP}"
 echo "[restore] creating a separate restore database"

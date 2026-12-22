@@ -2,6 +2,31 @@
 
 The root package builds React 19 with Vite. FastAPI, SQLAlchemy and Alembic run from `backend/`. The database is PostgreSQL. Redis provides shared rate counters in Compose. A guest can start a lesson using the bundled public curriculum without creating an account.
 
+## Private configuration
+
+Create the root `.env` yourself using [the tracked template](.env.example) as a guide.
+Keep both example files free of credentials. Keep keys out of `public/` and all `VITE_`
+variables because browser builds expose those values.
+
+* **Docker Compose** reads the root `.env`. Set `POSTGRES_PASSWORD` before startup.
+  Choose a unique password for a new volume. Use the database's existing password for
+  an existing volume. Editing configuration alone cannot rotate that database login.
+* **Native FastAPI** reads the root `.env`, then optional `backend/.env` overrides,
+  then process variables. Avoid defining a secret in more than one place. The
+  [backend template](backend/.env.example) lists advanced settings. A native process
+  can supply `DATABASE_URL` instead of separate PostgreSQL fields. Set
+  `ENVIRONMENT=test` in the test process before imports to skip both local files.
+* **Online tutoring** uses `GROQ_API_KEY` on the API server. Leave it empty for
+  offline practice. The app has no NVIDIA or xAI Grok integration. Do not reuse
+  keys across providers. Store production settings in the host's secret manager.
+
+Before committing, run `python -I scripts/check_secrets.py` from the project root.
+It checks the proposed Git index, including forced additions. A reported entry number
+is the one-based position in `git ls-files --stage`. Keep the listing local.
+CI also runs this check and Gitleaks. If a key was public, revoke it with its issuer,
+check usage, and replace it privately. Removing it from the latest version does
+not invalidate earlier copies.
+
 ## Preview the interface
 
 Use a clean credential-free checkout, Node 24.14.0 and the root lockfile. Run these commands from the repository root.

@@ -20,7 +20,7 @@ PGHOST="${POSTGRES_SERVER:-db}"
 PGPORT="${POSTGRES_PORT:-5432}"
 PGUSER="${POSTGRES_USER:-postgres}"
 PGDATABASE="${POSTGRES_DB:-roadmap}"
-export PGPASSWORD="${POSTGRES_PASSWORD:-postgres}"
+export PGPASSWORD="${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before using this command}"
 
 # rclone remote target, e.g. "b2:lattice-backups" or "s3:my-bucket/lattice".
 # REQUIRED for the off-site copy; if unset the dump is kept locally only and a

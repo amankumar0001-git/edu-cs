@@ -1,3 +1,4 @@
+import os
 import re
 import secrets
 from pathlib import Path
@@ -6,14 +7,16 @@ from urllib.parse import urlparse, urlunparse
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from sqlalchemy.engine import URL
 
 
-def _default_env_file() -> Path:
-    # config.py lives at backend/app/core/config.py, so the backend root (where
-    # .env lives) is parents[2]. (Previously parents[1] pointed at backend/app,
-    # which has no .env — so .env was silently ignored.)
-    base_dir = Path(__file__).resolve().parents[2]
-    return base_dir / ".env"
+def _default_env_files() -> tuple[Path, Path] | None:
+    # Tests supply an isolated process environment before importing the app.
+    if os.getenv("ENVIRONMENT", "").lower() == "test":
+        return None
+    backend = Path(__file__).resolve().parents[2]
+    # Preserve existing backend-specific overrides. Process variables win.
+    return backend.parent / ".env", backend / ".env"
 
 
 def _coerce_int(value: object) -> int:
@@ -41,8 +44,9 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables / .env file."""
 
     model_config = SettingsConfigDict(
-        env_file=_default_env_file(),
-        env_file_encoding="utf-8",
+        env_file=_default_env_files(),
+        env_file_encoding="utf-8-sig",
+        hide_input_in_errors=True,
         case_sensitive=True,
         extra="ignore",
     )
@@ -60,10 +64,10 @@ class Settings(BaseSettings):
     # fail-closed validator below). In dev/test a random per-process value is
     # generated automatically. A stable SECRET_KEY keeps JWTs valid across
     # restarts and across multiple workers.
-    SECRET_KEY: Optional[str] = None
+    SECRET_KEY: Optional[str] = Field(default=None, repr=False, exclude=True)
     # Separate secret for the Starlette session cookie (OAuth state) so leaking one
     # signing key doesn't compromise the other.
-    SESSION_SECRET_KEY: Optional[str] = None
+    SESSION_SECRET_KEY: Optional[str] = Field(default=None, repr=False, exclude=True)
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30  # short-lived; frontend refreshes via refresh token
     REFRESH_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30  # 30 days
     # OAuth one-time exchange code: very short-lived, single-use handoff to the SPA.
@@ -135,10 +139,10 @@ class Settings(BaseSettings):
     POSTGRES_SERVER: str = "localhost"
     POSTGRES_PORT: int = 5432
     POSTGRES_USER: str = "postgres"
-    POSTGRES_PASSWORD: str = "postgres"
+    POSTGRES_PASSWORD: str = Field(default="", repr=False, exclude=True)
     POSTGRES_DB: str = "roadmap"
     # Optional single-URL override; wins over the POSTGRES_* parts when set.
-    DATABASE_URL: Optional[str] = None
+    DATABASE_URL: Optional[str] = Field(default=None, repr=False, exclude=True)
 
     @field_validator("POSTGRES_PORT", mode="before")
     @classmethod
@@ -147,10 +151,16 @@ class Settings(BaseSettings):
         return coerced if coerced > 0 else 5432
 
     def _postgres_parts_url(self) -> str:
-        return (
-            f"postgresql://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
-            f"@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
-        )
+        if not self.POSTGRES_PASSWORD:
+            raise ValueError("Set POSTGRES_PASSWORD or a valid DATABASE_URL before starting the API.")
+        return URL.create(
+            "postgresql",
+            username=self.POSTGRES_USER,
+            password=self.POSTGRES_PASSWORD,
+            host=self.POSTGRES_SERVER,
+            port=self.POSTGRES_PORT,
+            database=self.POSTGRES_DB,
+        ).render_as_string(hide_password=False)
 
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:
@@ -182,7 +192,7 @@ class Settings(BaseSettings):
     REDIS_HOST: str = "localhost"
     REDIS_PORT: int = 6379
     REDIS_DB: int = 0
-    REDIS_URL: Optional[str] = None
+    REDIS_URL: Optional[str] = Field(default=None, repr=False, exclude=True)
 
     @property
     def RATE_LIMIT_STORAGE_URI(self) -> Optional[str]:
@@ -259,13 +269,13 @@ class Settings(BaseSettings):
 
     # Google OAuth (Phase 1; leave client id/secret blank to keep Google disabled)
     GOOGLE_CLIENT_ID: Optional[str] = None
-    GOOGLE_CLIENT_SECRET: Optional[str] = None
+    GOOGLE_CLIENT_SECRET: Optional[str] = Field(default=None, repr=False, exclude=True)
     # Goes through the Vite proxy (frontend origin) so the OAuth state cookie
     # round-trips; must equal the URI registered in the Google Cloud console.
     GOOGLE_REDIRECT_URI: str = "http://localhost:3002/api/v1/auth/google/callback"
 
     # AI / Groq
-    GROQ_API_KEY: str = ""
+    GROQ_API_KEY: str = Field(default="", repr=False, exclude=True)
     GROQ_API_URL: str = "https://api.groq.com/openai/v1/chat/completions"
     # Real, current Groq model. The client's `model` field is ignored unless it is
     # in GROQ_ALLOWED_MODELS; "default" always resolves to GROQ_MODEL.
@@ -301,7 +311,7 @@ class Settings(BaseSettings):
     EMAIL_HOST: Optional[str] = None
     EMAIL_PORT: int = 587
     EMAIL_USERNAME: Optional[str] = None
-    EMAIL_PASSWORD: Optional[str] = None
+    EMAIL_PASSWORD: Optional[str] = Field(default=None, repr=False, exclude=True)
     EMAIL_FROM: str = "no-reply@lattice.local"
     EMAIL_FROM_NAME: str = "Lattice"
     EMAIL_USE_TLS: bool = True  # STARTTLS (port 587). Set False for implicit-TLS/465 setups.
@@ -336,7 +346,7 @@ class Settings(BaseSettings):
     # Error monitoring (H4). Sentry stays OFF unless SENTRY_DSN is set — with no
     # DSN the SDK is never imported or initialized, so the app runs identically to
     # before. Requires `sentry-sdk[fastapi]` (in requirements.txt) once enabled.
-    SENTRY_DSN: Optional[str] = None
+    SENTRY_DSN: Optional[str] = Field(default=None, repr=False, exclude=True)
     # Defaults to ENVIRONMENT when unset (see the property below).
     SENTRY_ENVIRONMENT: Optional[str] = None
     # Performance tracing sample rate (0.0 disables tracing, 1.0 traces all).
@@ -345,6 +355,11 @@ class Settings(BaseSettings):
     @property
     def sentry_enabled(self) -> bool:
         return bool(self.SENTRY_DSN and self.SENTRY_DSN.strip())
+
+    @field_validator("GROQ_API_KEY")
+    @classmethod
+    def normalize_provider_key(cls, value: str) -> str:
+        return value.strip()
 
     @field_validator("GROQ_ALLOWED_MODELS", mode="before")
     @classmethod

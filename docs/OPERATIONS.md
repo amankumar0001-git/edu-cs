@@ -167,6 +167,10 @@ If an older image still seeds on startup, explicitly set `SEED_ON_START=false`
 before restarting it to preserve editor changes.
 Obtain approval before any destructive downgrade or restore.
 
+Set `POSTGRES_PASSWORD` privately before using Compose, backup or restore. All
+three use the same database login. For existing volumes, coordinate a password
+change with the database owner before changing the configured value.
+
 The Docker image accepts `release --seed`, `release` and `release --check`
 as arguments. Compose waits for the one-shot release service before starting
 the API. For a fresh local Compose database, run the first command below.

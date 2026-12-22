@@ -26,8 +26,28 @@ htmlcov/
 .env.*
 **/.env
 **/.env.*
+*.env
+*.env.*
 !.env.example
 !**/.env.example
+.continue/
+.aws/
+.ssh/
+.netrc
+.npmrc
+.pypirc
+credentials*
+client_secret*.json
+application_default_credentials.json
+*service-account*.json
+*service_account*.json
+token.json
+id_rsa*
+id_ed25519*
+*.pem
+*.key
+*.p12
+*.pfx
 
 # --- backup (C2): rclone remote holds off-site creds; dumps are data ---
 rclone.conf
