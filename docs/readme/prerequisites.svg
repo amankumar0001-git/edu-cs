@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="464" viewBox="0 0 1120 464" role="img" aria-labelledby="title desc">
+<title id="title">What comes before machine learning?</title>
+<desc id="desc">Programming and discrete math feed into data structures and algorithms. Discrete math also leads to probability and statistics. Single-variable calculus leads to linear algebra and multivariable calculus. These four middle subjects prepare you for machine learning.</desc>
+<defs>
+ <linearGradient id="paper" x2=".85" y2="1"><stop stop-color="#f3f7ff"/><stop offset="1" stop-color="#eeedfc"/></linearGradient>
+ <linearGradient id="goal" x2=".62" y2=".9"><stop stop-color="#233669"/><stop offset="1" stop-color="#111934"/></linearGradient>
+ <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#7791d0" opacity=".19"/></pattern>
+ <marker id="arrow" markerWidth="6" markerHeight="7" refX="5" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 6 3.5 0 7Z" fill="#6076ba"/></marker>
+</defs>
+<rect x="0" y="0" width="1120" height="464" rx="24" fill="url(#paper)"/>
+<rect x="0" y="0" width="1120" height="464" rx="24" fill="url(#grid)"/>
+<path d="M301 74H387" fill="none" stroke="#6076ba" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M301 193H328C371 193 325 90 387 90" fill="none" stroke="#6076ba" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M301 193H387" fill="none" stroke="#6076ba" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M301 353H330C367 353 329 287 387 287" fill="none" stroke="#6076ba" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M301 353H330C364 353 338 392 387 392" fill="none" stroke="#6076ba" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M747 74H768C816 74 762 177 817 177" fill="none" stroke="#6076ba" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M747 179H767C793 179 787 211 817 211" fill="none" stroke="#6076ba" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M747 287H767C793 287 787 254 817 254" fill="none" stroke="#6076ba" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M747 392H768C816 392 762 288 817 288" fill="none" stroke="#6076ba" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="32" y="35" width="269" height="82" rx="15" fill="#dce1f4"/>
+<rect x="32" y="32" width="269" height="82" rx="15" fill="#fff" stroke="#bccbed" stroke-width="1.5"/>
+<rect x="47" y="48" width="51" height="51" rx="13" fill="#eef2ff"/>
+<g transform="translate(53 54) scale(.82)" fill="none" stroke="#4464d9" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 14 6 24l10 10M32 14l10 10-10 10M28 8l-8 32"/></g>
+<text x="113" y="81" fill="#142546" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6" text-anchor="start">Programming</text>
+<rect x="32" y="154" width="269" height="82" rx="15" fill="#dce1f4"/>
+<rect x="32" y="151" width="269" height="82" rx="15" fill="#fff" stroke="#bccbed" stroke-width="1.5"/>
+<rect x="47" y="167" width="51" height="51" rx="13" fill="#eef2ff"/>
+<g transform="translate(53 173) scale(.82)" fill="none" stroke="#4464d9" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 10 9 22 19 38 39 26 24 10 19 38M9 22l30 4"/><g fill="#eef3ff"><circle cx="24" cy="10" r="5"/><circle cx="9" cy="22" r="5"/><circle cx="19" cy="38" r="5"/><circle cx="39" cy="26" r="5"/></g></g>
+<text x="113" y="200" fill="#142546" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6" text-anchor="start">Discrete math</text>
+<rect x="32" y="314" width="269" height="82" rx="15" fill="#dce1f4"/>
+<rect x="32" y="311" width="269" height="82" rx="15" fill="#fff" stroke="#bccbed" stroke-width="1.5"/>
+<rect x="47" y="327" width="51" height="51" rx="13" fill="#eef2ff"/>
+<g transform="translate(53 333) scale(.82)" fill="none" stroke="#4464d9" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6v33h34M8 32Q30 32 38 9M19 28v11m9-16v16m9-26v26"/></g>
+<text x="113" y="346" fill="#142546" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6" text-anchor="start">Single-variable</text>
+<text x="113" y="374" fill="#142546" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6" text-anchor="start">calculus</text>
+<rect x="400" y="35" width="347" height="82" rx="15" fill="#dce1f4"/>
+<rect x="400" y="32" width="347" height="82" rx="15" fill="#fff" stroke="#bccbed" stroke-width="1.5"/>
+<rect x="415" y="48" width="51" height="51" rx="13" fill="#dff8f3"/>
+<g transform="translate(421 54) scale(.82)" fill="none" stroke="#008771" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 14v8M9 30v-8h30v8M24 22v8"/><rect x="18" y="4" width="12" height="10" rx="3"/><rect x="3" y="30" width="12" height="11" rx="3"/><rect x="18" y="30" width="12" height="11" rx="3"/><rect x="33" y="30" width="12" height="11" rx="3"/></g>
+<text x="481" y="67" fill="#142546" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6" text-anchor="start">Data structures</text>
+<text x="481" y="95" fill="#142546" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6" text-anchor="start">&amp; algorithms</text>
+<rect x="400" y="140" width="347" height="82" rx="15" fill="#dce1f4"/>
+<rect x="400" y="137" width="347" height="82" rx="15" fill="#fff" stroke="#bccbed" stroke-width="1.5"/>
+<rect x="415" y="153" width="51" height="51" rx="13" fill="#eef2ff"/>
+<g transform="translate(421 159) scale(.82)" fill="none" stroke="#4464d9" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 37h38M6 31C17 31 15 10 24 10S32 31 42 31M24 11v26"/></g>
+<text x="481" y="186" fill="#142546" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6" text-anchor="start">Probability &amp; statistics</text>
+<rect x="400" y="248" width="347" height="82" rx="15" fill="#dce1f4"/>
+<rect x="400" y="245" width="347" height="82" rx="15" fill="#fff" stroke="#bccbed" stroke-width="1.5"/>
+<rect x="415" y="261" width="51" height="51" rx="13" fill="#eef2ff"/>
+<g transform="translate(421 267) scale(.82)" fill="none" stroke="#4464d9" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6H8v36h7m18-36h7v36h-7M19 16h.1M29 16h.1M19 31h.1M29 31h.1" stroke-width="3.5"/></g>
+<text x="481" y="294" fill="#142546" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6" text-anchor="start">Linear algebra</text>
+<rect x="400" y="353" width="347" height="82" rx="15" fill="#dce1f4"/>
+<rect x="400" y="350" width="347" height="82" rx="15" fill="#fff" stroke="#bccbed" stroke-width="1.5"/>
+<rect x="415" y="366" width="51" height="51" rx="13" fill="#eef2ff"/>
+<g transform="translate(421 372) scale(.82)" fill="none" stroke="#4464d9" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 32 24 42 43 32M5 23l19 10 19-10M5 14 24 4 43 14 24 24Z"/></g>
+<text x="481" y="399" fill="#142546" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.6" text-anchor="start">Multivariable calculus</text>
+<rect x="830" y="113" width="256" height="242" rx="20" fill="#d8d9f8"/>
+<rect x="830" y="108" width="256" height="242" rx="20" fill="url(#goal)" stroke="#536acb" stroke-width="1.5"/>
+<path d="M911 151L958 135" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 151L958 167" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 151L958 199" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 151L958 231" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 183L958 135" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 183L958 167" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 183L958 199" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 183L958 231" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 215L958 135" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 215L958 167" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 215L958 199" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M911 215L958 231" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 135L1005 151" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 135L1005 183" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 135L1005 215" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 167L1005 151" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 167L1005 183" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 167L1005 215" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 199L1005 151" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 199L1005 183" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 199L1005 215" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 231L1005 151" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 231L1005 183" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<path d="M958 231L1005 215" fill="none" stroke="#8e9cfd" stroke-width="1.55" opacity=".68"/>
+<circle cx="911" cy="151" r="6" fill="#a4baff"/>
+<circle cx="911" cy="183" r="6" fill="#a4baff"/>
+<circle cx="911" cy="215" r="6" fill="#a4baff"/>
+<circle cx="958" cy="135" r="6" fill="#c4abff"/>
+<circle cx="958" cy="167" r="6" fill="#c4abff"/>
+<circle cx="958" cy="199" r="6" fill="#c4abff"/>
+<circle cx="958" cy="231" r="6" fill="#c4abff"/>
+<circle cx="1005" cy="151" r="6" fill="#68f0de"/>
+<circle cx="1005" cy="183" r="6" fill="#68f0de"/>
+<circle cx="1005" cy="215" r="6" fill="#68f0de"/>
+<text x="958" y="282" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700" letter-spacing="-0.6" text-anchor="middle">Machine</text>
+<text x="958" y="316" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700" letter-spacing="-0.6" text-anchor="middle">learning</text>
+</svg>

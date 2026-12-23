@@ -1,127 +1,156 @@
-# Lattice
+<h1 align="center">
+  <picture>
+    <source media="(max-width: 620px)" srcset="docs/readme/lattice-small.svg">
+    <img src="docs/readme/lattice.svg" width="100%" alt="Lattice — Computer science, mapped. 4 tracks, 29 subjects, 817 lessons.">
+  </picture>
+</h1>
 
-For local preview, sign-in, optional services and production checks, start with the [environment guide](ENVIRONMENT_SETUP.md). See the [security review](SECURITY_REVIEW.md), [data flow](PRIVACY_DATA_FLOW.md) and [test results](TEST_RESULTS.md) for the December update.
+<p align="center">
+  <strong>Lattice is a visual study guide for computer science, AI and robotics.</strong><br>
+  See what a subject builds on, try a lesson and decide what to study next.
+</p>
 
-**Structure your mastery.**
+<p align="center">
+  <a href="https://latticeedu.vercel.app/"><strong>Open&nbsp;Lattice&nbsp;↗</strong></a> &nbsp;
+  <a href="#try-the-first-lesson">Try&nbsp;a&nbsp;lesson</a> &nbsp;
+  <a href="#run-locally">Run&nbsp;locally</a>
+</p>
 
-Lattice is a prerequisite-ordered path through Computer Science, AI/ML, and Robotics. Subjects are arranged
-in a dependency graph that shows what to study next. You can preview a subject while you work through its prerequisites.
+## What comes before machine learning?
 
-- **4 tracks, 29 subjects** — Foundations → Core CS → AI/ML → Robotics, modeled on MIT / Stanford / CMU /
-  Berkeley / OSSU curricula.
-- **Prerequisite guidance** helps you see which skills will make a lesson easier.
-- **Visual dependency graph** — an interactive DAG of what unlocks what.
-- **Topic-status lifecycle** — not-started → learning → revised → mastered, plus weak-area flags; synced across devices.
-- **Study planner** — a weekly plan generated from your goal, available hours, and level (steady vs exam mode).
-- **Adaptive revision** — spaced-repetition sessions that surface weak and due topics first.
-- **Practice and quizzes** run locally. Signed-in students can use the optional online tutor when configured.
-- **Project tracker** — turn each subject's project ideas into a tracked portfolio (idea → building → shipped).
-- **PWA** — installable, works offline for content you've already viewed.
-- **Light & dark themes.**
+If you already know how to code, where should you spend your next hour? Open **Curriculum** and follow the arrows back from Machine Learning. You can preview any subject along the way.
 
-## Tech stack
+<picture>
+  <source media="(max-width: 620px)" srcset="docs/readme/prerequisites-small.svg">
+  <img src="docs/readme/prerequisites.svg" width="100%" alt="Programming and discrete math lead to data structures and algorithms. Discrete math also leads to probability and statistics. Single-variable calculus leads to linear algebra and multivariable calculus. All four prepare you for machine learning.">
+</picture>
 
-- **Frontend:** React 19 + TypeScript + Vite 6 + Tailwind CSS v4 + react-router-dom v7.
-- **Backend:** FastAPI (Python) + SQLAlchemy + Alembic, PostgreSQL.
-- **Auth:** JWT (rotating refresh tokens) + Google OAuth + guest mode.
+**If algorithms and probability are both new to you, start with discrete math.** It prepares you for both branches. You can study calculus in parallel.
 
-## Local development
+<details>
+<summary><strong>Explore all 29 subjects</strong></summary>
 
-Ports: **backend 8010**, **Postgres 5434** (Docker maps host 5434 → container 5432), **frontend 3002**.
+The [bundled curriculum](src/curriculum/catalog.json) contains **253 chapters and 817 lessons**. The arrows above show just one part of the map.
 
-Create a private `.env` in the project root using [the example](.env.example) as a guide.
-Set `POSTGRES_PASSWORD` before running Compose. For an existing database, use its current
-password. Changing the file alone does not change the database login.
-See [local configuration](ENVIRONMENT_SETUP.md#private-configuration) for precedence and key handling.
+| Track | Subjects |
+| --- | --- |
+| **Foundations** | Introduction to Programming · Single-Variable Calculus · Discrete Mathematics · Multivariable Calculus · Linear Algebra · Probability & Statistics |
+| **Core CS** | Data Structures & Algorithms · Computer Systems & Architecture · Operating Systems · Computer Networking · Databases · Theory of Computation · Software Engineering · Compilers · Distributed Systems |
+| **AI & ML** | Classical Artificial Intelligence · Machine Learning · Deep Learning · Natural Language Processing · Computer Vision · Reinforcement Learning |
+| **Robotics** | Robot Kinematics · Robot Dynamics · Control Theory · Motion Planning & Navigation · Perception for Robotics · State Estimation & SLAM · ROS & Systems Integration · Learning-based Robotics |
 
-```bash
-# 1. Database (from repo root) — starts postgres:16-alpine (container edu-cs-db)
-docker compose up -d db
+</details>
 
-# 2. Backend  (from ./backend)
-python -m venv .venv && . .venv/Scripts/activate    # macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt
-python release.py --seed        # fresh database only. Use python release.py on upgrades.
-python release.py --check       # verify the schema and curriculum before serving
-python run.py                   # serves the API on http://127.0.0.1:8010
+## Try the first lesson
 
-# 3. Frontend  (from repo root)
+**Introduction to Programming · The Unix Shell and Command Composition**
+
+A file contains three lines, `pear`, `apple` and `pear`, in that order. The pipe `|` sends the output of one command to the next. **What does `sort | uniq` print?**
+
+<img src="docs/readme/shell.svg" width="100%" alt="Three input lines, pear, apple, pear, flow through sort and then uniq. Predict the output.">
+
+<details>
+<summary>Show a hint</summary>
+
+`uniq` only collapses **adjacent** duplicates. Write the three lines in alphabetical order. Which two are now neighbors?
+
+</details>
+
+<details>
+<summary><strong>Check your answer</strong></summary>
+
+```text
+apple
+pear
+```
+
+`sort` puts the pears next to each other, so `uniq` keeps one. Reverse the commands and both pears survive. When `uniq` runs first, the apple still separates them.
+
+</details>
+
+In [Lattice](https://latticeedu.vercel.app/), choose **Start first lesson** to try the [worked example](src/curriculum/openingExamples.ts). Continue as a guest without an account. Guest progress stays in your browser. On a shared device, select **I'm using a shared device** to keep it in the current tab.
+
+## What will you build?
+
+Choose from **145 project ideas** and track each one from **Idea → Building → Shipped**. Here’s one project from each track.
+
+| Track | Project |
+| :--- | :--- |
+| <img src="docs/readme/foundations.svg" width="42" alt=""><br>**Foundations** | **Command-line calculator** · Parse input, handle errors and keep the calculator running until the user quits. |
+| <img src="docs/readme/core.svg" width="42" alt=""><br>**Core CS** | **Unix shell in C** · Implement the pipe from the first lesson, then add redirection and background jobs. |
+| <img src="docs/readme/ai.svg" width="42" alt=""><br>**AI & ML** | **Regression from scratch** · Implement gradient descent in NumPy and plot how the error changes as your model gets more complex. |
+| <img src="docs/readme/robotics.svg" width="42" alt=""><br>**Robotics** | **Robot path planner** · Run Dijkstra’s algorithm and A* on the same maze. Compare the routes and how many cells each algorithm explores. |
+
+### Between study sessions
+
+- **Plan** a week around your goal and the hours you actually have.
+- **Revise** missed questions and due topics. Rate each recall attempt to schedule the next review.
+- **Open Insights** to see your study streak and which subjects need more attention.
+
+Practice and quizzes run locally. Signed-in learners can also ask the optional online tutor for help when the server has a Groq key.
+
+## Run locally
+
+For the guest experience, use **Node.js 24.14.0**. No database or API keys are required. Run these commands from the repository root.
+
+```sh
 npm ci --include=dev
-npm run dev                     # http://localhost:3002 (proxies /api → 8010)
+npm run dev
 ```
 
-Key backend env vars (see `backend/.env.example`): `SECRET_KEY`, `SESSION_SECRET_KEY` (required in production —
-the backend refuses to boot without them), `POSTGRES_*`, `FRONTEND_URL`, `BACKEND_CORS_ORIGINS`,
-`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` (optional, Google sign-in),
-`GROQ_API_KEY` (optional, AI tutor + quiz — the app degrades gracefully without it), and `REDIS_URL`
-(optional, shared rate-limit store; in-memory otherwise). Frontend: `VITE_PUBLIC_SITE_URL` (build-time public
-origin for OG/canonical/sitemap tags).
+Open [localhost:3002](http://localhost:3002) and select **Start first lesson**.
 
-## Scripts
+<details>
+<summary><strong>Run the full stack with Docker Compose</strong></summary>
 
-- `npm run dev` — Vite dev server (port 3002).
-- `npm run build` — production build (`VITE_PUBLIC_SITE_URL` sets the public origin in OG/sitemap tags).
-- `npm run preview` — preview the production build.
-- `npm run lint` — TypeScript typecheck (`tsc --noEmit`).
-- `npm run test` — frontend unit tests (Vitest).
-- Backend: `pytest` (from `./backend`, needs the Postgres above), `ruff check app tests`, `mypy app`.
+Create a private `.env` in the repository root using [`.env.example`](.env.example) as a guide. Set `POSTGRES_PASSWORD` to a unique value for a new database. For an existing volume, use its current password and follow the [release procedure](docs/OPERATIONS.md). Keep secrets out of `VITE_` variables and both tracked templates.
 
-## Production (Docker)
+Stop the Vite dev server first. **For a new, empty database only**, run the initial seed and start the services.
 
-The full stack — Postgres, Redis, the FastAPI backend (gunicorn + uvicorn workers, non-root, healthchecked,
-migrate-on-start), and the nginx-served SPA — comes up from one compose file:
-
-```bash
-export ENVIRONMENT=production
-export SECRET_KEY=...  SESSION_SECRET_KEY=...       # required in prod (fail-closed)
-export VITE_PUBLIC_SITE_URL=https://your-domain     # OG / canonical / sitemap
-export GROQ_API_KEY=...                              # optional (AI features)
-SEED_ON_START=true docker compose up --build         # first installation only
-docker compose up --build                            # subsequent releases
+```sh
+# macOS or Linux
+SEED_ON_START=true docker compose up --build -d
 ```
 
-Backups, restore drills, and the full environment checklist live in [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
-CI runs on pull requests and pushes to `main` and `develop`. It uses Node 24.14.0 and
-Python 3.11.14 for static checks, tests, coverage, dependency audits and builds.
-It also checks Git history, the release tree and container log privacy.
-
-## Split deployment (frontend on Vercel, backend on its own host)
-
-The SPA calls the API at a **relative** `/api/v1` path. That works in dev (the Vite dev server proxies
-`/api` → `:8010`) and in the Docker stack (nginx proxies `/api`), but a static host like Vercel has **no
-proxy**: without extra config every API call from the deployed site 404s inside the CDN and never reaches
-your backend. Pick one of the two options below — don't mix them.
-
-**Option A — proxy `/api` on Vercel (same-origin, no CORS needed).** Commit a `vercel.json` next to
-`package.json` pointing at your public backend host:
-
-```json
-{
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://YOUR-BACKEND-HOST/api/$1" }
-  ]
-}
+```powershell
+# Windows PowerShell
+$env:SEED_ON_START = "true"
+try { docker compose up --build -d } finally { Remove-Item Env:SEED_ON_START }
 ```
 
-The browser keeps talking to your Vercel origin, so no CORS configuration is required. (Other Vercel
-project settings: framework preset Vite, build `npm run build`, output `dist`.)
+On later starts run `docker compose up -d`. The release service applies migrations before the API starts. The app uses port `3002`, FastAPI uses `8010` and PostgreSQL uses `5434` on the host. Check [API readiness](http://127.0.0.1:8010/readyz).
 
-**Option B — call the backend origin directly.** Set a build-time env var on the frontend host
-(`VITE_API_BASE_URL=https://YOUR-BACKEND-HOST/api/v1` — full base *including* `/api/v1`), and allow the
-frontend origin on the backend:
+See [environment setup](ENVIRONMENT_SETUP.md) for native Python 3.11.14 development, Google sign-in, email and the optional online tutor.
 
-```bash
-BACKEND_CORS_ORIGINS=https://your-app.vercel.app   # browser CORS
-FRONTEND_URL=https://your-app.vercel.app           # OAuth redirects + links
-ALLOWED_FRONTEND_ORIGINS=https://your-app.vercel.app  # OAuth handoff allow-list
-```
+</details>
 
-Either way the backend must be **publicly reachable over HTTPS** (a `localhost` or LAN address will not
-work — the browser, not the build machine, calls it). If you use Google sign-in, also register the
-resulting public callback URL (`…/api/v1/auth/google/callback`) as `GOOGLE_REDIRECT_URI` and in the
-Google Cloud console.
+<details>
+<summary><strong>Find the code and run checks</strong></summary>
 
-## Project direction
+The [architecture guide](docs/ARCHITECTURE.md) explains how the frontend, API and database work together.
 
-See [`docs/FEATURE_BACKLOG.md`](docs/FEATURE_BACKLOG.md) for the prioritized roadmap of upcoming features, and
-[`docs/ADVANCED_APP_ROADMAP.md`](docs/ADVANCED_APP_ROADMAP.md) for the longer-term product vision.
+| Area | Start here |
+| --- | --- |
+| React 19 · TypeScript · Vite | [Routes](src/routes.tsx) · [API client](src/api.ts) · [Learning interface](src/curriculum/) |
+| Study logic | [Recommendations](src/curriculum/recommend.ts) · [Weekly planning](src/curriculum/planner.ts) · [Spaced repetition](src/curriculum/spacedRepetition.ts) |
+| FastAPI · PostgreSQL | [API routes](backend/app/api/v1/api.py) · [Settings](backend/app/core/config.py) · [Curriculum](backend/curriculum/) · [Migrations](backend/alembic/) |
+| Delivery | [Compose](docker-compose.yml) · [Nginx](nginx.conf) · [Vercel rewrites](vercel.json) · [CI](.github/workflows/ci.yml) |
+
+From the root, run `npm run lint`, `npm test` and `npm run build`. The frontend uses the same-origin `/api/v1` path. Vite proxies requests in development and Nginx does so in Compose.
+
+From `backend/`, use an active virtual environment with `python -m pip install -r requirements-dev.txt`. Run `python -m ruff check .` and `python -m mypy app`. Follow the [isolated test setup](docs/CODEX_WORKFLOW.md) before running `python -m pytest tests -q` against a **fresh, seeded disposable database**.
+
+Before committing, run `python -I scripts/check_secrets.py` from the root to check staged content.
+
+</details>
+
+---
+
+<p align="center">
+  <a href="ENVIRONMENT_SETUP.md">Setup</a> &nbsp; · &nbsp;
+  <a href="PRIVACY_DATA_FLOW.md">Data flow</a> &nbsp; · &nbsp;
+  <a href="SECURITY_REVIEW.md">Security</a> &nbsp; · &nbsp;
+  <a href="TEST_RESULTS.md">Test results</a> &nbsp; · &nbsp;
+  <a href="PRODUCTION_CHECKLIST.md">Deployment</a> &nbsp; · &nbsp;
+  <a href="docs/FEATURE_BACKLOG.md">Roadmap</a>
+</p>

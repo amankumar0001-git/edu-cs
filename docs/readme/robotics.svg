@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="112" height="112" viewBox="0 0 112 112" role="img" aria-labelledby="title desc">
+<title id="title">Robotics</title>
+<desc id="desc">A robotic arm and gripper.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2=".76" y2="1"><stop stop-color="#1d2e55"/><stop offset="1" stop-color="#0c132f"/></linearGradient>
+  <linearGradient id="color" x1="0" y1="0" x2=".62" y2="1"><stop stop-color="#ffe09d"/><stop offset="1" stop-color="#ff9562"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#ff9562" stop-opacity=".48"/><stop offset="1" stop-color="#ff9562" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="1" y="1" width="110" height="110" rx="25" fill="url(#bg)" stroke="#435385" stroke-width="2"/>
+<circle cx="55" cy="55" r="54" fill="url(#light)"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+
+ <path d="M23 89H67L63 77H28Z" fill="url(#color)" stroke="#ffdda6" stroke-width="2"/>
+ <path d="M82 37V49M82 49 71 57 75 66M82 49 93 57 89 66" fill="none" stroke="#ffd89e" stroke-width="4.5"/>
+ <path d="M46 73 29 43 55 22 82 36" fill="none" stroke="#ffcd89" stroke-width="13"/>
+ <path d="M46 73 29 43 55 22 82 36" fill="none" stroke="#f18d68" stroke-width="6"/>
+ <g fill="#332e49" stroke="#ffe0a7" stroke-width="4"><circle cx="46" cy="70" r="11"/><circle cx="29" cy="43" r="8"/><circle cx="55" cy="22" r="7"/><circle cx="82" cy="36" r="5"/></g><circle cx="46" cy="70" r="4" fill="#f9b183"/>
+</g>
+</svg>

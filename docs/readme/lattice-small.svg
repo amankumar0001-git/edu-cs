@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="680" height="388" viewBox="0 0 680 388" role="img" aria-labelledby="title desc">
+<title id="title">Lattice · Computer science, mapped.</title>
+<desc id="desc">Four tracks, 29 subjects and 817 lessons. A diamond of linked nodes rises through three layers of a study map.</desc>
+<defs>
+  <linearGradient id="night" x2=".98" y2=".38">
+    <stop stop-color="#090f20"/><stop offset=".46" stop-color="#0e1531"/><stop offset="1" stop-color="#080f24"/>
+  </linearGradient>
+  <radialGradient id="wash"><stop stop-color="#384fae" stop-opacity=".63"/><stop offset="1" stop-color="#3646ab" stop-opacity="0"/></radialGradient>
+  <radialGradient id="aqua"><stop stop-color="#33edff" stop-opacity=".68"/><stop offset="1" stop-color="#348bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lilac"><stop stop-color="#8372ff" stop-opacity=".96"/><stop offset="1" stop-color="#4a4eff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="slab" x1=".05" y1=".9" x2=".84" y2=".12">
+    <stop stop-color="#242879"/><stop offset=".48" stop-color="#3145a0"/><stop offset="1" stop-color="#132a66"/>
+  </linearGradient>
+  <linearGradient id="edge">
+    <stop stop-color="#5765de"/><stop offset=".13" stop-color="#3643b9"/><stop offset=".48" stop-color="#5b69f6"/><stop offset=".5" stop-color="#9dcbff"/><stop offset=".52" stop-color="#3d54c3"/><stop offset=".91" stop-color="#192763"/><stop offset="1" stop-color="#437cd9"/>
+  </linearGradient>
+  <linearGradient id="line">
+    <stop stop-color="#9892ff"/><stop offset=".48" stop-color="#c2dbff"/><stop offset="1" stop-color="#65d9ff"/>
+  </linearGradient>
+  <linearGradient id="cap" x1="0" y1="0" x2=".85" y2=".78"><stop stop-color="#b09cff"/><stop offset=".53" stop-color="#627aff"/><stop offset="1" stop-color="#3662ee"/></linearGradient>
+  <linearGradient id="facet" x2=".18" y2="1"><stop stop-color="#cdeaff"/><stop offset="1" stop-color="#817bff"/></linearGradient>
+  <linearGradient id="front" x2=".7" y2=".85"><stop stop-color="#837bff"/><stop offset="1" stop-color="#4632b9"/></linearGradient>
+  <linearGradient id="side" x2="0" y2="1"><stop stop-color="#68ddff"/><stop offset="1" stop-color="#3263f6"/></linearGradient>
+  <pattern id="mesh" width="44" height="22" patternUnits="userSpaceOnUse">
+    <path d="M-22 11 0 0 44 22 66 11M-22 11 0 22 44 0 66 11" fill="none" stroke="#a4c9ff" stroke-width=".85" opacity=".65"/>
+  </pattern>
+  <pattern id="dust" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#84a2f8" opacity=".25"/></pattern>
+  <clipPath id="frame"><rect width="680" height="388" rx="26"/></clipPath>
+  <path id="plane" d="M-224 6Q-237 0-224-6L-13-111Q0-117 13-111L224-6Q237 0 224 6L13 111Q0 117-13 111Z"/>
+  <g id="layer" stroke-linejoin="round">
+    <path d="M-230 0V11Q-230 15-224 18L-13 123Q0 129 13 123L224 18Q230 15 230 11V0Z" fill="url(#edge)" stroke="#617fff" stroke-width="1.1"/>
+    <use xlink:href="#plane" fill="url(#slab)" stroke="url(#line)" stroke-width="1.7"/>
+    <use xlink:href="#plane" fill="url(#mesh)" opacity=".35"/>
+    <use xlink:href="#plane" transform="scale(.94)" stroke="#a4afff" stroke-width=".85" fill="none" opacity=".52"/>
+    <path d="M-201 21L-153 45M92 76l61-30" stroke="#d8f5ff" stroke-width="2.4"/>
+    <path d="M-136 54l7 3.5m6 3l7 3.5m6 3l7 3.5" stroke="#a3b8ff" stroke-width="2.3"/>
+  </g>
+  <g id="stud">
+    <ellipse rx="17" ry="8.5" cy="6" fill="#08134f" opacity=".65"/>
+    <path d="M-12 0V5a12 6 0 0 0 24 0V0" fill="#7398fb" stroke="#ceddff"/>
+    <ellipse rx="12" ry="6" fill="#f2faff" stroke="#fff" stroke-width="1.5"/>
+  </g>
+  <g id="pin">
+    <ellipse rx="42" ry="22" fill="url(#aqua)"/>
+    <ellipse rx="21" ry="10.5" fill="#304eab" stroke="#83ecff" stroke-width="1.2"/>
+    <use xlink:href="#stud"/>
+    <ellipse rx="6" ry="3" fill="#1ac6ee"/>
+  </g>
+  <path id="spark" d="M0-10Q.7-1 9 0Q.7.8 0 10Q-.7.8-9 0Q-.7-1 0-10" fill="#d1faff"/>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="680" height="388" fill="url(#night)"/>
+<g transform="translate(-57 20) scale(.62)">
+<ellipse cx="935" cy="190" rx="492" ry="430" fill="url(#wash)"/>
+<ellipse cx="735" cy="416" rx="278" ry="198" fill="url(#lilac)" opacity=".36"/>
+<ellipse cx="1132" cy="126" rx="224" ry="294" fill="url(#aqua)" opacity=".24"/>
+<rect x="554" width="686" height="448" fill="url(#dust)"/>
+<g transform="translate(927 226)" stroke="#6f89e4" fill="none">
+  <ellipse rx="347" ry="147" transform="rotate(-18)" opacity=".46"/>
+  <ellipse rx="383" ry="161" transform="rotate(-18)" opacity=".38" stroke-dasharray="3 8"/>
+  <path d="M-374 45L-188-48L-79-48L87-131L87-262M-415 94L-164 94L96 224M-260 253L-260 168L141-33L256-33L364-87M228 75L228 130L318 175" stroke-width="1.2" opacity=".52"/>
+</g>
+<use xlink:href="#spark" transform="translate(587 94) scale(0.85)"/>
+<use xlink:href="#spark" transform="translate(683 321) scale(0.68)"/>
+<use xlink:href="#spark" transform="translate(1117 58) scale(0.78)"/>
+<use xlink:href="#spark" transform="translate(1197 201) scale(1)"/>
+<use xlink:href="#spark" transform="translate(1043 395) scale(0.7)"/>
+<use xlink:href="#spark" transform="translate(781 47) scale(0.5)"/>
+<use xlink:href="#spark" transform="translate(619 379) scale(0.52)"/>
+<circle cx="605" cy="295" r="5" fill="#162453" stroke="#81a5ff" stroke-width="1.4"/>
+<circle cx="605" cy="295" r="1.8" fill="#9ee9ff"/>
+<circle cx="740" cy="178" r="5" fill="#162453" stroke="#81a5ff" stroke-width="1.4"/>
+<circle cx="740" cy="178" r="1.8" fill="#9ee9ff"/>
+<circle cx="1184" cy="73" r="5" fill="#162453" stroke="#81a5ff" stroke-width="1.4"/>
+<circle cx="1184" cy="73" r="1.8" fill="#9ee9ff"/>
+<circle cx="1160" cy="356" r="5" fill="#162453" stroke="#81a5ff" stroke-width="1.4"/>
+<circle cx="1160" cy="356" r="1.8" fill="#9ee9ff"/>
+<circle cx="668" cy="394" r="5" fill="#162453" stroke="#81a5ff" stroke-width="1.4"/>
+<circle cx="668" cy="394" r="1.8" fill="#9ee9ff"/>
+<circle cx="1015" cy="94" r="5" fill="#162453" stroke="#81a5ff" stroke-width="1.4"/>
+<circle cx="1015" cy="94" r="1.8" fill="#9ee9ff"/>
+<circle cx="733" cy="108" r="5" fill="#162453" stroke="#81a5ff" stroke-width="1.4"/>
+<circle cx="733" cy="108" r="1.8" fill="#9ee9ff"/>
+<circle cx="1123" cy="400" r="5" fill="#162453" stroke="#81a5ff" stroke-width="1.4"/>
+<circle cx="1123" cy="400" r="1.8" fill="#9ee9ff"/>
+<g transform="translate(923 0)" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="0" cy="322" rx="256" ry="142" fill="url(#lilac)" opacity=".68"/>
+<use xlink:href="#layer" y="285" opacity=".66"/>
+<path d="M-198 285L-70 349L0 314L74 351L198 289" stroke="#8cb3ff" fill="none" stroke-width="2.8"/>
+<use xlink:href="#stud" x="-70" y="349"/>
+<use xlink:href="#pin" x="74" y="351"/>
+<use xlink:href="#layer" y="233" opacity=".87"/>
+<path d="M-194 233L0 330L194 233M-125 267L-54 303L0 276L60 306L127 273" stroke="#6ee6f0" fill="none" stroke-width="2"/>
+<use xlink:href="#pin" y="330"/>
+<use xlink:href="#stud" x="-125" y="267"/>
+<use xlink:href="#stud" x="127" y="273"/>
+<path d="M-190 185v93M190 185v93M0 252v75M-114 204v65M114 204v65" stroke="#d6f5ff" stroke-width="1.7" stroke-dasharray="3 6" opacity=".8"/>
+<use xlink:href="#layer" y="180"/>
+<use xlink:href="#plane" y="180" fill="url(#cap)" opacity=".48" stroke="url(#line)" stroke-width="2.2"/>
+<g fill="none" stroke="#bccbff" stroke-width="2" opacity=".82">
+ <path d="M-184 180L-110 143H-71L-35 125H30L94 157H134L181 180M-184 180H-134L-88 203M-130 208L-68 239H-32L0 255L68 221H103L181 180M-108 143L1 88L116 145"/>
+</g>
+<g stroke="url(#line)" stroke-width="4.6" fill="none">
+ <path d="M0 254L-142 183L0 112L142 183Z"/>
+ <path d="M-142 183H142M0 254V113" stroke-width="2" stroke-dasharray="5 7"/>
+</g>
+<use xlink:href="#stud" x="-184" y="180" transform="translate(-46 45) scale(.75)"/>
+<use xlink:href="#stud" transform="translate(-74 146) scale(.67)"/>
+<use xlink:href="#stud" transform="translate(180 180) scale(.67)"/>
+<use xlink:href="#stud" transform="translate(68 221) scale(.7)"/>
+<use xlink:href="#stud" transform="translate(-68 239) scale(.7)"/>
+<use xlink:href="#pin" x="-142" y="183"/>
+<use xlink:href="#pin" x="142" y="183"/>
+<use xlink:href="#pin" y="254"/>
+<ellipse cy="177" rx="128" ry="67" fill="url(#aqua)"/>
+<path d="M0 225L-83 183L0 141L83 183Z" fill="#1633b6" fill-opacity=".82" stroke="#a6edff" stroke-width="1.8"/>
+<path d="M-61 181L0 211L61 181V106H-61Z" fill="#81d7ff" fill-opacity=".26"/>
+<path d="M-49 181v-47M49 181v-47M0 207v-54" fill="none" stroke="#d8fcff" stroke-width="1.6" stroke-dasharray="2 6"/>
+<ellipse cy="114" rx="150" ry="131" fill="url(#lilac)" opacity=".81"/>
+<g stroke-width="1.8" stroke="#c9deff">
+ <path d="M0 187L-67 153V83L0 117Z" fill="url(#front)"/>
+ <path d="M0 187L67 153V83L0 117Z" fill="url(#side)"/>
+ <path d="M0 117L-67 83L0 49L67 83Z" fill="url(#facet)"/>
+ <path d="M0 106L-45 83L0 60L45 83Z" fill="#f5fbff" stroke="#fff" stroke-width="2.4"/>
+</g>
+<path d="M-57 105V146L-17 166M17 166L57 146V105" stroke="#c9faff" opacity=".63" fill="none"/>
+<path d="M-45 126L-30 134L-45 142M-24 150l10 5" fill="none" stroke="#e6e7ff" stroke-width="3.5"/>
+<path d="M20 145L48 131M20 137L48 123M20 129L36 121" stroke="#cefaff" stroke-width="3.2"/>
+<ellipse cy="83" rx="87" ry="59" fill="url(#aqua)" opacity=".5"/>
+<path d="M0 93L-20 83L0 73L20 83Z" fill="#5175e2"/>
+<use xlink:href="#spark" x="-67" y="83"/>
+<use xlink:href="#spark" x="67" y="153" transform="translate(-20 -46) scale(1.3)"/>
+<use xlink:href="#spark" y="187"/>
+</g>
+</g>
+<g transform="translate(-1 17) scale(.57)">
+<g aria-label="Lattice" transform="translate(118 168)">
+ <path d="M0-43 -38 0 0 43 38 0Z" fill="none" stroke="#b2c5ff" stroke-width="9"/>
+ <circle cx="-38" r="13.5" fill="#f4f8ff"/><circle cx="38" r="13.5" fill="#f4f8ff"/><circle cy="43" r="13.5" fill="#f4f8ff"/>
+ <circle cy="-43" r="15.5" fill="#809cff"/>
+</g>
+<path aria-label="Lattice" fill="#f6f8ff" d="M206.99 210V123.38H225.67V205.05L215.29 194.32H265.56V210ZM291.63 211.46Q281.4 211.46 275 206.75Q268.6 202.04 268.6 193.6Q268.6 185 274.04 180.28Q279.48 175.56 290.16 173.39L311.16 169.19Q311.16 162.88 308.33 159.67Q305.49 156.46 300.11 156.46Q294.96 156.46 292.06 158.86Q289.16 161.25 288.22 165.82L269.7 165.04Q271.6 154.18 279.47 148.66Q287.34 143.13 300.11 143.13Q314.79 143.13 322.19 150.11Q329.6 157.09 329.6 170.53V192.7Q329.6 195.5 330.54 196.45Q331.48 197.4 333.31 197.4H335.13V210Q334.27 210.27 332.35 210.48Q330.44 210.69 328.55 210.69Q324.68 210.69 321.3 209.4Q317.92 208.11 315.88 204.82Q313.84 201.53 313.84 195.54L315.36 196.82Q314.21 201.2 311.06 204.51Q307.92 207.83 303 209.65Q298.09 211.46 291.63 211.46ZM296.03 198.86Q300.56 198.86 303.94 197.07Q307.33 195.28 309.25 191.91Q311.16 188.55 311.16 183.85V180.7L296.43 183.86Q292 184.79 289.8 186.77Q287.6 188.75 287.6 191.88Q287.6 195.2 289.75 197.03Q291.9 198.86 296.03 198.86ZM366.19 210Q356 210 351.23 205.27Q346.46 200.53 346.46 190.28V129.24H364.9V188.1Q364.9 192.79 366.89 194.54Q368.87 196.28 372.97 196.28H382.1V210ZM335.9 158.31V144.6H382.1V158.31ZM414.87 210Q404.67 210 399.91 205.27Q395.14 200.53 395.14 190.28V129.24H413.57V188.1Q413.57 192.79 415.56 194.54Q417.55 196.28 421.65 196.28H430.78V210ZM384.58 158.31V144.6H430.78V158.31ZM436.31 210V144.6H454.74V210ZM435.99 136.63V121.84H455.06V136.63ZM494.77 211.46Q484.7 211.46 477.24 207.24Q469.77 203.02 465.62 195.32Q461.48 187.62 461.48 177.3Q461.48 166.98 465.62 159.34Q469.77 151.7 477.24 147.42Q484.7 143.13 494.77 143.13Q503.48 143.13 510.35 146.2Q517.23 149.27 521.52 154.98Q525.81 160.69 526.76 168.78L507.77 169.66Q506.89 163.57 503.42 160.46Q499.95 157.36 494.77 157.36Q487.95 157.36 484.21 162.61Q480.48 167.86 480.48 177.3Q480.48 186.81 484.21 192.06Q487.95 197.31 494.77 197.31Q500.02 197.31 503.53 194.14Q507.04 190.96 507.77 184.31L526.76 185.04Q525.89 193.13 521.67 199.07Q517.45 205.01 510.58 208.24Q503.7 211.46 494.77 211.46ZM561.77 211.46Q551.73 211.46 544.3 207.24Q536.87 203.02 532.79 195.32Q528.7 187.62 528.7 177.3Q528.7 166.98 532.79 159.34Q536.87 151.7 544.25 147.42Q551.63 143.13 561.58 143.13Q571.34 143.13 578.59 147.39Q585.83 151.66 589.77 159.59Q593.7 167.53 593.7 178.54V182.26H547.77Q548.16 189.95 551.99 193.74Q555.81 197.54 562.07 197.54Q566.7 197.54 569.82 195.55Q572.94 193.57 574.23 189.58L592.8 190.66Q590.16 200.51 581.87 205.99Q573.58 211.46 561.77 211.46ZM547.77 171H574.89Q574.53 163.83 570.91 160.3Q567.29 156.76 561.58 156.76Q555.93 156.76 552.22 160.48Q548.52 164.2 547.77 171Z"/>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" font-size="36" fill="#d5e2ff" letter-spacing="-.8">
+  <text x="38" y="197">Computer science,</text>
+  <text x="38" y="239">mapped.</text>
+</g>
+<path d="M40 309H640" stroke="#657cbb" stroke-width="1.4" opacity=".55"/>
+<g font-family="Consolas, Menlo, monospace" font-size="23" font-weight="700" letter-spacing="1.2" text-anchor="middle">
+  <text x="102" y="358" fill="#87e7e5">4 TRACKS</text>
+  <text x="315" y="358" fill="#b7c6ff">29 SUBJECTS</text>
+  <text x="552" y="358" fill="#d2c1ff">817 LESSONS</text>
+</g>
+<circle cx="198" cy="351" r="3.5" fill="#7488bf"/>
+<circle cx="433" cy="351" r="3.5" fill="#7488bf"/>
+</g>
+</svg>

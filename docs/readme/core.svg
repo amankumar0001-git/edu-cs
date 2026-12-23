@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="112" height="112" viewBox="0 0 112 112" role="img" aria-labelledby="title desc">
+<title id="title">Core computer science</title>
+<desc id="desc">An isometric processor.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2=".76" y2="1"><stop stop-color="#1d2e55"/><stop offset="1" stop-color="#0c132f"/></linearGradient>
+  <linearGradient id="color" x1="0" y1="0" x2=".62" y2="1"><stop stop-color="#acfff4"/><stop offset="1" stop-color="#30cbbd"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#30cbbd" stop-opacity=".48"/><stop offset="1" stop-color="#30cbbd" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="1" y="1" width="110" height="110" rx="25" fill="url(#bg)" stroke="#435385" stroke-width="2"/>
+<circle cx="55" cy="55" r="54" fill="url(#light)"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+
+ <path d="M14 57 56 35 98 57V65L56 88 14 65Z" fill="#20758d" stroke="#b1ebff" stroke-width="2"/>
+ <path d="M14 57 56 34 98 57 56 79Z" fill="#24698a" stroke="#93fbf3" stroke-width="2"/>
+ <path d="M27 46V56L56 72 85 56V46" fill="#2eb3b3" stroke="#b9fffa" stroke-width="2"/>
+ <path d="M27 46 56 30 85 46 56 62Z" fill="url(#color)" stroke="#d6ffff" stroke-width="2"/>
+ <path d="M41 46 56 38 71 46 56 54Z" fill="#1b527b"/>
+ <path d="M23 68v7M32 73v7M41 78v7M89 68v7M80 73v7M71 78v7" stroke="#9ff9f0" stroke-width="4"/>
+</g>
+</svg>
