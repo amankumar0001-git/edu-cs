@@ -1,20 +1,9 @@
 import { apiUrl } from '../api';
 import type { CurriculumGraph, SubjectDetail, Track } from './types';
 
-type Catalog = { tracks: Track[]; graph: CurriculumGraph; subjects: Record<string, SubjectDetail> };
-
-// The app shell ships a public curriculum snapshot. Local guests always see
-// the same topic identities, including while the API is offline.
-let cached: Promise<Catalog> | undefined;
-function catalog(): Promise<Catalog> {
-  // Parse once on demand. Keep the full lesson corpus out of the TS type graph.
-  return cached ??= import('./catalog.json?raw')
-    .then(({ default: text }) => JSON.parse(text) as Catalog)
-    .catch((error) => {
-      cached = undefined;
-      throw error;
-    });
-}
+// Module imports share their result. Opening the guest graph no longer parses
+// every lesson, and a subject is loaded only when a learner opens it.
+const catalog = () => import('virtual:lattice-catalog');
 
 async function publicRead<T>(path: string): Promise<T> {
   const abort = new AbortController();
@@ -35,7 +24,7 @@ export const fetchTracks = async (local = false): Promise<Track[]> =>
 export async function fetchSubjectDetail(slug: string, local = false): Promise<SubjectDetail> {
   if (!/^[a-zA-Z0-9_-]+$/.test(slug)) throw new Error('Invalid subject');
   const subject = local
-    ? (await catalog()).subjects[slug]
+    ? await (await catalog()).loadSubject.get(slug)?.()
     : await publicRead<SubjectDetail>(`subjects/${encodeURIComponent(slug)}`);
   if (!subject || subject.slug !== slug || !Array.isArray(subject.chapters)) throw new Error('Unknown subject');
   return subject;

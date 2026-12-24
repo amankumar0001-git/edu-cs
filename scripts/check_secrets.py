@@ -8,13 +8,18 @@ import subprocess
 import sys
 from fnmatch import fnmatchcase
 
-PRIVATE_DIRS = {b".aws", b".ssh", b".continue", b"backups"}
+PRIVATE_DIRS = {
+    b".aws", b".ssh", b".continue", b"backups",
+    # Generated trees can contain session data, local paths and vendored fixtures.
+    b".playwright-mcp", b"playwright-report", b"test-results",
+    b".venv", b"venv", b"node_modules",
+}
 PRIVATE_FILES = (
     b".env", b".env.*", b"*.env", b"*.env.*", b".netrc", b".npmrc", b".pypirc",
     b"credentials*", b"client_secret*.json", b"application_default_credentials.json",
     b"*service-account*.json", b"*service_account*.json", b"token.json",
     b"id_rsa*", b"id_ed25519*", b"*.pem", b"*.key", b"*.p12", b"*.pfx",
-    b"rclone.conf", b"*.sql.gz",
+    b"rclone.conf", b"*.sql.gz", b"gitleaks*.json", b"gitleaks*.sarif",
 )
 PROVIDER_KEY = re.compile(rb"(?:gsk_|nvapi-|xai-)[A-Za-z0-9_-]{16,}", re.I)
 ASSIGNMENT = re.compile(
@@ -45,7 +50,7 @@ def entries():
         blocked_name = not template and any(fnmatchcase(name, glob) for glob in PRIVATE_FILES)
         if PRIVATE_DIRS.intersection(dirs) or blocked_name or (template and mode == b"120000"):
             yield number, None, False
-        elif mode != b"160000" and b".playwright-mcp" not in dirs:
+        elif mode != b"160000":
             yield number, oid, template
 
 
@@ -60,7 +65,7 @@ def check():
             # Omit even filenames since a credential can occur in a name.
             location = f"Git index entry {number}"
             if oid is None:
-                print(f"{location}: forbidden credential path or template symlink", file=sys.stderr)
+                print(f"{location}: forbidden private path, generated artifact or template symlink", file=sys.stderr)
                 errors += 1
                 continue
             git.stdin.write(oid + b"\n")

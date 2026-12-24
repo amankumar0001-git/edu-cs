@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
+import { catalogPlugin } from './src/curriculum/catalogPlugin';
 
 export default defineConfig({
+  plugins: [catalogPlugin()],
   test: {
     environment: 'jsdom',
     globals: true,

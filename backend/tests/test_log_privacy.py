@@ -46,7 +46,11 @@ def test_recovery_is_generic_and_private_on_delivery_failure(client, monkeypatch
 
 def test_access_event_uses_route_template_and_bounded_request_id(client, caplog):
     request_id = "integration-request-123"
-    with capture_logs(processors=[structlog.contextvars.merge_contextvars]) as events:
+    # HTTPX2 logs full targets at INFO by default, including any query parameters.
+    with (
+        caplog.at_level(logging.INFO),
+        capture_logs(processors=[structlog.contextvars.merge_contextvars]) as events,
+    ):
         response = client.get(
             f"/api/v1/curriculum/subjects/{MARKER}",
             params={"code": MARKER},

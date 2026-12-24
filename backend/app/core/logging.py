@@ -108,5 +108,7 @@ def configure_logging() -> None:
         logging.getLogger(name).disabled = True
     for name in ("uvicorn.error", "gunicorn.error"):
         logging.getLogger(name).addFilter(_worker_error_filter)
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    # Neither transport should log full request URLs (including OAuth parameters).
+    for name in ("httpx", "httpx2"):
+        logging.getLogger(name).setLevel(logging.WARNING)
     logging.basicConfig(format="%(message)s", stream=sys.stdout, level=logging.INFO)

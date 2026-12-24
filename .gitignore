@@ -65,6 +65,8 @@ rclone.conf
 *.log
 
 # --- tooling / test artifacts ---
+gitleaks*.json
+gitleaks*.sarif
 .playwright-mcp/
 playwright-report/
 test-results/

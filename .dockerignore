@@ -53,10 +53,12 @@ coverage/
 .codex/
 .vercel/
 .vscode/
-.playwright-mcp/
+**/.playwright-mcp/
+**/gitleaks*.json
+**/gitleaks*.sarif
 backend/tests/
-playwright-report/
-test-results/
+**/playwright-report/
+**/test-results/
 *.log
 docs/
 *.md

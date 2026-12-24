@@ -1,5 +1,11 @@
 /// <reference types="vite/client" />
 
+declare module 'virtual:lattice-catalog' {
+  export const tracks: import('./curriculum/types').Track[];
+  export const graph: import('./curriculum/types').CurriculumGraph;
+  export const loadSubject: ReadonlyMap<string, () => Promise<import('./curriculum/types').SubjectDetail>>;
+}
+
 // Typed build-time env vars (Vite exposes only VITE_-prefixed keys to the client).
 interface ImportMetaEnv {
   /** Sentry DSN (H4). When unset, error monitoring stays off and the SDK is

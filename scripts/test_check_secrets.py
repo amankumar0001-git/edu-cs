@@ -48,6 +48,17 @@ class IndexChecks(unittest.TestCase):
         self.stage("trap/.env.example", b"../.env", mode="120000")
         self.assertEqual(self.check(1).count(b"forbidden"), len(paths) + 1)
 
+    def test_generated_artifacts_cannot_be_force_added(self):
+        paths = (
+            ".playwright-mcp/page.yml", "e2e/playwright-report/index.html",
+            "test-results/session.zip", "backend/.venv/Lib/module.py",
+            "backend/venv/bin/python", "node_modules/example/package.json",
+            "gitleaks-report.json", "reports/gitleaks.sarif",
+        )
+        for path in paths:
+            self.stage(path, CANARY)
+        self.assertEqual(self.check(1).count(b"forbidden"), len(paths))
+
     def test_template_sensitive_values(self):
         assignments = (
             b"GROQ_API_KEY=", b"export NVIDIA_API_KEY = ", b"# XAI_API_KEY=",

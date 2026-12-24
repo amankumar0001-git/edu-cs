@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { catalogPlugin } from './src/curriculum/catalogPlugin';
 
 // Routes exposed in the sitemap (public pages only — the /app shell is noindex).
 const SITEMAP_ROUTES: [path: string, changefreq: string, priority: string][] = [
@@ -92,7 +93,7 @@ export default defineConfig(({ mode }) => {
   const cacheVersion = (env.VITE_BUILD_ID || Date.now().toString(36)).replace(/[^\w.-]/g, '_');
 
   return {
-    plugins: [react(), tailwindcss(), latticeAssets(siteUrl, cacheVersion)],
+    plugins: [react(), tailwindcss(), catalogPlugin(), latticeAssets(siteUrl, cacheVersion)],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
